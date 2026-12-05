@@ -313,7 +313,67 @@ out+='<h3>Alimentation selon les 5 saveurs</h3><p class="notice">Acide → Foie 
 const pr=[];if(top.filter(([k,n])=>n>=2).length>=3)pr.push("Profil complexe (3 profils ou plus simultanés).");if(fl.has("chronique"))pr.push("Symptômes depuis plus de 6 mois.");
 if(pr.length)out+='<div class="result-box"><strong>Praticien MTC conseillé</strong><ul>'+pr.map(m=>"<li>"+esc(m)+"</li>").join("")+'</ul></div>';
 out+='<p class="notice">Exploration culturelle et descriptive : pas un diagnostic médical, pas une prescription. Ne retardez jamais une consultation.</p>';$("mtcResultat").innerHTML=out;}
-function pdf(){const z=[...document.querySelectorAll("#painRegions input:checked")].map(x=>x.value);const w=$("painWords").value.trim();const p=$("patientLanguage").value,m=$("doctorLanguage").value;const h='<!DOCTYPE html><html lang="'+m+'"><head><meta charset="utf-8"><title>Dossier Lya</title></head><body style="font:15px/1.5 Arial;max-width:850px;margin:35px auto;padding:0 22px"><h1 style="color:#246b49">Dossier de consultation Lya</h1><p><strong>Date :</strong> '+new Date().toLocaleDateString()+'</p><p><strong>Langue du patient :</strong> '+esc(p)+'<br><strong>Langue du médecin :</strong> '+esc(m)+'</p><table style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Zones</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc(z.join(", ")||"Non renseigné")+'</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Intensité</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc($("painIntensity").value||"Non renseignée")+'/10</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Durée</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc($("painDuration").value||"Non renseignée")+'</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Type</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc($("painType").value||"Non renseigné")+'</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Mots du patient</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc(w||"Non renseignés")+'</td></tr></table><p><em>Informations déclarées par le patient. Ce document ne constitue pas un diagnostic médical.</em></p><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></body></html>';const f=window.open("","_blank");if(!f){$("painPdfStatus").textContent="Autorisez les fenêtres contextuelles pour créer le PDF.";return;}f.document.open();f.document.write(h);f.document.close();f.focus();setTimeout(()=>f.print(),400);$("painPdfStatus").textContent=t("pdf");}
+function pdf(){
+    const z=[...document.querySelectorAll("#painRegions input:checked")].map(x=>x.value);
+    const w=$("painWords").value.trim();
+    const p=$("patientLanguage").value;
+    const m=$("doctorLanguage").value;
+
+    // Construction du contenu HTML avec des styles inline pour l'impression
+    const content = `
+        <!DOCTYPE html>
+        <html lang="${m}">
+        <head>
+            <meta charset="utf-8">
+            <title>Dossier Lya</title>
+            <style>
+                body { font: 15px/1.5 Arial, sans-serif; margin: 20px; }
+                h1 { color: #246b49; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid #ccd8cf; padding: 10px; text-align: left; }
+                th { background-color: #e7f2eb; }
+                .notice { font-size: 12px; color: #66766d; margin-top: 20px; }
+            </style>
+        </head>
+        <body>
+            <h1>Dossier de consultation Lya</h1>
+            <p><strong>Date :</strong> ${new Date().toLocaleDateString()}</p>
+            <p><strong>Langue du patient :</strong> ${esc(p)}<br><strong>Langue du médecin :</strong> ${esc(m)}</p>
+            <table>
+                <tr><th>Zones</th><td>${esc(z.join(", ") || "Non renseigné")}</td></tr>
+                <tr><th>Intensité</th><td>${esc($("painIntensity").value || "Non renseignée")}/10</td></tr>
+                <tr><th>Durée</th><td>${esc($("painDuration").value || "Non renseignée")}</td></tr>
+                <tr><th>Type</th><td>${esc($("painType").value || "Non renseigné")}</td></tr>
+                <tr><th>Mots du patient</th><td>${esc(w || "Non renseignés")}</td></tr>
+            </table>
+            <p class="notice"><em>Informations déclarées par le patient. Ce document ne constitue pas un diagnostic médical.</em></p>
+        </body>
+        </html>
+    `;
+
+    // Création d'une iframe cachée
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(content);
+    doc.close();
+
+    // Attendre le chargement puis imprimer
+    iframe.onload = () => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        // Optionnel : supprimer l'iframe après impression
+        // setTimeout(() => document.body.removeChild(iframe), 1000);
+    };
+}
 function locate(){$("geoError").textContent="";$("geoStatus").textContent="Recherche de votre position…";if(!navigator.geolocation){$("geoStatus").textContent="";$("geoError").textContent=t("geoNo");return;}navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};$("geoStatus").textContent="Position trouvée. Recherche des lieux proches…";places("pharmacy");},e=>{$("geoStatus").textContent="";$("geoError").textContent=e.code===1?t("geoDen"):t("geoErr");},{enableHighAccuracy:true,timeout:15000,maximumAge:0});}
 function distanceKm(a,b,c,d){const R=6371,dLat=(c-a)*Math.PI/180,dLon=(d-b)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
 async function places(type){if(!pos){$("geoError").textContent=t("geoFirst");return;}$("geoError").textContent="";$("geoResults").innerHTML='<p class="notice">'+esc(t("search"))+'</p>';const f={pharmacy:'node["amenity"="pharmacy"]',doctor:'node["amenity"="doctors"];node["amenity"="clinic"]',hospital:'node["amenity"="hospital"]'}[type];const q='[out:json][timeout:25];('+f+'(around:10000,'+pos.lat+','+pos.lon+'););out center 30;';try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)});const d=await r.json();let l=(d.elements||[]).filter(x=>x.lat&&x.lon);l.forEach(x=>x.distance=distanceKm(pos.lat,pos.lon,x.lat,x.lon));l.sort((a,b)=>a.distance-b.distance);l=l.slice(0,12);if(!l.length){$("geoResults").innerHTML='<p class="notice">'+esc(t("none"))+'</p><p class="notice"><a href="https://www.google.com/maps/search/'+encodeURIComponent(type+" près de moi")+'" target="_blank" rel="noopener">Ouvrir la recherche Google Maps</a></p>';return;}const titres={pharmacy:"Pharmacies les plus proches",doctor:"Médecins et centres de santé les plus proches",hospital:"Hôpitaux et urgences les plus proches"};$("geoResults").innerHTML='<h3>'+esc(titres[type])+'</h3>'+l.map(x=>{const n=x.tags?.name||"Établissement";const osm="https://www.openstreetmap.org/?mlat="+x.lat+"&mlon="+x.lon+"#map=17/"+x.lat+"/"+x.lon;const gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+x.lat+","+x.lon);return '<div class="card"><strong>'+esc(n)+'</strong><br><span class="notice">Environ '+x.distance.toFixed(1)+' km</span><br><a href="'+osm+'" target="_blank" rel="noopener">OpenStreetMap</a> • <a href="'+gmap+'" target="_blank" rel="noopener">Google Maps</a></div>';}).join("");}catch{$("geoResults").innerHTML='<p class="notice error">La recherche en ligne a échoué. Vérifiez votre connexion Internet, puis utilisez Google Maps.</p><p class="notice"><a href="https://www.google.com/maps/search/'+encodeURIComponent(type+" près de moi")+'" target="_blank" rel="noopener">Ouvrir Google Maps</a></p>';}}
