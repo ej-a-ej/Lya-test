@@ -782,8 +782,190 @@ const MTD={
 "Mouvement, respiration profonde, détente, étirements.":"Movement, deep breathing, relaxation, stretching.|حركة وتنفس عميق واسترخاء وتمدد.|الحركة، التنفس العميق، الاسترخاء، والتمطيط.",
 "Mouvement doux régulier, massage léger, éviter de rester assis trop longtemps.":"Regular gentle movement, light massage, avoid sitting too long.|حركة لطيفة منتظمة وتدليك خفيف وتجنب الجلوس الطويل.|حركة خفيفة بانتظام، مساج خفيف، وتجنب الجلوس بزاف.",
 "Repos, alimentation variée riche en fer (avis médical si la fatigue persiste).":"Rest, varied iron-rich diet (see a doctor if fatigue persists).|راحة وغذاء متنوع غني بالحديد (راجع الطبيب إن استمر التعب).|الراحة، ماكلة متنوعة فيها الحديد (شوف الطبيب إلا العياء بقا)."};
-const MI={en:0,ar:1,ary:2};
-const M=s=>{const l=cur();if(l==="fr"||l==="ber")return s;const v=MTD[s];if(!v)return s;const p=v.split("|");return p[MI[l]??0]||p[0]||s;};
+const MI={en:0,ar:1,ary:2,es:3,zh:4,tr:5,sw:6};
+
+const MTD={
+// ===== Niveaux =====
+"Niveau 1 · Signes généraux":"Level 1 · General signs|المستوى 1 · علامات عامة|المستوى 1 · علامات عامة|Nivel 1 · Signos generales|第1级 · 全身征象|Seviye 1 · Genel belirtiler|Ngazi 1 · Dalili za jumla",
+"Niveau 2 · Langue et bouche":"Level 2 · Tongue and mouth|المستوى 2 · اللسان والفم|المستوى 2 · اللسان والفم|Nivel 2 · Lengua y boca|第2级 · 舌与口|Seviye 2 · Dil ve ağız|Ngazi 2 · Ulimi na mdomo",
+"Niveau 3 · Organes":"Level 3 · Organs|المستوى 3 · الأعضاء|المستوى 3 · الأعضاء|Nivel 3 · Órganos|第3级 · 脏腑|Seviye 3 · Organlar|Ngazi 3 · Viungo",
+
+// ===== Options génériques =====
+"Je ne sais pas":"I don't know|لا أعرف|ما عرفتش|No lo sé|我不知道|Bilmiyorum|Sijui",
+"Non":"No|لا|لا|No|否|Hayır|Hapana",
+"Parfois":"Sometimes|أحيانًا|ساعات|A veces|有时|Bazen|Wakati mwingine",
+"Normal":"Normal|طبيعي|عادي|Normal|正常|Normal|Kawaida",
+"Normale":"Normal|طبيعي|عادي|Normal|正常|Normal|Kawaida",
+"Normales":"Normal|طبيعي|عادي|Normal|正常|Normal|Kawaida",
+
+// ===== Niveau 1 =====
+"Comment vous sentez-vous en général ?":"How do you feel in general?|كيف تشعر عمومًا؟|كيفاش كتحس بصفة عامة؟|¿Cómo te sientes en general?|您总体感觉如何？|Genel olarak kendinizi nasıl hissediyorsunuz?|Unajisikiaje kwa ujumla?",
+"Fatigué, sans énergie":"Tired, no energy|متعب بلا طاقة|عيّان وماعنديش الطاقة|Cansado, sin energía|疲劳、没有精力|Yorgun, enerjisiz|Umechoka, huna nguvu",
+"Agité, nerveux, stressé":"Restless, nervous, stressed|قلق وعصبي ومتوتر|قلقان وعصبي ومتوتر|Agitado, nervioso, estresado|烦躁、紧张、有压力|Huzursuz, gergin, stresli|Una wasiwasi, msongo, mkazo",
+"Froid, frileux":"Cold, sensitive to cold|أشعر بالبرد|كنحس بالبرد|Frío, friolero|怕冷、畏寒|Üşüyor, soğuğa hassas|Baridi, unaogopa baridi",
+"Chaud, bouffées de chaleur":"Hot, hot flushes|حرارة وهبّات ساخنة|كنحس بالسخانة وكتجيني بوفة د السخانة|Calor, sofocos|怕热、潮热|Sıcak, ateş basması|Joto, moto wa ghafla",
+
+"Avez-vous froid ou chaud ?":"Do you feel cold or hot?|هل تشعر بالبرد أم الحر؟|واش كتحس بالبرد ولا بالسخانة؟|¿Tienes frío o calor?|您觉得冷还是热？|Üşüyor musunuz yoksa terliyor musunuz?|Unahisi baridi au joto?",
+"Toujours froid (mains, pieds)":"Always cold (hands, feet)|دائمًا بارد (اليدان والقدمان)|دايما بارد (اليدين والرجلين)|Siempre frío (manos, pies)|总是冷(手脚)|Her zaman üşürüm (eller, ayaklar)|Baridi kila wakati (mikono, miguu)",
+"Toujours chaud":"Always hot|دائمًا حار|دايما سخون|Siempre caliente|总是热|Her zaman sıcak|Joto kila wakati",
+"Alternance froid / chaud":"Alternating cold / hot|يتناوب البرد والحر|كيتبدل بين البرد والسخانة|Alternancia frío / calor|忽冷忽热|Soğuk / sıcak değişimi|Kubadilika baridi / joto",
+
+"Comment dormez-vous ?":"How do you sleep?|كيف تنام؟|كيفاش كتنعس؟|¿Cómo duermes?|您睡眠如何？|Nasıl uyuyorsunuz?|Unasinziaje?",
+"Je m’endors difficilement":"I fall asleep with difficulty|أنام بصعوبة|كنعس بصعوبة|Me cuesta conciliar el sueño|入睡困难|Zor dalıyorum|Nashindwa kulala",
+"Je me réveille la nuit":"I wake up at night|أستيقظ ليلًا|كنفيق فالليل|Me despierto de noche|夜间易醒|Gece uyanıyorum|Naamka usiku",
+"Je dors trop":"I sleep too much|أنام كثيرًا|كنعس بزاف|Duermo demasiado|睡得多|Çok uyuyorum|Nalala sana",
+"Je dors bien":"I sleep well|أنام جيدًا|كنعس مزيان|Duermo bien|睡得好|İyi uyuyorum|Nalala vizuri",
+
+"Comment digérez-vous ?":"How is your digestion?|كيف هضمك؟|كيفاش الهضم ديالك؟|¿Cómo digieres?|您消化如何？|Sindiriminiz nasıl?|Umeng'enyo wako?",
+"Digestion lente, ballonnements":"Slow digestion, bloating|هضم بطيء وانتفاخ|الهضم تقيل والكرش كتنفخ|Digestión lenta, hinchazón|消化慢、腹胀|Yavaş sindirim, şişkinlik|Umeng'enyo wa polepole, tumbo kuvimba",
+"Nausées, vomissements":"Nausea, vomiting|غثيان وتقيؤ|الغثيان والقيء|Náuseas, vómitos|恶心、呕吐|Bulantı, kusma|Kichefuchefu, kutapika",
+"Diarrhée":"Diarrhea|إسهال|الإسهال|Diarrea|腹泻|İshal|Kuhara",
+"Constipation":"Constipation|إمساك|الإمساك|Estreñimiento|便秘|Kabızlık|Kuvimbiwa",
+"Digestion normale":"Normal digestion|هضم طبيعي|الهضم عادي|Digestión normal|消化正常|Normal sindirim|Umeng'enyo wa kawaida",
+
+"Êtes-vous stressé ou anxieux ?":"Are you stressed or anxious?|هل أنت متوتر أو قلق؟|واش نتا متوتر ولا قلقان؟|¿Estás estresado o ansioso?|您是否紧张或焦虑？|Stresli veya endişeli misiniz?|Una msongo wa mawazo au wasiwasi?",
+"Oui, beaucoup":"Yes, a lot|نعم، كثيرًا|إيه، بزاف|Sí, mucho|是,很严重|Evet, çok|Ndiyo, sana",
+
+// ===== Niveau 2 : Langue =====
+"Couleur de votre langue ?":"Color of your tongue?|ما لون لسانك؟|شنو هو لون اللسان ديالك؟|¿Color de tu lengua?|舌色如何？|Dilinizin rengi?|Rangi ya ulimi wako?",
+"Rose pâle":"Pale pink|وردي فاتح|وردي فاتح|Rosa pálido|淡红|Soluk pembe|Waridi hafifu",
+"Pâle, blanche":"Pale, white|شاحب أبيض|شاحب وبيض|Pálida, blanca|淡白|Soluk, beyaz|Nyevu, nyeupe",
+"Rouge":"Red|أحمر|حمر|Roja|红|Kırmızı|Nyekundu",
+"Rouge foncé, pourpre":"Dark red, purple|أحمر داكن، أرجواني|حمر غامق، بنفسجي|Rojo oscuro, púrpura|深红、紫|Koyu kırmızı, mor|Nyekundu nzito, zambarau",
+"Bleue, violacée":"Bluish, violet|مزرق أو بنفسجي|زرق ولا بنفسجي|Azulada, violácea|青紫|Mavimsi, mor|Bluu, zambarau",
+
+"Enduit de votre langue ?":"Coating on your tongue?|ما حالة الطبقة على لسانك؟|كيفاش الطبقة اللي على اللسان؟|¿Saburra de tu lengua?|舌苔如何？|Dilinizin kaplaması?|Utando wa ulimi wako?",
+"Fin, blanc":"Thin, white|رقيقة بيضاء|رقيقة وبيضاء|Fino, blanco|薄白|İnce, beyaz|Nyembamba, nyeupe",
+"Épais, blanc":"Thick, white|سميكة بيضاء|غليظة وبيضاء|Grueso, blanco|厚白|Kalın, beyaz|Nzito, nyeupe",
+"Épais, jaune":"Thick, yellow|سميكة صفراء|غليظة وصفراء|Grueso, amarillo|厚黄|Kalın, sarı|Nzito, njano",
+"Absent (langue lisse)":"Absent (smooth tongue)|غائبة (لسان أملس)|ما كايناش (اللسان أملس)|Ausente (lengua lisa)|无苔(舌面光滑)|Yok (düz dil)|Hakuna (ulimi laini)",
+"Sec, craquelé":"Dry, cracked|جافة ومتشققة|ناشفة ومشقوقة|Seco, agrietado|干燥、裂纹|Kuru, çatlak|Kavu, imepasuka",
+
+"Forme de votre langue ?":"Shape of your tongue?|ما شكل لسانك؟|شنو شكل اللسان ديالك؟|¿Forma de tu lengua?|舌形如何？|Dilinizin şekli?|Umbo la ulimi wako?",
+"Gonflée, empreintes de dents":"Swollen, tooth marks|منتفخ وبه آثار أسنان|منفوخ وفيه علامات د الضروس|Hinchada, marcas de dientes|胖大、齿痕|Şiş, diş izleri|Umevimba, alama za meno",
+"Mince, petite":"Thin, small|رقيق صغير|رقيق وصغير|Delgada, pequeña|瘦小|İnce, küçük|Nyembamba, ndogo",
+"Fissurée":"Cracked|متشقق|مشقوق|Agrietada|裂纹|Çatlak|Imepasuka",
+"Raide, tremblante":"Stiff, trembling|متيبس ويرتجف|متيبس وكيرتعش|Rígida, temblorosa|强硬、颤抖|Sert, titrek|Mgumu, unatetemeka",
+
+"Goût particulier en bouche ?":"Unusual taste in the mouth?|هل تشعر بمذاق خاص في الفم؟|واش كتحس بمذاق خاص فالفم؟|¿Sabor particular en la boca?|口中是否有异味？|Ağızda özel bir tat?|Ladha maalum mdomoni?",
+"Amer":"Bitter|مرّ|مر|Amargo|苦|Acı|Chungu",
+"Sucré":"Sweet|حلو|حلو|Dulce|甜|Tatlı|Tamu",
+"Acide":"Sour|حامض|حامض|Ácido|酸|Ekşi|Chachu",
+"Salé":"Salty|مالح|مالح|Salado|咸|Tuzlu|Chumvi",
+"Piquant":"Pungent|لاذع|حار|Picante|辛|Acı(keskin)|Kali",
+"Métallique":"Metallic|معدني|معدني|Metálico|金属味|Metalik|Chuma",
+"Goût de fer / de sang":"Taste of iron / blood|طعم حديد أو دم|مذاق الحديد ولا الدم|Sabor a hierro / sangre|铁锈味/血腥味|Demir / kan tadı|Ladha ya chuma / damu",
+"Aucun goût":"No taste|لا مذاق|ما كاين حتى مذاق|Sin sabor|无味|Tat yok|Hakuna ladha",
+
+// ===== Niveau 3 : Organes =====
+"Foie : colère, yeux, tendons ?":"Liver: anger, eyes, tendons?|الكبد: غضب، عيون، أوتار؟|الكبد: الغضب، العينين، الأوتار؟|Hígado: ira, ojos, tendones?|肝:怒、目、筋?|Karaciğer: öfke, gözler, tendonlar?|Ini: hasira, macho, kano?",
+"Souvent en colère":"Often angry|غاضب غالبًا|كنغضب بزاف|A menudo enfadado|常发怒|Sık öfkelenirim|Nakasirika mara nyingi",
+"Yeux secs, fatigués":"Dry, tired eyes|عيون جافة ومتعبة|العينين ناشفين وعيّانين|Ojos secos, cansados|眼干、疲劳|Kuru, yorgun gözler|Macho kavu, yamechoka",
+"Tendons raides":"Stiff tendons|أوتار متيبسة|الأوتار متيبسين|Tendones rígidos|筋腱僵硬|Sert tendonlar|Kano ngumu",
+
+"Cœur : sommeil, palpitations ?":"Heart: sleep, palpitations?|القلب: نوم، خفقان؟|القلب: النعاس، الخفقان؟|Corazón: sueño, palpitaciones?|心:睡眠、心悸?|Kalp: uyku, çarpıntı?|Moyo: usingizi, mapigo?",
+"Palpitations":"Palpitations|خفقان|خفقان د القلب|Palpitaciones|心悸|Çarpıntı|Mapigo ya moyo",
+"Insomnie":"Insomnia|أرق|الأرق|Insomnio|失眠|Uykusuzluk|Kukosa usingizi",
+"Langue rouge":"Red tongue|لسان أحمر|اللسان حمر|Lengua roja|舌红|Kırmızı dil|Ulimi nyekundu",
+
+"Rate / estomac : digestion, fatigue, membres ?":"Spleen / stomach: digestion, fatigue, limbs?|الطحال / المعدة: هضم، تعب، أطراف؟|الطحال / المعدة: الهضم، العياء، الأطراف؟|Bazo / estómago: digestión, fatiga, miembros?|脾/胃:消化、疲劳、四肢?|Dalak / mide: sindirim, yorgunluk, uzuvlar?|Wengu / tumbo: mmeng'enyo, uchovu, viungo?",
+"Fatigue après les repas":"Tired after meals|تعب بعد الأكل|عياء من موراه الماكلة|Cansancio tras las comidas|餐后疲倦|Yemekten sonra yorgunluk|Uchovu baada ya kula",
+"Ballonnements":"Bloating|انتفاخ|الانتفاخ|Hinchazón|腹胀|Şişkinlik|Kuvimba tumbo",
+"Membres lourds":"Heavy limbs|ثقل في الأطراف|الأطراف تقال|Miembros pesados|四肢沉重|Ağır uzuvlar|Viungo vizito",
+
+"Poumon : respiration, peau, tristesse ?":"Lung: breathing, skin, sadness?|الرئة: تنفس، جلد، حزن؟|الرئة: التنفس، الجلد، الحزن؟|Pulmón: respiración, piel, tristeza?|肺:呼吸、皮肤、悲伤?|Akciğer: solunum, cilt, üzüntü?|Pafu: kupumua, ngozi, huzuni?",
+"Essoufflement":"Shortness of breath|ضيق نفس|ضيق النفس|Falta de aire|气短|Nefes darlığı|Kupungukiwa na pumzi",
+"Peau sèche":"Dry skin|جلد جاف|الجلد ناشف|Piel seca|皮肤干燥|Kuru cilt|Ngozi kavu",
+"Tristesse, chagrin":"Sadness, grief|حزن وأسى|حزن وغمّ|Tristeza, pena|悲伤、忧愁|Üzüntü, keder|Huzuni, huzuni kubwa",
+
+"Rein : dos, urines, peur ?":"Kidney: back, urine, fear?|الكلية: ظهر، بول، خوف؟|الكلية: الضهر، البول، الخوف؟|Riñón: espalda, orina, miedo?|肾:腰、尿、恐惧?|Böbrek: sırt, idrar, korku?|Figo: mgongo, mkojo, hofu?",
+"Mal de dos":"Back pain|ألم الظهر|وجع الضهر|Dolor de espalda|腰痛|Sırt ağrısı|Maumivu ya mgongo",
+"Urines fréquentes":"Frequent urination|تبول متكرر|بزاف د البول|Orina frecuente|尿频|Sık idrara çıkma|Kukojoa mara kwa mara",
+"Peur, anxiété":"Fear, anxiety|خوف وقلق|الخوف والقلق|Miedo, ansiedad|恐惧、焦虑|Korku, kaygı|Hofu, wasiwasi",
+
+// ===== Durée =====
+"Depuis combien de temps ?":"For how long?|منذ متى؟|من شحال هادي؟|¿Desde hace cuánto tiempo?|持续多久了？|Ne zamandır?|Kwa muda gani?",
+"Moins d’une semaine":"Less than a week|أقل من أسبوع|أقل من سيمانة|Menos de una semana|不到一周|Bir haftadan az|Chini ya wiki moja",
+"1 à 4 semaines":"1 to 4 weeks|من 1 إلى 4 أسابيع|من سيمانة لـ 4 د السيمانات|1 a 4 semanas|1至4周|1-4 hafta|Wiki 1 hadi 4",
+"Plus d’un mois":"More than a month|أكثر من شهر|أكثر من شهر|Más de un mes|超过一个月|Bir aydan fazla|Zaidi ya mwezi mmoja",
+"Plus de 6 mois":"More than 6 months|أكثر من 6 أشهر|أكثر من 6 شهور|Más de 6 meses|超过6个月|6 aydan fazla|Zaidi ya miezi 6",
+
+// ===== Niveau 1 (questions ajoutées) =====
+"Avez-vous plus soif que d’habitude ou la bouche sèche ?":"More thirsty than usual, or dry mouth?|عطش أكثر من المعتاد أو جفاف الفم؟|واش كتعطش أكثر من العادة ولا فمك ناشف؟|¿Tienes más sed de lo habitual o la boca seca?|比平时更口渴或口干?|Her zamankinden çok susuyor musunuz veya ağzınız kuruyor mu?|Una kiu zaidi ya kawaida au mdomo mkavu?",
+"Un peu":"A little|قليلًا|شوية|Un poco|一点|Biraz|Kidogo",
+"Beaucoup":"A lot|كثيرًا|بزاف|Mucho|很多|Çok|Sana",
+
+"Transpirez-vous facilement, ou avez-vous des sueurs nocturnes ?":"Do you sweat easily, or have night sweats?|هل تتعرق بسهولة أو ليلًا؟|واش كتعرق بسهولة ولا فالليل؟|¿Sudas con facilidad o tienes sudores nocturnos?|容易出汗或夜间盗汗?|Kolay terliyor musunuz veya gece terlemesi var mı?|Unatoka jasho kwa urahisi au jasho la usiku?",
+"Transpiration facile le jour":"Easy sweating by day|تعرق سهل نهارًا|كنعرق بسهولة فالنهار|Sudoración fácil de día|白天易出汗|Gündüz kolay terleme|Jasho jepesi mchana",
+"Sueurs la nuit":"Night sweats|تعرق ليلي|كنعرق فالليل|Sudores nocturnos|盗汗|Gece terlemesi|Jasho la usiku",
+
+"Comment sont vos urines ?":"How is your urine?|كيف هو بولك؟|كيفاش البول ديالك؟|¿Cómo es tu orina?|小便如何?|İdrarınız nasıl?|Mkojo wako ukoje?",
+"Foncées":"Dark|داكن|غامق|Oscura|深色|Koyu|Nzito",
+"Très claires et abondantes":"Very clear and abundant|صافٍ جدًا وغزير|صافي بزاف وبزاف|Muy clara y abundante|清长|Çok açık ve bol|Nyepesi sana na nyingi",
+"Fréquentes la nuit":"Frequent at night|متكرر ليلًا|بزاف فالليل|Frecuente de noche|夜尿频|Gece sık|Mara kwa mara usiku",
+
+"Comment sont vos selles ?":"How are your stools?|كيف هو برازك؟|كيفاش الغايط ديالك؟|¿Cómo son tus heces?|大便如何?|Dışkınız nasıl?|Kinyesi chako kikoje?",
+"Molles":"Soft|رخوة|رخوين|Blandas|溏|Yumuşak|Laini",
+"Sèches":"Dry|جافة|ناشفين|Secas|干|Sert|Kavu",
+"Tantôt molles, tantôt sèches":"Alternating soft / dry|بين رخوة وجافة|مرة رخوين ومرة ناشفين|Alternando blandas / secas|时溏时干|Bazen yumuşak, bazen sert|Wakati mwingine laini, wakati mwingine kavu",
+
+// ===== Niveau 3 (questions ajoutées) =====
+"Avez-vous des vertiges ou des engourdissements ?":"Dizziness or numbness?|دوخة أو خدر؟|واش كتحس بالدوخة ولا التنميل؟|¿Tienes mareos o entumecimiento?|头晕或麻木?|Baş dönmesi veya uyuşma var mı?|Una kizunguzungu au ganzi?",
+"Souvent":"Often|غالبًا|بزاف|A menudo|经常|Sık|Mara nyingi",
+"Brutaux, d’un seul côté du corps":"Sudden, on one side of the body|مفاجئ في جانب واحد من الجسم|فجأة وفجنب واحد د الجسم|Bruscos, en un lado del cuerpo|突发、身体单侧|Ani, vücudun bir tarafında|Ghafla, upande mmoja wa mwili",
+
+"Où se situe votre douleur principale ?":"Where is your main pain?|أين ألمك الرئيسي؟|فين كاين الوجع الرئيسي؟|¿Dónde está tu dolor principal?|主要疼痛在哪里?|Ana ağrınız nerede?|Maumivu yako makuu yako wapi?",
+"Aucune":"None|لا يوجد|ما كاين والو|Ninguno|无|Yok|Hakuna",
+"Tête, nuque":"Head, neck|الرأس والعنق|الراس والرقبة|Cabeza, nuca|头、颈|Baş, ense|Kichwa, shingo",
+"Dos, reins":"Back, lower back|الظهر وأسفله|الضهر والكلاوي|Espalda, riñones|背、腰|Sırt, bel|Mgongo, kiuno",
+"Ventre":"Abdomen|البطن|الكرش|Vientre|腹|Karın|Tumbo",
+"Articulations":"Joints|المفاصل|المفاصل|Articulaciones|关节|Eklemler|Viungo",
+"Poitrine":"Chest|الصدر|الصدر|Pecho|胸|Göğüs|Kifua",
+
+"Quelle émotion domine en ce moment ?":"Which emotion dominates now?|ما العاطفة الغالبة الآن؟|شنو هو الإحساس اللي غالب عليك دابا؟|¿Qué emoción domina ahora?|当前主导情绪是什么?|Şu anda hangi duygu baskın?|Hisia gani inatawala sasa?",
+"Stress, colère":"Stress, anger|توتر وغضب|ستريس وغضب|Estrés, ira|压力、愤怒|Stres, öfke|Msongo, hasira",
+"Tristesse":"Sadness|حزن|الحزن|Tristeza|悲伤|Üzüntü|Huzuni",
+"Peur":"Fear|خوف|الخوف|Miedo|恐惧|Korku|Hofu",
+"Inquiétude, ruminations":"Worry, rumination|قلق وتفكير مفرط|الهم وكثرة التفكير|Inquietud, rumiación|担忧、思虑过度|Endişe, aşırı düşünme|Wasiwasi, kufikiri kupita kiasi",
+"Idées de mort ou de suicide":"Thoughts of death or suicide|أفكار عن الموت أو الانتحار|أفكار د الموت ولا الانتحار|Ideas de muerte o suicidio|死亡或自杀念头|Ölüm veya intihar düşünceleri|Mawazo ya kifo au kujiua",
+
+"Pouls (si vous savez le prendre) ?":"Pulse (if you can take it)?|النبض (إن كنت تعرف قياسه)؟|النبض (إلا كتعرف تقيسو)؟|¿Pulso (si sabes tomarlo)?|脉象(如会诊脉)?|Nabız (alabiliyorsanız)?|Mkono wa damu (kama unajua kuupima)?",
+"Rapide":"Fast|سريع|سريع|Rápido|数|Hızlı|Haraka",
+"Lent":"Slow|بطيء|بطيء|Lento|迟|Yavaş|Polepole",
+"Irrégulier":"Irregular|غير منتظم|ماشي منتظم|Irregular|结代|Düzensiz|Isiyo ya kawaida",
+
+// ===== Profils =====
+"Vide de Qi":"Qi deficiency|نقص الـ Qi (الطاقة)|نقص الطاقة (Qi)|Vacío de Qi|气虚|Qi eksikliği|Upungufu wa Qi",
+"Vide de Yang":"Yang deficiency|نقص الـ Yang|نقص الـ Yang|Vacío de Yang|阳虚|Yang eksikliği|Upungufu wa Yang",
+"Vide de Yin":"Yin deficiency|نقص الـ Yin|نقص الـ Yin|Vacío de Yin|阴虚|Yin eksikliği|Upungufu wa Yin",
+"Chaleur":"Heat|حرارة|السخانة|Calor|热|Isı|Joto",
+"Froid":"Cold|برودة|البرودة|Frío|寒|Soğuk|Baridi",
+"Humidité":"Dampness|رطوبة|الرطوبة|Humedad|湿|Nem|Unyevu",
+"Stagnation de Qi (Foie)":"Qi stagnation (Liver)|ركود الـ Qi (الكبد)|ركود الطاقة (الكبد)|Estancamiento de Qi (Hígado)|气滞(肝)|Qi durgunluğu (Karaciğer)|Kukwama kwa Qi (Ini)",
+"Stagnation de Sang":"Blood stagnation|ركود الدم|ركود الدم|Estancamiento de Sangre|血瘀|Kan durgunluğu|Kukwama kwa damu",
+"Vide de Sang":"Blood deficiency|نقص الدم|نقص الدم|Vacío de Sangre|血虚|Kan eksikliği|Upungufu wa damu",
+
+// ===== Conseils =====
+"Repos, alimentation chaude et cuite, repas réguliers.":"Rest, warm cooked food, regular meals.|راحة وطعام دافئ مطبوخ ووجبات منتظمة.|الراحة، ماكلة سخونة ومطيوبة، وجبات منتظمة.|Reposo, comida caliente y cocida, comidas regulares.|休息、温热熟食、规律进餐。|Dinlenme, sıcak pişmiş yemek, düzenli öğünler.|Pumziko, chakula cha moto kilichopikwa, milo ya kawaida.",
+"Chaleur, alimentation tiède, éviter le froid, activité douce.":"Warmth, lukewarm food, avoid cold, gentle activity.|الدفء وطعام فاتر وتجنب البرد ونشاط خفيف.|الدفا، ماكلة فاترة، تجنب البرد، حركة خفيفة.|Calor, comida tibia, evitar el frío, actividad suave.|保暖、温食、避寒、轻度活动。|Sıcaklık, ılık yemek, soğuktan kaçınma, hafif aktivite.|Joto, chakula cha uvuguvugu, epuka baridi, shughuli nyepesi.",
+"Sommeil régulier, hydratation, aliments rafraîchissants, éviter l’excès d’épices.":"Regular sleep, hydration, cooling foods, avoid excess spices.|نوم منتظم وترطيب وأطعمة مبردة وتجنب التوابل الزائدة.|النعاس بانتظام، شرب الما، ماكلة منعشة، وتجنب الزيادة د التوابل.|Sueño regular, hidratación, alimentos refrescantes, evitar exceso de especias.|规律睡眠、补水、清凉食物、避免过多辛辣。|Düzenli uyku, hidrasyon, serinletici gıdalar, aşırı baharattan kaçınma.|Usingizi wa kawaida, maji ya kutosha, vyakula vya kupoza, epuka viungo vingi.",
+"Alimentation fraîche, éviter alcool et épices, calme.":"Cooling foods, avoid alcohol and spices, stay calm.|أطعمة مبردة وتجنب الكحول والتوابل والهدوء.|ماكلة منعشة، تجنب الكحول والتوابل، وكون هادي.|Alimentos frescos, evitar alcohol y especias, calma.|清凉食物、避免酒精和辛辣、保持平静。|Serin gıdalar, alkol ve baharattan kaçınma, sakinlik.|Vyakula vya kupoza, epuka pombe na viungo, tulia.",
+"Boissons et plats chauds, gingembre, bien se couvrir.":"Warm drinks and meals, ginger, keep covered.|مشروبات ووجبات دافئة وزنجبيل وتغطية الجسم.|مشروبات وماكلة سخونة، زنجبيل، وغطّي جسمك مزيان.|Bebidas y platos calientes, jengibre, abrigarse bien.|热饮热食、生姜、注意保暖。|Sıcak içecek ve yemekler, zencefil, iyi örtünme.|Vinywaji na vyakula vya moto, tangawizi, vaa vizuri.",
+"Alimentation plus légère, limiter laitages et sucres, marche.":"Lighter diet, limit dairy and sugar, walk.|غذاء أخف وتقليل الألبان والسكر والمشي.|ماكلة خفيفة، قلل د الحليب ومشتقاتو والسكر، ومشي.|Dieta más ligera, limitar lácteos y azúcares, caminar.|清淡饮食、少乳制品和糖、散步。|Daha hafif beslenme, süt ürünleri ve şekeri sınırla, yürüyüş.|Chakula chepesi, punguza maziwa na sukari, tembea.",
+"Mouvement, respiration profonde, détente, étirements.":"Movement, deep breathing, relaxation, stretching.|حركة وتنفس عميق واسترخاء وتمدد.|الحركة، التنفس العميق، الاسترخاء، والتمطيط.|Movimiento, respiración profunda, relajación, estiramientos.|运动、深呼吸、放松、拉伸。|Hareket, derin nefes, gevşeme, esneme.|Mwendo, kupumua kwa kina, utulivu, kunyoosha.",
+"Mouvement doux régulier, massage léger, éviter de rester assis trop longtemps.":"Regular gentle movement, light massage, avoid sitting too long.|حركة لطيفة منتظمة وتدليك خفيف وتجنب الجلوس الطويل.|حركة خفيفة بانتظام، مساج خفيف، وتجنب الجلوس بزاف.|Movimiento suave regular, masaje ligero, evitar estar sentado demasiado tiempo.|规律轻度运动、轻柔按摩、避免久坐。|Düzenli hafif hareket, hafif masaj, uzun süre oturmaktan kaçınma.|Mwendo mpole wa kawaida, masaji nyepesi, epuka kukaa muda mrefu.",
+"Repos, alimentation variée riche en fer (avis médical si la fatigue persiste).":"Rest, varied iron-rich diet (see a doctor if fatigue persists).|راحة وغذاء متنوع غني بالحديد (راجع الطبيب إن استمر التعب).|الراحة، ماكلة متنوعة فيها الحديد (شوف الطبيب إلا العياء بقا).|Reposo, dieta variada rica en hierro (consulta médica si la fatiga persiste).|休息、多样化富铁饮食(疲劳持续请就医)。|Dinlenme, demir açısından zengin çeşitli beslenme (yorgunluk sürerse doktora başvurun).|Pumziko, chakula cha aina mbalimbali chenye madini ya chuma (muone daktari ikiwa uchovu unaendelea)."
+};
+const M=s=>{
+  const l=cur();
+  if(l==="fr"||l==="ber") return s;
+  const v=MTD[s];
+  if(!v) return s;
+  const p=v.split("|");
+  const i=MI[l];
+  if(i===undefined) return s;   // langue non couverte → français
+  return p[i] || s;             // segment vide → français
+};
 const LIL={fr:0,en:1,es:2,ar:3,ary:4,zh:5,tr:6,sw:7};
 const S=a=>a[LIL[cur()]??0]??a[0];
 
