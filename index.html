@@ -1,3 +1,7 @@
+
+
+
+
 <!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
@@ -248,7 +252,6 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-
 const I18N={
 fr:{urgent:"En cas de danger immédiat, appelez les urgences locales maintenant. En France : 15 ou 112.",def:"Je peux donner seulement des repères généraux. Si un symptôme persiste, s’aggrave ou vous inquiète, consultez un professionnel de santé.",urg:"Cela peut nécessiter une aide urgente. Appelez immédiatement les urgences.",pain:"Pour mieux décrire une douleur, utilisez « Phrase médecin » ou « Dossier PDF ».",fever:"En cas de fièvre, surveillez votre état général. Consultez si elle persiste ou s’aggrave.",red:"Signes nécessitant une orientation médicale urgente",redA:"Appelez les urgences ou consultez sans attendre.",orange:"Symptômes à surveiller",orangeA:"Consultez si cela persiste, s’aggrave ou vous inquiète.",green:"Aucun signe d’alerte évident n’a été détecté",greenA:"Cela n’exclut pas un problème de santé. Consultez si les symptômes persistent ou s’aggravent.",pdf:"Dossier prêt. Choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.",geoNo:"La géolocalisation n’est pas disponible.",geoDen:"Autorisation refusée.",geoErr:"Impossible d’obtenir votre position.",geoFirst:"Activez d’abord la géolocalisation.",search:"Recherche en cours…",none:"Aucun lieu trouvé à proximité."},
 en:{urgent:"In an immediate emergency, call your local emergency services now. In France: 15 or 112.",def:"I can provide only general guidance. If a symptom persists, worsens or worries you, consult a healthcare professional.",urg:"This may require urgent help. Call emergency services immediately.",pain:"To describe pain better, use “Doctor phrase” or “PDF file”.",fever:"With fever, monitor how you feel. Seek care if it persists or worsens.",red:"Signs requiring urgent medical guidance",redA:"Call emergency services or seek care without delay.",orange:"Symptoms to monitor",orangeA:"Seek care if this persists, worsens or worries you.",green:"No obvious warning sign was detected",greenA:"This does not rule out a health problem. Seek care if symptoms persist or worsen.",pdf:"File ready. Choose “Save as PDF” in the print window.",geoNo:"Geolocation is not available.",geoDen:"Permission denied.",geoErr:"Unable to get your position.",geoFirst:"Enable geolocation first.",search:"Searching…",none:"No nearby place found."},
@@ -299,8 +302,7 @@ function bubble(x,w){const b=document.createElement("div");b.className="bubble "
 function send(){const x=$("message").value.trim();if(!x)return;$("message").value="";bubble(x,"user");const l=x.toLowerCase();let r=t("def");if(/poitrine|respire|touff|perte de connaissance|convulsion|saigne|suicide|chest|breath|bleed|suicid/.test(l))r=t("urg");else if(/douleur|mal au ventre|j’ai mal|j'ai mal|pain|hurt/.test(l))r=t("pain");else if(/fievre|fièvre|température|fever/.test(l))r=t("fever");bubble(r,"bot");}
 function triage(){const a=[...document.querySelectorAll('input[name="alerte"]:checked')].map(x=>x.value);const x=$("triageTexte").value.toLowerCase();const z=$("triageZone").value;const i=parseInt($("triageIntensite").value||"0",10);let n,cl;if(a.length||/poitrine|respire|touff|saigne|suicide|chest|breath|bleed|suicid/.test(x)){n=t("red");cl="result-rouge";}else if((z==="Poitrine"&&i>=8)||/fievre|fièvre|ventre|toux|fever|belly|cough/.test(x)){n=t("orange");cl="result-orange";}else{n=t("green");cl="result-vert";}const act=n===t("red")?t("redA"):n===t("orange")?t("orangeA"):t("greenA");$("triageResultat").innerHTML='<div class="result-box '+cl+'"><strong>'+esc(n)+'</strong><p class="notice">'+esc(act)+'</p><p class="notice"><strong>'+esc(nums())+'</strong></p></div>';}
 function phrase(){const l=$("phraseLangueMedecin").value,s=$("phraseSituation").value,z=$("phraseZone").value||"une zone non précisée",d=$("phraseDuree").value||"une durée non précisée",i=$("phraseIntensite").value||"non précisée";const p=PH[l]||PH.fr;let x=(s==="urgence"||s==="respiration")?p.urgence:p.douleur.replace("ZONE",z).replace("DUREE",d).replace("INT",i);$("phraseResultat").innerHTML='<div class="result-box result-vert"><strong>Phrase à montrer</strong><p>'+esc(x)+'</p><button class="secondary full" id="copyPhrase">Copier la phrase</button></div>';$("copyPhrase").onclick=()=>navigator.clipboard?.writeText(x).catch(()=>alert("Copie impossible."));}
-
-function questions(){const box=$("questionsMtc");if(box.dataset.done)return;box.dataset.done="1";let h="",last=0;MTCQ.forEach((x,i)=>{if(x.l!==last){h+='<div class="lvl">'+M(MLV[x.l])+'</div>';last=x.l;}h+='<label for="mtc-'+i+'">'+(i+1)+'. '+esc(M(x.q))+'</label><select id="mtc-'+i+'">'+x.o.map((o,j)=>'<option value="'+j+'">'+esc(M(o[0]))+'</option>').join("")+'</select>';});box.innerHTML=h;MTCQ.forEach((x,i)=>$("mtc-"+i).value=x.o.length-1);}
+function questions(){const box=$("questionsMtc");if(box.dataset.done)return;box.dataset.done="1";let h="",last=0;MTCQ.forEach((x,i)=>{if(x.l!==last){h+='<div class="lvl">'+MLV[x.l]+'</div>';last=x.l;}h+='<label for="mtc-'+i+'">'+(i+1)+'. '+esc(x.q)+'</label><select id="mtc-'+i+'">'+x.o.map((o,j)=>'<option value="'+j+'">'+esc(o[0])+'</option>').join("")+'</select>';});box.innerHTML=h;MTCQ.forEach((x,i)=>$("mtc-"+i).value=x.o.length-1);}
 function mtc(){const sc={},fl=new Set();MTCQ.forEach((x,i)=>{const o=x.o[+$("mtc-"+i).value];o[1].split(",").filter(Boolean).forEach(k=>sc[k]=(sc[k]||0)+1);if(o[2])fl.add(o[2]);});
 const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]);let out="";const med=[];
 if(fl.has("vent"))med.push("Langue raide ou tremblante (« vent interne ») : consultez un médecin, cela peut être grave.");
@@ -315,67 +317,7 @@ out+='<h3>Alimentation selon les 5 saveurs</h3><p class="notice">Acide → Foie 
 const pr=[];if(top.filter(([k,n])=>n>=2).length>=3)pr.push("Profil complexe (3 profils ou plus simultanés).");if(fl.has("chronique"))pr.push("Symptômes depuis plus de 6 mois.");
 if(pr.length)out+='<div class="result-box"><strong>Praticien MTC conseillé</strong><ul>'+pr.map(m=>"<li>"+esc(m)+"</li>").join("")+'</ul></div>';
 out+='<p class="notice">Exploration culturelle et descriptive : pas un diagnostic médical, pas une prescription. Ne retardez jamais une consultation.</p>';$("mtcResultat").innerHTML=out;}
-function pdf(){
-    const z=[...document.querySelectorAll("#painRegions input:checked")].map(x=>x.value);
-    const w=$("painWords").value.trim();
-    const p=$("patientLanguage").value;
-    const m=$("doctorLanguage").value;
-
-    // Construction du contenu HTML avec des styles inline pour l'impression
-    const content = `
-        <!DOCTYPE html>
-        <html lang="${m}">
-        <head>
-            <meta charset="utf-8">
-            <title>Dossier Lya</title>
-            <style>
-                body { font: 15px/1.5 Arial, sans-serif; margin: 20px; }
-                h1 { color: #246b49; }
-                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                th, td { border: 1px solid #ccd8cf; padding: 10px; text-align: left; }
-                th { background-color: #e7f2eb; }
-                .notice { font-size: 12px; color: #66766d; margin-top: 20px; }
-            </style>
-        </head>
-        <body>
-            <h1>Dossier de consultation Lya</h1>
-            <p><strong>Date :</strong> ${new Date().toLocaleDateString()}</p>
-            <p><strong>Langue du patient :</strong> ${esc(p)}<br><strong>Langue du médecin :</strong> ${esc(m)}</p>
-            <table>
-                <tr><th>Zones</th><td>${esc(z.join(", ") || "Non renseigné")}</td></tr>
-                <tr><th>Intensité</th><td>${esc($("painIntensity").value || "Non renseignée")}/10</td></tr>
-                <tr><th>Durée</th><td>${esc($("painDuration").value || "Non renseignée")}</td></tr>
-                <tr><th>Type</th><td>${esc($("painType").value || "Non renseigné")}</td></tr>
-                <tr><th>Mots du patient</th><td>${esc(w || "Non renseignés")}</td></tr>
-            </table>
-            <p class="notice"><em>Informations déclarées par le patient. Ce document ne constitue pas un diagnostic médical.</em></p>
-        </body>
-        </html>
-    `;
-
-    // Création d'une iframe cachée
-    const iframe = document.createElement('iframe');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
-    document.body.appendChild(iframe);
-
-    const doc = iframe.contentWindow.document;
-    doc.open();
-    doc.write(content);
-    doc.close();
-
-    // Attendre le chargement puis imprimer
-    iframe.onload = () => {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-        // Optionnel : supprimer l'iframe après impression
-        // setTimeout(() => document.body.removeChild(iframe), 1000);
-    };
-}
+function pdf(){const z=[...document.querySelectorAll("#painRegions input:checked")].map(x=>x.value);const w=$("painWords").value.trim();const p=$("patientLanguage").value,m=$("doctorLanguage").value;const h='<!DOCTYPE html><html lang="'+m+'"><head><meta charset="utf-8"><title>Dossier Lya</title></head><body style="font:15px/1.5 Arial;max-width:850px;margin:35px auto;padding:0 22px"><h1 style="color:#246b49">Dossier de consultation Lya</h1><p><strong>Date :</strong> '+new Date().toLocaleDateString()+'</p><p><strong>Langue du patient :</strong> '+esc(p)+'<br><strong>Langue du médecin :</strong> '+esc(m)+'</p><table style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Zones</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc(z.join(", ")||"Non renseigné")+'</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Intensité</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc($("painIntensity").value||"Non renseignée")+'/10</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Durée</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc($("painDuration").value||"Non renseignée")+'</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Type</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc($("painType").value||"Non renseigné")+'</td></tr><tr><th style="border:1px solid #ccd8cf;padding:10px;text-align:left">Mots du patient</th><td style="border:1px solid #ccd8cf;padding:10px">'+esc(w||"Non renseignés")+'</td></tr></table><p><em>Informations déclarées par le patient. Ce document ne constitue pas un diagnostic médical.</em></p><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></body></html>';const f=window.open("","_blank");if(!f){$("painPdfStatus").textContent="Autorisez les fenêtres contextuelles pour créer le PDF.";return;}f.document.open();f.document.write(h);f.document.close();f.focus();setTimeout(()=>f.print(),400);$("painPdfStatus").textContent=t("pdf");}
 function locate(){$("geoError").textContent="";$("geoStatus").textContent="Recherche de votre position…";if(!navigator.geolocation){$("geoStatus").textContent="";$("geoError").textContent=t("geoNo");return;}navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};$("geoStatus").textContent="Position trouvée. Recherche des lieux proches…";places("pharmacy");},e=>{$("geoStatus").textContent="";$("geoError").textContent=e.code===1?t("geoDen"):t("geoErr");},{enableHighAccuracy:true,timeout:15000,maximumAge:0});}
 function distanceKm(a,b,c,d){const R=6371,dLat=(c-a)*Math.PI/180,dLon=(d-b)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
 async function places(type){if(!pos){$("geoError").textContent=t("geoFirst");return;}$("geoError").textContent="";$("geoResults").innerHTML='<p class="notice">'+esc(t("search"))+'</p>';const f={pharmacy:'node["amenity"="pharmacy"]',doctor:'node["amenity"="doctors"];node["amenity"="clinic"]',hospital:'node["amenity"="hospital"]'}[type];const q='[out:json][timeout:25];('+f+'(around:10000,'+pos.lat+','+pos.lon+'););out center 30;';try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)});const d=await r.json();let l=(d.elements||[]).filter(x=>x.lat&&x.lon);l.forEach(x=>x.distance=distanceKm(pos.lat,pos.lon,x.lat,x.lon));l.sort((a,b)=>a.distance-b.distance);l=l.slice(0,12);if(!l.length){$("geoResults").innerHTML='<p class="notice">'+esc(t("none"))+'</p><p class="notice"><a href="https://www.google.com/maps/search/'+encodeURIComponent(type+" près de moi")+'" target="_blank" rel="noopener">Ouvrir la recherche Google Maps</a></p>';return;}const titres={pharmacy:"Pharmacies les plus proches",doctor:"Médecins et centres de santé les plus proches",hospital:"Hôpitaux et urgences les plus proches"};$("geoResults").innerHTML='<h3>'+esc(titres[type])+'</h3>'+l.map(x=>{const n=x.tags?.name||"Établissement";const osm="https://www.openstreetmap.org/?mlat="+x.lat+"&mlon="+x.lon+"#map=17/"+x.lat+"/"+x.lon;const gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+x.lat+","+x.lon);return '<div class="card"><strong>'+esc(n)+'</strong><br><span class="notice">Environ '+x.distance.toFixed(1)+' km</span><br><a href="'+osm+'" target="_blank" rel="noopener">OpenStreetMap</a> • <a href="'+gmap+'" target="_blank" rel="noopener">Google Maps</a></div>';}).join("");}catch{$("geoResults").innerHTML='<p class="notice error">La recherche en ligne a échoué. Vérifiez votre connexion Internet, puis utilisez Google Maps.</p><p class="notice"><a href="https://www.google.com/maps/search/'+encodeURIComponent(type+" près de moi")+'" target="_blank" rel="noopener">Ouvrir Google Maps</a></p>';}}
@@ -396,11 +338,7 @@ $("speakSource").onclick=()=>speak($("sourceText").value,$("srcLang").value);
 $("speakResult").onclick=()=>{const x=$("translatedText")?.textContent||"";if(x)speak(x,$("dstLang").value);};
 $("copyTranslation").onclick=()=>{const x=$("translatedText")?.textContent||"";if(x)navigator.clipboard?.writeText(x).catch(()=>alert("Copie impossible."));};
 document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>phraseRapide(b.dataset.quick));
-const nav=(navigator.language||"fr").toLowerCase();
-let auto="fr";
-if(nav.startsWith("ar-ma")||nav.startsWith("ary")) auto="ary";
-else if(["fr","en","es","ar","zh","tr","sw"].includes(nav.slice(0,2))) auto=nav.slice(0,2);
-applyLang(auto);
+const nav=(navigator.language||"fr").slice(0,2);applyLang(["fr","en","es","ar","zh","tr","sw"].includes(nav)?nav:"fr");}
 
 const VOICE_LANGS={fr:"fr-FR",en:"en-US",es:"es-ES",ar:"ar-SA",zh:"zh-CN",tr:"tr-TR",sw:"sw-KE",ber:"ber"};
 const BASE={
@@ -699,11 +637,7 @@ function translateUI(l){
   });
 }
 const baseApply=window.applyLang;
-window.applyLang=function(l){
-  baseApply(l);
-  translateUI(l);
-  if(l==="ary" && typeof darUI==="function") darUI();
-};
+window.applyLang=function(l){baseApply(l);translateUI(window.lang||l);};
 // Synchronise aussi les listes de langue (phrase, traducteur, dossier) avec la langue choisie
 document.addEventListener("DOMContentLoaded",()=>{
   const sel=document.getElementById("language");
@@ -716,47 +650,9 @@ document.addEventListener("DOMContentLoaded",()=>{
 const g=id=>document.getElementById(id);
 const cur=()=>g("language").value;
 // ===== 1. Darija marocain (ary) : langue, voix, phrases rapides =====
-VOICE_LANGS.ary="ar-MA";
-I18N.ary={
-  urgent:"إلا كنتي فخطر دابا، عيّط للاستعجال فورًا.",
-  def:"كنقدر نعطيك غير معلومات عامة. إلا بقا العرض ولا زاد ولا قلّقك، شوف طبيب.",
-  urg:"هادشي يمكن يحتاج مساعدة مستعجلة. عيّط للاستعجال دابا.",
-  pain:"باش توصف الوجع مزيان، استعمل «جملة للطبيب» ولا «ملف PDF».",
-  fever:"إلا عندك السخانة، راقب حالتك. شوف طبيب إلا بقات ولا زادات.",
-  red:"علامات كتحتاج توجيه طبي مستعجل",
-  redA:"عيّط للاستعجال ولا شوف طبيب بلا ما تسنى.",
-  orange:"أعراض خاصها المراقبة",
-  orangeA:"شوف طبيب إلا بقات ولا زادات ولا قلّقتك.",
-  green:"ما بانش علامة خطر واضحة",
-  greenA:"هادشي ما كينفيش مشكل صحي. شوف طبيب إلا بقاو الأعراض ولا زادو.",
-  pdf:"الملف واجد. اختار «حفظ بصيغة PDF» فالنافذة د الطباعة.",
-  geoNo:"تحديد الموقع ما متوفرش.",
-  geoDen:"ما عطيتيش الإذن.",
-  geoErr:"ما قدرتش نلقى موقعك.",
-  geoFirst:"فعّل تحديد الموقع الأول.",
-  search:"كنقلب…",
-  none:"ما لقيت حتى بلاصة قريبة."
-};
+I18N.ary=I18N.ar; VOICE_LANGS.ary="ar-MA";
 const BP={douleur:"عندي وجع.",fievre:"عندي السخانة.",respiration:"كيصعب عليا نتنفس.",urgence:"محتاج مساعدة طبية مستعجلة.",tete:"راسي كيوجعني.",gorge:"حلقي كيوجعني.",poitrine:"صدري كيوجعني.",ventre:"كرشي كتوجعني.",dos:"ضهري كيوجعني.",bras:"دراعي كيوجعني.",jambe:"رجلي كتوجعني.",minutes:"من شي دقايق",heures:"من شي ساعات",hier:"من البارح",jours:"من شي أيام",semaines:"من بزاف د السيمانات"};
 Object.keys(BP).forEach(k=>BASE.phrases[k].ary=BP[k]);
-const BP={
-  douleur:"عندي وجع.",
-  fievre:"عندي السخانة.",
-  respiration:"كيصعب عليا نتنفس.",
-  urgence:"محتاج مساعدة طبية مستعجلة.",
-  tete:"راسي كيوجعني.",
-  gorge:"حلقي كيوجعني.",
-  poitrine:"صدري كيوجعني.",
-  ventre:"كرشي كتوجعني.",
-  dos:"ضهري كيوجعني.",
-  bras:"دراعي كيوجعني.",
-  jambe:"رجلي كتوجعني.",
-  minutes:"من شي دقايق",
-  heures:"من شي ساعات",
-  hier:"من البارح",
-  jours:"من شي أيام",
-  semaines:"من بزاف د السيمانات"
-};   
 const _f=window.fetch;window.fetch=function(u,o){if(typeof u==="string")u=u.replace(/langpair=([^&]*)/,(m,p)=>"langpair="+p.replace(/ary/g,"ar"));return _f.call(window,u,o);};
 const DAR={
 "Accueil":"الرئيسية","Assistant":"المساعد","Triage":"الفرز الطبي","Phrase médecin":"جملة للطبيب","MTC":"الطب الصيني","Dossier PDF":"ملف PDF","Trouver de l’aide":"لقا المساعدة","Traducteur":"المترجم",
@@ -830,190 +726,8 @@ const MTD={
 "Mouvement, respiration profonde, détente, étirements.":"Movement, deep breathing, relaxation, stretching.|حركة وتنفس عميق واسترخاء وتمدد.|الحركة، التنفس العميق، الاسترخاء، والتمطيط.",
 "Mouvement doux régulier, massage léger, éviter de rester assis trop longtemps.":"Regular gentle movement, light massage, avoid sitting too long.|حركة لطيفة منتظمة وتدليك خفيف وتجنب الجلوس الطويل.|حركة خفيفة بانتظام، مساج خفيف، وتجنب الجلوس بزاف.",
 "Repos, alimentation variée riche en fer (avis médical si la fatigue persiste).":"Rest, varied iron-rich diet (see a doctor if fatigue persists).|راحة وغذاء متنوع غني بالحديد (راجع الطبيب إن استمر التعب).|الراحة، ماكلة متنوعة فيها الحديد (شوف الطبيب إلا العياء بقا)."};
-const MI={en:0,ar:1,ary:2,es:3,zh:4,tr:5,sw:6};
-
-const MTD={
-// ===== Niveaux =====
-"Niveau 1 · Signes généraux":"Level 1 · General signs|المستوى 1 · علامات عامة|المستوى 1 · علامات عامة|Nivel 1 · Signos generales|第1级 · 全身征象|Seviye 1 · Genel belirtiler|Ngazi 1 · Dalili za jumla",
-"Niveau 2 · Langue et bouche":"Level 2 · Tongue and mouth|المستوى 2 · اللسان والفم|المستوى 2 · اللسان والفم|Nivel 2 · Lengua y boca|第2级 · 舌与口|Seviye 2 · Dil ve ağız|Ngazi 2 · Ulimi na mdomo",
-"Niveau 3 · Organes":"Level 3 · Organs|المستوى 3 · الأعضاء|المستوى 3 · الأعضاء|Nivel 3 · Órganos|第3级 · 脏腑|Seviye 3 · Organlar|Ngazi 3 · Viungo",
-
-// ===== Options génériques =====
-"Je ne sais pas":"I don't know|لا أعرف|ما عرفتش|No lo sé|我不知道|Bilmiyorum|Sijui",
-"Non":"No|لا|لا|No|否|Hayır|Hapana",
-"Parfois":"Sometimes|أحيانًا|ساعات|A veces|有时|Bazen|Wakati mwingine",
-"Normal":"Normal|طبيعي|عادي|Normal|正常|Normal|Kawaida",
-"Normale":"Normal|طبيعي|عادي|Normal|正常|Normal|Kawaida",
-"Normales":"Normal|طبيعي|عادي|Normal|正常|Normal|Kawaida",
-
-// ===== Niveau 1 =====
-"Comment vous sentez-vous en général ?":"How do you feel in general?|كيف تشعر عمومًا؟|كيفاش كتحس بصفة عامة؟|¿Cómo te sientes en general?|您总体感觉如何？|Genel olarak kendinizi nasıl hissediyorsunuz?|Unajisikiaje kwa ujumla?",
-"Fatigué, sans énergie":"Tired, no energy|متعب بلا طاقة|عيّان وماعنديش الطاقة|Cansado, sin energía|疲劳、没有精力|Yorgun, enerjisiz|Umechoka, huna nguvu",
-"Agité, nerveux, stressé":"Restless, nervous, stressed|قلق وعصبي ومتوتر|قلقان وعصبي ومتوتر|Agitado, nervioso, estresado|烦躁、紧张、有压力|Huzursuz, gergin, stresli|Una wasiwasi, msongo, mkazo",
-"Froid, frileux":"Cold, sensitive to cold|أشعر بالبرد|كنحس بالبرد|Frío, friolero|怕冷、畏寒|Üşüyor, soğuğa hassas|Baridi, unaogopa baridi",
-"Chaud, bouffées de chaleur":"Hot, hot flushes|حرارة وهبّات ساخنة|كنحس بالسخانة وكتجيني بوفة د السخانة|Calor, sofocos|怕热、潮热|Sıcak, ateş basması|Joto, moto wa ghafla",
-
-"Avez-vous froid ou chaud ?":"Do you feel cold or hot?|هل تشعر بالبرد أم الحر؟|واش كتحس بالبرد ولا بالسخانة؟|¿Tienes frío o calor?|您觉得冷还是热？|Üşüyor musunuz yoksa terliyor musunuz?|Unahisi baridi au joto?",
-"Toujours froid (mains, pieds)":"Always cold (hands, feet)|دائمًا بارد (اليدان والقدمان)|دايما بارد (اليدين والرجلين)|Siempre frío (manos, pies)|总是冷(手脚)|Her zaman üşürüm (eller, ayaklar)|Baridi kila wakati (mikono, miguu)",
-"Toujours chaud":"Always hot|دائمًا حار|دايما سخون|Siempre caliente|总是热|Her zaman sıcak|Joto kila wakati",
-"Alternance froid / chaud":"Alternating cold / hot|يتناوب البرد والحر|كيتبدل بين البرد والسخانة|Alternancia frío / calor|忽冷忽热|Soğuk / sıcak değişimi|Kubadilika baridi / joto",
-
-"Comment dormez-vous ?":"How do you sleep?|كيف تنام؟|كيفاش كتنعس؟|¿Cómo duermes?|您睡眠如何？|Nasıl uyuyorsunuz?|Unasinziaje?",
-"Je m’endors difficilement":"I fall asleep with difficulty|أنام بصعوبة|كنعس بصعوبة|Me cuesta conciliar el sueño|入睡困难|Zor dalıyorum|Nashindwa kulala",
-"Je me réveille la nuit":"I wake up at night|أستيقظ ليلًا|كنفيق فالليل|Me despierto de noche|夜间易醒|Gece uyanıyorum|Naamka usiku",
-"Je dors trop":"I sleep too much|أنام كثيرًا|كنعس بزاف|Duermo demasiado|睡得多|Çok uyuyorum|Nalala sana",
-"Je dors bien":"I sleep well|أنام جيدًا|كنعس مزيان|Duermo bien|睡得好|İyi uyuyorum|Nalala vizuri",
-
-"Comment digérez-vous ?":"How is your digestion?|كيف هضمك؟|كيفاش الهضم ديالك؟|¿Cómo digieres?|您消化如何？|Sindiriminiz nasıl?|Umeng'enyo wako?",
-"Digestion lente, ballonnements":"Slow digestion, bloating|هضم بطيء وانتفاخ|الهضم تقيل والكرش كتنفخ|Digestión lenta, hinchazón|消化慢、腹胀|Yavaş sindirim, şişkinlik|Umeng'enyo wa polepole, tumbo kuvimba",
-"Nausées, vomissements":"Nausea, vomiting|غثيان وتقيؤ|الغثيان والقيء|Náuseas, vómitos|恶心、呕吐|Bulantı, kusma|Kichefuchefu, kutapika",
-"Diarrhée":"Diarrhea|إسهال|الإسهال|Diarrea|腹泻|İshal|Kuhara",
-"Constipation":"Constipation|إمساك|الإمساك|Estreñimiento|便秘|Kabızlık|Kuvimbiwa",
-"Digestion normale":"Normal digestion|هضم طبيعي|الهضم عادي|Digestión normal|消化正常|Normal sindirim|Umeng'enyo wa kawaida",
-
-"Êtes-vous stressé ou anxieux ?":"Are you stressed or anxious?|هل أنت متوتر أو قلق؟|واش نتا متوتر ولا قلقان؟|¿Estás estresado o ansioso?|您是否紧张或焦虑？|Stresli veya endişeli misiniz?|Una msongo wa mawazo au wasiwasi?",
-"Oui, beaucoup":"Yes, a lot|نعم، كثيرًا|إيه، بزاف|Sí, mucho|是,很严重|Evet, çok|Ndiyo, sana",
-
-// ===== Niveau 2 : Langue =====
-"Couleur de votre langue ?":"Color of your tongue?|ما لون لسانك؟|شنو هو لون اللسان ديالك؟|¿Color de tu lengua?|舌色如何？|Dilinizin rengi?|Rangi ya ulimi wako?",
-"Rose pâle":"Pale pink|وردي فاتح|وردي فاتح|Rosa pálido|淡红|Soluk pembe|Waridi hafifu",
-"Pâle, blanche":"Pale, white|شاحب أبيض|شاحب وبيض|Pálida, blanca|淡白|Soluk, beyaz|Nyevu, nyeupe",
-"Rouge":"Red|أحمر|حمر|Roja|红|Kırmızı|Nyekundu",
-"Rouge foncé, pourpre":"Dark red, purple|أحمر داكن، أرجواني|حمر غامق، بنفسجي|Rojo oscuro, púrpura|深红、紫|Koyu kırmızı, mor|Nyekundu nzito, zambarau",
-"Bleue, violacée":"Bluish, violet|مزرق أو بنفسجي|زرق ولا بنفسجي|Azulada, violácea|青紫|Mavimsi, mor|Bluu, zambarau",
-
-"Enduit de votre langue ?":"Coating on your tongue?|ما حالة الطبقة على لسانك؟|كيفاش الطبقة اللي على اللسان؟|¿Saburra de tu lengua?|舌苔如何？|Dilinizin kaplaması?|Utando wa ulimi wako?",
-"Fin, blanc":"Thin, white|رقيقة بيضاء|رقيقة وبيضاء|Fino, blanco|薄白|İnce, beyaz|Nyembamba, nyeupe",
-"Épais, blanc":"Thick, white|سميكة بيضاء|غليظة وبيضاء|Grueso, blanco|厚白|Kalın, beyaz|Nzito, nyeupe",
-"Épais, jaune":"Thick, yellow|سميكة صفراء|غليظة وصفراء|Grueso, amarillo|厚黄|Kalın, sarı|Nzito, njano",
-"Absent (langue lisse)":"Absent (smooth tongue)|غائبة (لسان أملس)|ما كايناش (اللسان أملس)|Ausente (lengua lisa)|无苔(舌面光滑)|Yok (düz dil)|Hakuna (ulimi laini)",
-"Sec, craquelé":"Dry, cracked|جافة ومتشققة|ناشفة ومشقوقة|Seco, agrietado|干燥、裂纹|Kuru, çatlak|Kavu, imepasuka",
-
-"Forme de votre langue ?":"Shape of your tongue?|ما شكل لسانك؟|شنو شكل اللسان ديالك؟|¿Forma de tu lengua?|舌形如何？|Dilinizin şekli?|Umbo la ulimi wako?",
-"Gonflée, empreintes de dents":"Swollen, tooth marks|منتفخ وبه آثار أسنان|منفوخ وفيه علامات د الضروس|Hinchada, marcas de dientes|胖大、齿痕|Şiş, diş izleri|Umevimba, alama za meno",
-"Mince, petite":"Thin, small|رقيق صغير|رقيق وصغير|Delgada, pequeña|瘦小|İnce, küçük|Nyembamba, ndogo",
-"Fissurée":"Cracked|متشقق|مشقوق|Agrietada|裂纹|Çatlak|Imepasuka",
-"Raide, tremblante":"Stiff, trembling|متيبس ويرتجف|متيبس وكيرتعش|Rígida, temblorosa|强硬、颤抖|Sert, titrek|Mgumu, unatetemeka",
-
-"Goût particulier en bouche ?":"Unusual taste in the mouth?|هل تشعر بمذاق خاص في الفم؟|واش كتحس بمذاق خاص فالفم؟|¿Sabor particular en la boca?|口中是否有异味？|Ağızda özel bir tat?|Ladha maalum mdomoni?",
-"Amer":"Bitter|مرّ|مر|Amargo|苦|Acı|Chungu",
-"Sucré":"Sweet|حلو|حلو|Dulce|甜|Tatlı|Tamu",
-"Acide":"Sour|حامض|حامض|Ácido|酸|Ekşi|Chachu",
-"Salé":"Salty|مالح|مالح|Salado|咸|Tuzlu|Chumvi",
-"Piquant":"Pungent|لاذع|حار|Picante|辛|Acı(keskin)|Kali",
-"Métallique":"Metallic|معدني|معدني|Metálico|金属味|Metalik|Chuma",
-"Goût de fer / de sang":"Taste of iron / blood|طعم حديد أو دم|مذاق الحديد ولا الدم|Sabor a hierro / sangre|铁锈味/血腥味|Demir / kan tadı|Ladha ya chuma / damu",
-"Aucun goût":"No taste|لا مذاق|ما كاين حتى مذاق|Sin sabor|无味|Tat yok|Hakuna ladha",
-
-// ===== Niveau 3 : Organes =====
-"Foie : colère, yeux, tendons ?":"Liver: anger, eyes, tendons?|الكبد: غضب، عيون، أوتار؟|الكبد: الغضب، العينين، الأوتار؟|Hígado: ira, ojos, tendones?|肝:怒、目、筋?|Karaciğer: öfke, gözler, tendonlar?|Ini: hasira, macho, kano?",
-"Souvent en colère":"Often angry|غاضب غالبًا|كنغضب بزاف|A menudo enfadado|常发怒|Sık öfkelenirim|Nakasirika mara nyingi",
-"Yeux secs, fatigués":"Dry, tired eyes|عيون جافة ومتعبة|العينين ناشفين وعيّانين|Ojos secos, cansados|眼干、疲劳|Kuru, yorgun gözler|Macho kavu, yamechoka",
-"Tendons raides":"Stiff tendons|أوتار متيبسة|الأوتار متيبسين|Tendones rígidos|筋腱僵硬|Sert tendonlar|Kano ngumu",
-
-"Cœur : sommeil, palpitations ?":"Heart: sleep, palpitations?|القلب: نوم، خفقان؟|القلب: النعاس، الخفقان؟|Corazón: sueño, palpitaciones?|心:睡眠、心悸?|Kalp: uyku, çarpıntı?|Moyo: usingizi, mapigo?",
-"Palpitations":"Palpitations|خفقان|خفقان د القلب|Palpitaciones|心悸|Çarpıntı|Mapigo ya moyo",
-"Insomnie":"Insomnia|أرق|الأرق|Insomnio|失眠|Uykusuzluk|Kukosa usingizi",
-"Langue rouge":"Red tongue|لسان أحمر|اللسان حمر|Lengua roja|舌红|Kırmızı dil|Ulimi nyekundu",
-
-"Rate / estomac : digestion, fatigue, membres ?":"Spleen / stomach: digestion, fatigue, limbs?|الطحال / المعدة: هضم، تعب، أطراف؟|الطحال / المعدة: الهضم، العياء، الأطراف؟|Bazo / estómago: digestión, fatiga, miembros?|脾/胃:消化、疲劳、四肢?|Dalak / mide: sindirim, yorgunluk, uzuvlar?|Wengu / tumbo: mmeng'enyo, uchovu, viungo?",
-"Fatigue après les repas":"Tired after meals|تعب بعد الأكل|عياء من موراه الماكلة|Cansancio tras las comidas|餐后疲倦|Yemekten sonra yorgunluk|Uchovu baada ya kula",
-"Ballonnements":"Bloating|انتفاخ|الانتفاخ|Hinchazón|腹胀|Şişkinlik|Kuvimba tumbo",
-"Membres lourds":"Heavy limbs|ثقل في الأطراف|الأطراف تقال|Miembros pesados|四肢沉重|Ağır uzuvlar|Viungo vizito",
-
-"Poumon : respiration, peau, tristesse ?":"Lung: breathing, skin, sadness?|الرئة: تنفس، جلد، حزن؟|الرئة: التنفس، الجلد، الحزن؟|Pulmón: respiración, piel, tristeza?|肺:呼吸、皮肤、悲伤?|Akciğer: solunum, cilt, üzüntü?|Pafu: kupumua, ngozi, huzuni?",
-"Essoufflement":"Shortness of breath|ضيق نفس|ضيق النفس|Falta de aire|气短|Nefes darlığı|Kupungukiwa na pumzi",
-"Peau sèche":"Dry skin|جلد جاف|الجلد ناشف|Piel seca|皮肤干燥|Kuru cilt|Ngozi kavu",
-"Tristesse, chagrin":"Sadness, grief|حزن وأسى|حزن وغمّ|Tristeza, pena|悲伤、忧愁|Üzüntü, keder|Huzuni, huzuni kubwa",
-
-"Rein : dos, urines, peur ?":"Kidney: back, urine, fear?|الكلية: ظهر، بول، خوف؟|الكلية: الضهر، البول، الخوف؟|Riñón: espalda, orina, miedo?|肾:腰、尿、恐惧?|Böbrek: sırt, idrar, korku?|Figo: mgongo, mkojo, hofu?",
-"Mal de dos":"Back pain|ألم الظهر|وجع الضهر|Dolor de espalda|腰痛|Sırt ağrısı|Maumivu ya mgongo",
-"Urines fréquentes":"Frequent urination|تبول متكرر|بزاف د البول|Orina frecuente|尿频|Sık idrara çıkma|Kukojoa mara kwa mara",
-"Peur, anxiété":"Fear, anxiety|خوف وقلق|الخوف والقلق|Miedo, ansiedad|恐惧、焦虑|Korku, kaygı|Hofu, wasiwasi",
-
-// ===== Durée =====
-"Depuis combien de temps ?":"For how long?|منذ متى؟|من شحال هادي؟|¿Desde hace cuánto tiempo?|持续多久了？|Ne zamandır?|Kwa muda gani?",
-"Moins d’une semaine":"Less than a week|أقل من أسبوع|أقل من سيمانة|Menos de una semana|不到一周|Bir haftadan az|Chini ya wiki moja",
-"1 à 4 semaines":"1 to 4 weeks|من 1 إلى 4 أسابيع|من سيمانة لـ 4 د السيمانات|1 a 4 semanas|1至4周|1-4 hafta|Wiki 1 hadi 4",
-"Plus d’un mois":"More than a month|أكثر من شهر|أكثر من شهر|Más de un mes|超过一个月|Bir aydan fazla|Zaidi ya mwezi mmoja",
-"Plus de 6 mois":"More than 6 months|أكثر من 6 أشهر|أكثر من 6 شهور|Más de 6 meses|超过6个月|6 aydan fazla|Zaidi ya miezi 6",
-
-// ===== Niveau 1 (questions ajoutées) =====
-"Avez-vous plus soif que d’habitude ou la bouche sèche ?":"More thirsty than usual, or dry mouth?|عطش أكثر من المعتاد أو جفاف الفم؟|واش كتعطش أكثر من العادة ولا فمك ناشف؟|¿Tienes más sed de lo habitual o la boca seca?|比平时更口渴或口干?|Her zamankinden çok susuyor musunuz veya ağzınız kuruyor mu?|Una kiu zaidi ya kawaida au mdomo mkavu?",
-"Un peu":"A little|قليلًا|شوية|Un poco|一点|Biraz|Kidogo",
-"Beaucoup":"A lot|كثيرًا|بزاف|Mucho|很多|Çok|Sana",
-
-"Transpirez-vous facilement, ou avez-vous des sueurs nocturnes ?":"Do you sweat easily, or have night sweats?|هل تتعرق بسهولة أو ليلًا؟|واش كتعرق بسهولة ولا فالليل؟|¿Sudas con facilidad o tienes sudores nocturnos?|容易出汗或夜间盗汗?|Kolay terliyor musunuz veya gece terlemesi var mı?|Unatoka jasho kwa urahisi au jasho la usiku?",
-"Transpiration facile le jour":"Easy sweating by day|تعرق سهل نهارًا|كنعرق بسهولة فالنهار|Sudoración fácil de día|白天易出汗|Gündüz kolay terleme|Jasho jepesi mchana",
-"Sueurs la nuit":"Night sweats|تعرق ليلي|كنعرق فالليل|Sudores nocturnos|盗汗|Gece terlemesi|Jasho la usiku",
-
-"Comment sont vos urines ?":"How is your urine?|كيف هو بولك؟|كيفاش البول ديالك؟|¿Cómo es tu orina?|小便如何?|İdrarınız nasıl?|Mkojo wako ukoje?",
-"Foncées":"Dark|داكن|غامق|Oscura|深色|Koyu|Nzito",
-"Très claires et abondantes":"Very clear and abundant|صافٍ جدًا وغزير|صافي بزاف وبزاف|Muy clara y abundante|清长|Çok açık ve bol|Nyepesi sana na nyingi",
-"Fréquentes la nuit":"Frequent at night|متكرر ليلًا|بزاف فالليل|Frecuente de noche|夜尿频|Gece sık|Mara kwa mara usiku",
-
-"Comment sont vos selles ?":"How are your stools?|كيف هو برازك؟|كيفاش الغايط ديالك؟|¿Cómo son tus heces?|大便如何?|Dışkınız nasıl?|Kinyesi chako kikoje?",
-"Molles":"Soft|رخوة|رخوين|Blandas|溏|Yumuşak|Laini",
-"Sèches":"Dry|جافة|ناشفين|Secas|干|Sert|Kavu",
-"Tantôt molles, tantôt sèches":"Alternating soft / dry|بين رخوة وجافة|مرة رخوين ومرة ناشفين|Alternando blandas / secas|时溏时干|Bazen yumuşak, bazen sert|Wakati mwingine laini, wakati mwingine kavu",
-
-// ===== Niveau 3 (questions ajoutées) =====
-"Avez-vous des vertiges ou des engourdissements ?":"Dizziness or numbness?|دوخة أو خدر؟|واش كتحس بالدوخة ولا التنميل؟|¿Tienes mareos o entumecimiento?|头晕或麻木?|Baş dönmesi veya uyuşma var mı?|Una kizunguzungu au ganzi?",
-"Souvent":"Often|غالبًا|بزاف|A menudo|经常|Sık|Mara nyingi",
-"Brutaux, d’un seul côté du corps":"Sudden, on one side of the body|مفاجئ في جانب واحد من الجسم|فجأة وفجنب واحد د الجسم|Bruscos, en un lado del cuerpo|突发、身体单侧|Ani, vücudun bir tarafında|Ghafla, upande mmoja wa mwili",
-
-"Où se situe votre douleur principale ?":"Where is your main pain?|أين ألمك الرئيسي؟|فين كاين الوجع الرئيسي؟|¿Dónde está tu dolor principal?|主要疼痛在哪里?|Ana ağrınız nerede?|Maumivu yako makuu yako wapi?",
-"Aucune":"None|لا يوجد|ما كاين والو|Ninguno|无|Yok|Hakuna",
-"Tête, nuque":"Head, neck|الرأس والعنق|الراس والرقبة|Cabeza, nuca|头、颈|Baş, ense|Kichwa, shingo",
-"Dos, reins":"Back, lower back|الظهر وأسفله|الضهر والكلاوي|Espalda, riñones|背、腰|Sırt, bel|Mgongo, kiuno",
-"Ventre":"Abdomen|البطن|الكرش|Vientre|腹|Karın|Tumbo",
-"Articulations":"Joints|المفاصل|المفاصل|Articulaciones|关节|Eklemler|Viungo",
-"Poitrine":"Chest|الصدر|الصدر|Pecho|胸|Göğüs|Kifua",
-
-"Quelle émotion domine en ce moment ?":"Which emotion dominates now?|ما العاطفة الغالبة الآن؟|شنو هو الإحساس اللي غالب عليك دابا؟|¿Qué emoción domina ahora?|当前主导情绪是什么?|Şu anda hangi duygu baskın?|Hisia gani inatawala sasa?",
-"Stress, colère":"Stress, anger|توتر وغضب|ستريس وغضب|Estrés, ira|压力、愤怒|Stres, öfke|Msongo, hasira",
-"Tristesse":"Sadness|حزن|الحزن|Tristeza|悲伤|Üzüntü|Huzuni",
-"Peur":"Fear|خوف|الخوف|Miedo|恐惧|Korku|Hofu",
-"Inquiétude, ruminations":"Worry, rumination|قلق وتفكير مفرط|الهم وكثرة التفكير|Inquietud, rumiación|担忧、思虑过度|Endişe, aşırı düşünme|Wasiwasi, kufikiri kupita kiasi",
-"Idées de mort ou de suicide":"Thoughts of death or suicide|أفكار عن الموت أو الانتحار|أفكار د الموت ولا الانتحار|Ideas de muerte o suicidio|死亡或自杀念头|Ölüm veya intihar düşünceleri|Mawazo ya kifo au kujiua",
-
-"Pouls (si vous savez le prendre) ?":"Pulse (if you can take it)?|النبض (إن كنت تعرف قياسه)؟|النبض (إلا كتعرف تقيسو)؟|¿Pulso (si sabes tomarlo)?|脉象(如会诊脉)?|Nabız (alabiliyorsanız)?|Mkono wa damu (kama unajua kuupima)?",
-"Rapide":"Fast|سريع|سريع|Rápido|数|Hızlı|Haraka",
-"Lent":"Slow|بطيء|بطيء|Lento|迟|Yavaş|Polepole",
-"Irrégulier":"Irregular|غير منتظم|ماشي منتظم|Irregular|结代|Düzensiz|Isiyo ya kawaida",
-
-// ===== Profils =====
-"Vide de Qi":"Qi deficiency|نقص الـ Qi (الطاقة)|نقص الطاقة (Qi)|Vacío de Qi|气虚|Qi eksikliği|Upungufu wa Qi",
-"Vide de Yang":"Yang deficiency|نقص الـ Yang|نقص الـ Yang|Vacío de Yang|阳虚|Yang eksikliği|Upungufu wa Yang",
-"Vide de Yin":"Yin deficiency|نقص الـ Yin|نقص الـ Yin|Vacío de Yin|阴虚|Yin eksikliği|Upungufu wa Yin",
-"Chaleur":"Heat|حرارة|السخانة|Calor|热|Isı|Joto",
-"Froid":"Cold|برودة|البرودة|Frío|寒|Soğuk|Baridi",
-"Humidité":"Dampness|رطوبة|الرطوبة|Humedad|湿|Nem|Unyevu",
-"Stagnation de Qi (Foie)":"Qi stagnation (Liver)|ركود الـ Qi (الكبد)|ركود الطاقة (الكبد)|Estancamiento de Qi (Hígado)|气滞(肝)|Qi durgunluğu (Karaciğer)|Kukwama kwa Qi (Ini)",
-"Stagnation de Sang":"Blood stagnation|ركود الدم|ركود الدم|Estancamiento de Sangre|血瘀|Kan durgunluğu|Kukwama kwa damu",
-"Vide de Sang":"Blood deficiency|نقص الدم|نقص الدم|Vacío de Sangre|血虚|Kan eksikliği|Upungufu wa damu",
-
-// ===== Conseils =====
-"Repos, alimentation chaude et cuite, repas réguliers.":"Rest, warm cooked food, regular meals.|راحة وطعام دافئ مطبوخ ووجبات منتظمة.|الراحة، ماكلة سخونة ومطيوبة، وجبات منتظمة.|Reposo, comida caliente y cocida, comidas regulares.|休息、温热熟食、规律进餐。|Dinlenme, sıcak pişmiş yemek, düzenli öğünler.|Pumziko, chakula cha moto kilichopikwa, milo ya kawaida.",
-"Chaleur, alimentation tiède, éviter le froid, activité douce.":"Warmth, lukewarm food, avoid cold, gentle activity.|الدفء وطعام فاتر وتجنب البرد ونشاط خفيف.|الدفا، ماكلة فاترة، تجنب البرد، حركة خفيفة.|Calor, comida tibia, evitar el frío, actividad suave.|保暖、温食、避寒、轻度活动。|Sıcaklık, ılık yemek, soğuktan kaçınma, hafif aktivite.|Joto, chakula cha uvuguvugu, epuka baridi, shughuli nyepesi.",
-"Sommeil régulier, hydratation, aliments rafraîchissants, éviter l’excès d’épices.":"Regular sleep, hydration, cooling foods, avoid excess spices.|نوم منتظم وترطيب وأطعمة مبردة وتجنب التوابل الزائدة.|النعاس بانتظام، شرب الما، ماكلة منعشة، وتجنب الزيادة د التوابل.|Sueño regular, hidratación, alimentos refrescantes, evitar exceso de especias.|规律睡眠、补水、清凉食物、避免过多辛辣。|Düzenli uyku, hidrasyon, serinletici gıdalar, aşırı baharattan kaçınma.|Usingizi wa kawaida, maji ya kutosha, vyakula vya kupoza, epuka viungo vingi.",
-"Alimentation fraîche, éviter alcool et épices, calme.":"Cooling foods, avoid alcohol and spices, stay calm.|أطعمة مبردة وتجنب الكحول والتوابل والهدوء.|ماكلة منعشة، تجنب الكحول والتوابل، وكون هادي.|Alimentos frescos, evitar alcohol y especias, calma.|清凉食物、避免酒精和辛辣、保持平静。|Serin gıdalar, alkol ve baharattan kaçınma, sakinlik.|Vyakula vya kupoza, epuka pombe na viungo, tulia.",
-"Boissons et plats chauds, gingembre, bien se couvrir.":"Warm drinks and meals, ginger, keep covered.|مشروبات ووجبات دافئة وزنجبيل وتغطية الجسم.|مشروبات وماكلة سخونة، زنجبيل، وغطّي جسمك مزيان.|Bebidas y platos calientes, jengibre, abrigarse bien.|热饮热食、生姜、注意保暖。|Sıcak içecek ve yemekler, zencefil, iyi örtünme.|Vinywaji na vyakula vya moto, tangawizi, vaa vizuri.",
-"Alimentation plus légère, limiter laitages et sucres, marche.":"Lighter diet, limit dairy and sugar, walk.|غذاء أخف وتقليل الألبان والسكر والمشي.|ماكلة خفيفة، قلل د الحليب ومشتقاتو والسكر، ومشي.|Dieta más ligera, limitar lácteos y azúcares, caminar.|清淡饮食、少乳制品和糖、散步。|Daha hafif beslenme, süt ürünleri ve şekeri sınırla, yürüyüş.|Chakula chepesi, punguza maziwa na sukari, tembea.",
-"Mouvement, respiration profonde, détente, étirements.":"Movement, deep breathing, relaxation, stretching.|حركة وتنفس عميق واسترخاء وتمدد.|الحركة، التنفس العميق، الاسترخاء، والتمطيط.|Movimiento, respiración profunda, relajación, estiramientos.|运动、深呼吸、放松、拉伸。|Hareket, derin nefes, gevşeme, esneme.|Mwendo, kupumua kwa kina, utulivu, kunyoosha.",
-"Mouvement doux régulier, massage léger, éviter de rester assis trop longtemps.":"Regular gentle movement, light massage, avoid sitting too long.|حركة لطيفة منتظمة وتدليك خفيف وتجنب الجلوس الطويل.|حركة خفيفة بانتظام، مساج خفيف، وتجنب الجلوس بزاف.|Movimiento suave regular, masaje ligero, evitar estar sentado demasiado tiempo.|规律轻度运动、轻柔按摩、避免久坐。|Düzenli hafif hareket, hafif masaj, uzun süre oturmaktan kaçınma.|Mwendo mpole wa kawaida, masaji nyepesi, epuka kukaa muda mrefu.",
-"Repos, alimentation variée riche en fer (avis médical si la fatigue persiste).":"Rest, varied iron-rich diet (see a doctor if fatigue persists).|راحة وغذاء متنوع غني بالحديد (راجع الطبيب إن استمر التعب).|الراحة، ماكلة متنوعة فيها الحديد (شوف الطبيب إلا العياء بقا).|Reposo, dieta variada rica en hierro (consulta médica si la fatiga persiste).|休息、多样化富铁饮食(疲劳持续请就医)。|Dinlenme, demir açısından zengin çeşitli beslenme (yorgunluk sürerse doktora başvurun).|Pumziko, chakula cha aina mbalimbali chenye madini ya chuma (muone daktari ikiwa uchovu unaendelea)."
-};
-const M=s=>{
-  const l=cur();
-  if(l==="fr"||l==="ber") return s;
-  const v=MTD[s];
-  if(!v) return s;
-  const p=v.split("|");
-  const i=MI[l];
-  if(i===undefined) return s;   // langue non couverte → français
-  return p[i] || s;             // segment vide → français
-};
+const MI={en:0,ar:1,ary:2};
+const M=s=>{const l=cur();if(l==="fr"||l==="ber")return s;const v=MTD[s];if(!v)return s;const p=v.split("|");return p[MI[l]??0]||p[0]||s;};
 const LIL={fr:0,en:1,es:2,ar:3,ary:4,zh:5,tr:6,sw:7};
 const S=a=>a[LIL[cur()]??0]??a[0];
 
