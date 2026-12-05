@@ -248,6 +248,7 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
 const I18N={
 fr:{urgent:"En cas de danger immédiat, appelez les urgences locales maintenant. En France : 15 ou 112.",def:"Je peux donner seulement des repères généraux. Si un symptôme persiste, s’aggrave ou vous inquiète, consultez un professionnel de santé.",urg:"Cela peut nécessiter une aide urgente. Appelez immédiatement les urgences.",pain:"Pour mieux décrire une douleur, utilisez « Phrase médecin » ou « Dossier PDF ».",fever:"En cas de fièvre, surveillez votre état général. Consultez si elle persiste ou s’aggrave.",red:"Signes nécessitant une orientation médicale urgente",redA:"Appelez les urgences ou consultez sans attendre.",orange:"Symptômes à surveiller",orangeA:"Consultez si cela persiste, s’aggrave ou vous inquiète.",green:"Aucun signe d’alerte évident n’a été détecté",greenA:"Cela n’exclut pas un problème de santé. Consultez si les symptômes persistent ou s’aggravent.",pdf:"Dossier prêt. Choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.",geoNo:"La géolocalisation n’est pas disponible.",geoDen:"Autorisation refusée.",geoErr:"Impossible d’obtenir votre position.",geoFirst:"Activez d’abord la géolocalisation.",search:"Recherche en cours…",none:"Aucun lieu trouvé à proximité."},
 en:{urgent:"In an immediate emergency, call your local emergency services now. In France: 15 or 112.",def:"I can provide only general guidance. If a symptom persists, worsens or worries you, consult a healthcare professional.",urg:"This may require urgent help. Call emergency services immediately.",pain:"To describe pain better, use “Doctor phrase” or “PDF file”.",fever:"With fever, monitor how you feel. Seek care if it persists or worsens.",red:"Signs requiring urgent medical guidance",redA:"Call emergency services or seek care without delay.",orange:"Symptoms to monitor",orangeA:"Seek care if this persists, worsens or worries you.",green:"No obvious warning sign was detected",greenA:"This does not rule out a health problem. Seek care if symptoms persist or worsen.",pdf:"File ready. Choose “Save as PDF” in the print window.",geoNo:"Geolocation is not available.",geoDen:"Permission denied.",geoErr:"Unable to get your position.",geoFirst:"Enable geolocation first.",search:"Searching…",none:"No nearby place found."},
@@ -298,7 +299,8 @@ function bubble(x,w){const b=document.createElement("div");b.className="bubble "
 function send(){const x=$("message").value.trim();if(!x)return;$("message").value="";bubble(x,"user");const l=x.toLowerCase();let r=t("def");if(/poitrine|respire|touff|perte de connaissance|convulsion|saigne|suicide|chest|breath|bleed|suicid/.test(l))r=t("urg");else if(/douleur|mal au ventre|j’ai mal|j'ai mal|pain|hurt/.test(l))r=t("pain");else if(/fievre|fièvre|température|fever/.test(l))r=t("fever");bubble(r,"bot");}
 function triage(){const a=[...document.querySelectorAll('input[name="alerte"]:checked')].map(x=>x.value);const x=$("triageTexte").value.toLowerCase();const z=$("triageZone").value;const i=parseInt($("triageIntensite").value||"0",10);let n,cl;if(a.length||/poitrine|respire|touff|saigne|suicide|chest|breath|bleed|suicid/.test(x)){n=t("red");cl="result-rouge";}else if((z==="Poitrine"&&i>=8)||/fievre|fièvre|ventre|toux|fever|belly|cough/.test(x)){n=t("orange");cl="result-orange";}else{n=t("green");cl="result-vert";}const act=n===t("red")?t("redA"):n===t("orange")?t("orangeA"):t("greenA");$("triageResultat").innerHTML='<div class="result-box '+cl+'"><strong>'+esc(n)+'</strong><p class="notice">'+esc(act)+'</p><p class="notice"><strong>'+esc(nums())+'</strong></p></div>';}
 function phrase(){const l=$("phraseLangueMedecin").value,s=$("phraseSituation").value,z=$("phraseZone").value||"une zone non précisée",d=$("phraseDuree").value||"une durée non précisée",i=$("phraseIntensite").value||"non précisée";const p=PH[l]||PH.fr;let x=(s==="urgence"||s==="respiration")?p.urgence:p.douleur.replace("ZONE",z).replace("DUREE",d).replace("INT",i);$("phraseResultat").innerHTML='<div class="result-box result-vert"><strong>Phrase à montrer</strong><p>'+esc(x)+'</p><button class="secondary full" id="copyPhrase">Copier la phrase</button></div>';$("copyPhrase").onclick=()=>navigator.clipboard?.writeText(x).catch(()=>alert("Copie impossible."));}
-function questions(){const box=$("questionsMtc");if(box.dataset.done)return;box.dataset.done="1";let h="",last=0;MTCQ.forEach((x,i)=>{if(x.l!==last){h+='<div class="lvl">'+MLV[x.l]+'</div>';last=x.l;}h+='<label for="mtc-'+i+'">'+(i+1)+'. '+esc(x.q)+'</label><select id="mtc-'+i+'">'+x.o.map((o,j)=>'<option value="'+j+'">'+esc(o[0])+'</option>').join("")+'</select>';});box.innerHTML=h;MTCQ.forEach((x,i)=>$("mtc-"+i).value=x.o.length-1);}
+
+function questions(){const box=$("questionsMtc");if(box.dataset.done)return;box.dataset.done="1";let h="",last=0;MTCQ.forEach((x,i)=>{if(x.l!==last){h+='<div class="lvl">'+M(MLV[x.l])+'</div>';last=x.l;}h+='<label for="mtc-'+i+'">'+(i+1)+'. '+esc(M(x.q))+'</label><select id="mtc-'+i+'">'+x.o.map((o,j)=>'<option value="'+j+'">'+esc(M(o[0]))+'</option>').join("")+'</select>';});box.innerHTML=h;MTCQ.forEach((x,i)=>$("mtc-"+i).value=x.o.length-1);}
 function mtc(){const sc={},fl=new Set();MTCQ.forEach((x,i)=>{const o=x.o[+$("mtc-"+i).value];o[1].split(",").filter(Boolean).forEach(k=>sc[k]=(sc[k]||0)+1);if(o[2])fl.add(o[2]);});
 const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]);let out="";const med=[];
 if(fl.has("vent"))med.push("Langue raide ou tremblante (« vent interne ») : consultez un médecin, cela peut être grave.");
@@ -394,7 +396,11 @@ $("speakSource").onclick=()=>speak($("sourceText").value,$("srcLang").value);
 $("speakResult").onclick=()=>{const x=$("translatedText")?.textContent||"";if(x)speak(x,$("dstLang").value);};
 $("copyTranslation").onclick=()=>{const x=$("translatedText")?.textContent||"";if(x)navigator.clipboard?.writeText(x).catch(()=>alert("Copie impossible."));};
 document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>phraseRapide(b.dataset.quick));
-const nav=(navigator.language||"fr").slice(0,2);applyLang(["fr","en","es","ar","zh","tr","sw"].includes(nav)?nav:"fr");}
+const nav=(navigator.language||"fr").toLowerCase();
+let auto="fr";
+if(nav.startsWith("ar-ma")||nav.startsWith("ary")) auto="ary";
+else if(["fr","en","es","ar","zh","tr","sw"].includes(nav.slice(0,2))) auto=nav.slice(0,2);
+applyLang(auto);
 
 const VOICE_LANGS={fr:"fr-FR",en:"en-US",es:"es-ES",ar:"ar-SA",zh:"zh-CN",tr:"tr-TR",sw:"sw-KE",ber:"ber"};
 const BASE={
@@ -693,7 +699,11 @@ function translateUI(l){
   });
 }
 const baseApply=window.applyLang;
-window.applyLang=function(l){baseApply(l);translateUI(window.lang||l);};
+window.applyLang=function(l){
+  baseApply(l);
+  translateUI(l);
+  if(l==="ary" && typeof darUI==="function") darUI();
+};
 // Synchronise aussi les listes de langue (phrase, traducteur, dossier) avec la langue choisie
 document.addEventListener("DOMContentLoaded",()=>{
   const sel=document.getElementById("language");
@@ -706,9 +716,47 @@ document.addEventListener("DOMContentLoaded",()=>{
 const g=id=>document.getElementById(id);
 const cur=()=>g("language").value;
 // ===== 1. Darija marocain (ary) : langue, voix, phrases rapides =====
-I18N.ary=I18N.ar; VOICE_LANGS.ary="ar-MA";
+VOICE_LANGS.ary="ar-MA";
+I18N.ary={
+  urgent:"إلا كنتي فخطر دابا، عيّط للاستعجال فورًا.",
+  def:"كنقدر نعطيك غير معلومات عامة. إلا بقا العرض ولا زاد ولا قلّقك، شوف طبيب.",
+  urg:"هادشي يمكن يحتاج مساعدة مستعجلة. عيّط للاستعجال دابا.",
+  pain:"باش توصف الوجع مزيان، استعمل «جملة للطبيب» ولا «ملف PDF».",
+  fever:"إلا عندك السخانة، راقب حالتك. شوف طبيب إلا بقات ولا زادات.",
+  red:"علامات كتحتاج توجيه طبي مستعجل",
+  redA:"عيّط للاستعجال ولا شوف طبيب بلا ما تسنى.",
+  orange:"أعراض خاصها المراقبة",
+  orangeA:"شوف طبيب إلا بقات ولا زادات ولا قلّقتك.",
+  green:"ما بانش علامة خطر واضحة",
+  greenA:"هادشي ما كينفيش مشكل صحي. شوف طبيب إلا بقاو الأعراض ولا زادو.",
+  pdf:"الملف واجد. اختار «حفظ بصيغة PDF» فالنافذة د الطباعة.",
+  geoNo:"تحديد الموقع ما متوفرش.",
+  geoDen:"ما عطيتيش الإذن.",
+  geoErr:"ما قدرتش نلقى موقعك.",
+  geoFirst:"فعّل تحديد الموقع الأول.",
+  search:"كنقلب…",
+  none:"ما لقيت حتى بلاصة قريبة."
+};
 const BP={douleur:"عندي وجع.",fievre:"عندي السخانة.",respiration:"كيصعب عليا نتنفس.",urgence:"محتاج مساعدة طبية مستعجلة.",tete:"راسي كيوجعني.",gorge:"حلقي كيوجعني.",poitrine:"صدري كيوجعني.",ventre:"كرشي كتوجعني.",dos:"ضهري كيوجعني.",bras:"دراعي كيوجعني.",jambe:"رجلي كتوجعني.",minutes:"من شي دقايق",heures:"من شي ساعات",hier:"من البارح",jours:"من شي أيام",semaines:"من بزاف د السيمانات"};
 Object.keys(BP).forEach(k=>BASE.phrases[k].ary=BP[k]);
+const BP={
+  douleur:"عندي وجع.",
+  fievre:"عندي السخانة.",
+  respiration:"كيصعب عليا نتنفس.",
+  urgence:"محتاج مساعدة طبية مستعجلة.",
+  tete:"راسي كيوجعني.",
+  gorge:"حلقي كيوجعني.",
+  poitrine:"صدري كيوجعني.",
+  ventre:"كرشي كتوجعني.",
+  dos:"ضهري كيوجعني.",
+  bras:"دراعي كيوجعني.",
+  jambe:"رجلي كتوجعني.",
+  minutes:"من شي دقايق",
+  heures:"من شي ساعات",
+  hier:"من البارح",
+  jours:"من شي أيام",
+  semaines:"من بزاف د السيمانات"
+};   
 const _f=window.fetch;window.fetch=function(u,o){if(typeof u==="string")u=u.replace(/langpair=([^&]*)/,(m,p)=>"langpair="+p.replace(/ary/g,"ar"));return _f.call(window,u,o);};
 const DAR={
 "Accueil":"الرئيسية","Assistant":"المساعد","Triage":"الفرز الطبي","Phrase médecin":"جملة للطبيب","MTC":"الطب الصيني","Dossier PDF":"ملف PDF","Trouver de l’aide":"لقا المساعدة","Traducteur":"المترجم",
