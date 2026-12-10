@@ -1889,15 +1889,18 @@ css.textContent = `
 .vk-row button.enter{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
 .vk-phr{display:grid;gap:6px;margin-top:8px}
 .vk-phr button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;text-align:start;font-size:16px}
+.vk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vk-chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;white-space:nowrap}
+.vk-chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .vk-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 `;
 document.head.appendChild(css);
 
 /* ---------- Libellés (repli : anglais) ---------- */
 const L = {
- fr:{home:"Accueil / Notice",kbTitle:"Clavier intégré",screen:"Écran de saisie",enter:"↵ Entrée",clear:"Tout effacer",sys:"Clavier du téléphone",langs:"Langues du clavier :",kbHint:"Tapez, puis ↵ Entrée : le texte passe dans « Question personnelle ».",
+ fr:{home:"Accueil / Notice",kbTitle:"Clavier intégré",screen:"Écran de saisie",enter:"↵ Nouvelle ligne",clear:"Tout effacer",sys:"Clavier du téléphone",langs:"Langues du clavier :",kbHint:"Choisissez la langue, puis tapez : le texte s'écrit directement dans « Question personnelle ». ↵ = nouvelle ligne.",
   fbTitle:"Votre avis",fbText:"Notez votre expérience (1 à 5 étoiles) et, si vous le souhaitez, laissez un commentaire.",fbPh:"Commentaire (n'écrivez pas de données de santé ni de données personnelles)",fbConsent:"J'accepte que ma note et mon commentaire soient envoyés de façon anonyme à l'éditeur pour améliorer l'application.",fbSend:"Envoyer mon avis",fbThanks:"Merci ! Votre avis a été enregistré.",fbLocal:"Avis enregistré sur votre téléphone (envoi non configuré).",fbNeed:"Choisissez une note de 1 à 5 étoiles."},
- en:{home:"Home / Notice",kbTitle:"Built-in keyboard",screen:"Typing screen",enter:"↵ Enter",clear:"Clear all",sys:"Phone keyboard",langs:"Keyboard languages:",kbHint:"Type, then ↵ Enter: the text goes into “Personal question”.",
+ en:{home:"Home / Notice",kbTitle:"Built-in keyboard",screen:"Typing screen",enter:"↵ New line",clear:"Clear all",sys:"Phone keyboard",langs:"Keyboard languages:",kbHint:"Choose a language, then type: the text is written directly into “Personal question”. ↵ = new line.",
   fbTitle:"Your feedback",fbText:"Rate your experience (1 to 5 stars) and, if you wish, leave a comment.",fbPh:"Comment (do not write health or personal data)",fbConsent:"I agree that my rating and comment are sent anonymously to the publisher to improve the application.",fbSend:"Send my feedback",fbThanks:"Thank you! Your feedback has been recorded.",fbLocal:"Feedback saved on your phone (sending not configured).",fbNeed:"Please choose a rating from 1 to 5 stars."},
  es:{home:"Inicio / Aviso",kbTitle:"Teclado integrado",screen:"Pantalla de escritura",enter:"↵ Intro",clear:"Borrar todo",sys:"Teclado del teléfono",langs:"Idiomas del teclado:",kbHint:"Escriba y pulse ↵ Intro: el texto pasa a «Pregunta personal».",
   fbTitle:"Su opinión",fbText:"Valore su experiencia (1 a 5 estrellas) y, si quiere, deje un comentario.",fbPh:"Comentario (no escriba datos de salud ni personales)",fbConsent:"Acepto que mi valoración y comentario se envíen de forma anónima al editor para mejorar la aplicación.",fbSend:"Enviar mi opinión",fbThanks:"¡Gracias! Su opinión se ha registrado.",fbLocal:"Opinión guardada en su teléfono (envío no configurado).",fbNeed:"Elija una nota de 1 a 5 estrellas."},
@@ -2075,6 +2078,7 @@ const LAT = {
  de:["qwertzuiop","asdfghjklö","yxcvbnmäü","ß"],
  tr:["qwertyuıop","asdfghjklş","zxcvbnmöç","ğü"],
  sw:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ ru:["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","ё"],
  ar:["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرلاىةوزظ","،؟"],
  fa:["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطزرذدپوئژ","،؟"],
  ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"]
@@ -2083,7 +2087,7 @@ const PHR = {
  zh:["我疼。","我发烧了。","我呼吸困难。","我头晕。","我恶心，想吐。","我对药物过敏。","我怀孕了。","我正在服药。","我需要紧急医疗帮助。"],
  ja:["痛みがあります。","熱があります。","息が苦しいです。","めまいがします。","吐き気があります。","薬のアレルギーがあります。","妊娠しています。","薬を飲んでいます。","緊急の医療支援が必要です。"]
 };
-const LANGLIST = "Français, English, Español, Português, Deutsch, Türkçe, Kiswahili, العربية, اردو, فارسی · 中文, 日本語 (phrases)";
+const LANGLIST = "Français, English, Español, Português, Deutsch, Türkçe, Kiswahili, Русский, العربية, اردو, فارسی · 中文, 日本語 (phrases)";
 let buf = "";
 function kbLang(){ return $("phrasePatientLang")?.value || curLang(); }
 function injectKeyboard(){
@@ -2095,37 +2099,51 @@ function injectKeyboard(){
   $("phrasePatientLang")?.addEventListener("change", re);
   $("language")?.addEventListener("change", re);
 }
+let kbSel = "";
+const KBCHIPS = [["fr","Français"],["en","English"],["es","Español"],["pt","Português"],["de","Deutsch"],["tr","Türkçe"],["sw","Kiswahili"],["ru","Русский"],["ar","العربية"],["fa","فارسی"],["ur","اردو"],["zh","中文"],["ja","日本語"],["sys","✍ sys"]];
+function kbSelLang(){ return kbSel || kbLang(); }
 function renderKeyboard(){
   const w = $("vk"); if (!w) return;
-  const lang = kbLang(), rtl = RTL.includes(lang);
-  let body = "";
-  if (PHR[lang]) body = `<div class="vk-phr">${PHR[lang].map(p=>`<button type="button" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;
+  const lang = kbSelLang(), rtl = RTL.includes(lang);
+  const ta = $("phraseFree");
+  const upd = ()=>{ const s = $("vkScreen"), t = $("phraseFree"); if (s && t) s.textContent = t.value; };
+  let body = `<div class="vk-chips">${KBCHIPS.map(([k,n])=>`<button type="button" data-kb="${k}" class="${lang===k?"on":""}">${esc(n)}</button>`).join("")}</div>`;
+  if (PHR[lang]) body += `<div class="vk-phr">${PHR[lang].map(p=>`<button type="button" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;
   else {
     const rows = [...(LAT[lang] || LAT.en)];
-    body = `<div class="vk-row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>` +
+    body += `<div class="vk-row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>` +
       rows.map(r=>`<div class="vk-row">${[...r].map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>`).join("");
   }
   body += `<div class="vk-row">${PHR[lang]?"":[".",",","?","!","-",":"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}
     ${PHR[lang]?"":`<button type="button" class="wide" data-k=" ">␣</button>`}<button type="button" data-a="bs">⌫</button><button type="button" class="wide enter" data-a="enter">${esc(lb("enter"))}</button></div>`;
   w.innerHTML = `<strong>${esc(lb("kbTitle"))}</strong>
    <p class="notice">${esc(lb("kbHint"))}</p>
-   <div class="vk-screen" id="vkScreen" dir="${rtl?"rtl":"ltr"}" lang="${esc(lang)}">${esc(buf)}</div>${body}
-   <div class="vk-tools"><button type="button" class="secondary" data-a="clear">${esc(lb("clear"))}</button><button type="button" class="secondary" data-a="sys">${esc(lb("sys"))}</button></div>
+   <div class="vk-screen" id="vkScreen" dir="${rtl?"rtl":"ltr"}" lang="${esc(lang)}">${esc(ta ? ta.value : "")}</div>${body}
+   <div class="vk-tools"><button type="button" class="secondary" data-a="clear">${esc(lb("clear"))}</button></div>
    <p class="notice">${esc(lb("langs"))} ${esc(LANGLIST)}</p>`;
-  const upd = ()=>{ $("vkScreen").textContent = buf; };
-  w.querySelectorAll("[data-k]").forEach(b=> b.onclick = ()=>{ buf += b.dataset.k; upd(); });
-  w.querySelectorAll("[data-p]").forEach(b=> b.onclick = ()=>{ buf += (buf?" ":"") + b.dataset.p; upd(); });
+  w.querySelectorAll("[data-kb]").forEach(b=> b.onclick = ()=>{
+    kbSel = b.dataset.kb;
+    if (kbSel === "sys"){ if (ta){ ta.readOnly = false; ta.setAttribute("inputmode","text"); ta.focus(); } }
+    else { if (ta){ ta.readOnly = true; ta.setAttribute("inputmode","none"); } renderKeyboard(); }
+  });
+  w.querySelectorAll("[data-k]").forEach(b=> b.onclick = ()=>{
+    if (!ta) return;
+    let k = b.dataset.k, v = ta.value || "";
+    if (!v || /\n$/.test(v)){ if (/^[a-zà-ÿ]/.test(k)) k = k.toUpperCase(); else if (/^[а-яё]/.test(k)) k = k.toUpperCase(); }
+    ta.value = v + k; upd();
+  });
+  w.querySelectorAll("[data-p]").forEach(b=> b.onclick = ()=>{
+    if (!ta) return;
+    let p = b.dataset.p;
+    if (/^[a-zà-ÿ]/.test(p)) p = p[0].toUpperCase() + p.slice(1);
+    ta.value = (ta.value ? ta.value.replace(/\s+$/,"") + "\n" : "") + p; upd();
+  });
   w.querySelectorAll("[data-a]").forEach(b=> b.onclick = ()=>{
-    const a = b.dataset.a, ta = $("phraseFree");
-    if (a === "bs"){ buf = Array.from(buf).slice(0,-1).join(""); upd(); }
-    else if (a === "clear"){ buf = ""; ta.value = ""; upd(); }
-    else if (a === "enter"){
-      let line = buf.trim(); if (!line) return;
-      if (/^[a-zà-ÿ]/.test(line)) line = line[0].toUpperCase() + line.slice(1);
-      ta.value = (ta.value ? ta.value.replace(/\s+$/,"") + "\n" : "") + line;
-      buf = ""; upd();
-    }
-    else if (a === "sys"){ ta.readOnly = false; ta.setAttribute("inputmode","text"); ta.focus(); }
+    const a = b.dataset.a;
+    if (!ta) return;
+    if (a === "bs"){ ta.value = Array.from(ta.value||"").slice(0,-1).join(""); upd(); }
+    else if (a === "clear"){ ta.value = ""; upd(); }
+    else if (a === "enter"){ ta.value = (ta.value || "") + "\n"; upd(); }
   });
 }
 
@@ -2229,6 +2247,7 @@ css.textContent = `
 .lost-kb .row{display:flex;gap:4px;justify-content:center;margin-top:5px;direction:ltr}
 .lost-kb .row button{flex:1;min-width:0;max-width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:18px;padding:0}
 .lost-kb .row button.wide{max-width:none;flex:2}
+.lost-kb .vk-screen{min-height:56px;font-size:20px;font-weight:600}
 .lost-big p{margin:10px 0}
 .lost-big .lbl{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .lost-big .txt{font-size:28px;font-weight:700;line-height:1.35;white-space:pre-wrap}
@@ -2274,16 +2293,17 @@ async function render(){
   const tAdd = await T("Ajouter une ligne","Add a line");
   const tImport = await T("Importer ma phrase santé","Import my health phrase");
   const tKb = await T("Clavier","Keyboard");
-  const tKbHint = await T("Touchez une ligne ci-dessus, choisissez la langue du clavier, puis tapez.","Tap a line above, choose the keyboard language, then type.");
+  const tKbHint = await T("Touchez une ligne ci-dessus, choisissez la langue du clavier, puis tapez : le texte s'écrit directement dans la ligne. ↵ = nouvelle ligne.","Tap a line above, choose the keyboard language, then type: the text is written directly into the line. ↵ = new line.");
   const tLocal = await T("Langue parlée ici (pour la traduction affichée)","Language spoken here (for the displayed translation)");
   const tShow = await T("Montrer","Show");
   const tType = await T("Type de ligne","Line type");
   const tUsePos = await T("📍 Utiliser ma position actuelle","📍 Use my current location");
   const tLbl = await T("Nom de cette ligne (à votre convenance)","Name of this line (as you like)");
   const tSysPh = await T("Écrivez ou collez ici (chinois, japonais, coréen, thaï…)","Type or paste here (Chinese, Japanese, Korean, Thai…)");
+  const tEnterKb = await T("↵ Nouvelle ligne","↵ New line");
   const blocksHtml = [];
   for (const x of S.blocks){
-    const sel = `<select data-f="type" aria-label="${esc(tType)}">${Object.keys(TYPES).map(k=>`<option value="${k}" ${x.type===k?"selected":""}>${esc(TYPES[k][0])} · ${esc(TYPES[k][1])}</option>`).join("")}</select>`;
+    const sel = `<select data-f="type" aria-label="${esc(tType)}">${Object.keys(TYPES).map(k=>`<option value="${k}" ${x.type===k?"selected":""}>${esc(tx(TYPES[k][0],TYPES[k][1]))}</option>`).join("")}</select>`;
     blocksHtml.push(`
       <div class="lost-block ${x.id===active?"on":""}" data-id="${x.id}">
         <div class="lost-top">${sel}
@@ -2292,7 +2312,7 @@ async function render(){
         </div>
         <div class="lost-txt" data-a="pick" dir="${RTL.includes(x.lang)?"rtl":"ltr"}" lang="${esc(x.lang)}">${esc(x.text)}</div>
         ${x.type==="other" ? `<input type="text" data-f="olabel" value="${esc(x.label||"")}" placeholder="${esc(tLbl)}" style="margin-top:8px">` : ""}
-        ${x.type==="pos" ? `<button type="button" class="secondary" data-a="geo" style="margin-top:8px">${esc(tUsePos)}</button>` : ""}
+        ${(x.type==="pos" || x.id===active) ? `<button type="button" class="secondary" data-a="geo" style="margin-top:8px">${esc(tUsePos)}</button>` : ""}
         ${x.id===active && x.lang==="sys" ? `<textarea data-f="sys" rows="3" style="margin-top:8px" placeholder="${esc(tSysPh)}">${esc(x.text)}</textarea>` : ""}
       </div>`);
   }
@@ -2315,7 +2335,7 @@ async function render(){
     <strong>${esc(tKb)}</strong>
     <p class="notice">${esc(tKbHint)}</p>
     <div class="lost-chips">${Object.keys(KBNAMES).map(k=>`<button type="button" data-kl="${k}" class="${b && b.lang===k?"on":""}">${esc(KBNAMES[k])}</button>`).join("")}</div>
-    ${b && b.lang!=="sys" ? keyboardHTML(b.lang) : ""}
+    ${b && b.lang!=="sys" ? keyboardHTML(b.lang, tEnterKb) : ""}
   </div>
   <div class="card">
     <label for="lostLocal">${esc(tLocal)}</label>
@@ -2325,8 +2345,9 @@ async function render(){
   try { p.dir = RTL.includes(LANG) ? "rtl" : "ltr"; } catch(e){}
 }
 
-function keyboardHTML(lang){
-  const scr = `<div class="vk-screen" id="lostScreen" dir="${RTL.includes(lang)?"rtl":"ltr"}" lang="${esc(lang)}">${esc(kbuf)}</div>`;
+function keyboardHTML(lang, tEnter){
+  const bb = getB();
+  const scr = `<div class="vk-screen" id="lostScreen" dir="${RTL.includes(lang)?"rtl":"ltr"}" lang="${esc(lang)}">${esc(bb && bb.lang!=="sys" ? (bb.text||"") : "")}</div>`;
   const rows = KB[lang] || KB.en;
   const up = c => shift ? c.toUpperCase() : c;
   return scr + `<div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>` +
@@ -2335,9 +2356,9 @@ function keyboardHTML(lang){
       <button type="button" data-a="shift" class="${shift?"on":""}">⇧</button>
       ${[".",",","-","/","'"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}
       <button type="button" class="wide" data-k=" ">␣</button>
-      <button type="button" data-a="nl">↵</button>
       <button type="button" data-a="bs">⌫</button>
-    </div>`;
+    </div>` +
+    `<div class="row"><button type="button" data-a="enter" style="max-width:none;flex:100%;background:var(--green);color:#fff;border-color:var(--green);font-weight:700">${esc(tEnter || "↵ New line")}</button></div>`;
 }
 
 /* ---------- Événements ---------- */
@@ -2346,24 +2367,25 @@ function onClick(e){
   const blockEl = e.target.closest(".lost-block");
   const b = getB();
   if (el.dataset.kl){ if (b){ b.lang = el.dataset.kl; kbuf = ""; save(); render(); } return; }
-  if (el.dataset.k !== undefined){ if (b && b.lang!=="sys"){ kbuf += el.dataset.k; updateLostScreen(); } return; }
+  if (el.dataset.k !== undefined){
+    if (b && b.lang!=="sys"){
+      let k = el.dataset.k, t = b.text || "";
+      if (!t || /\n$/.test(t)){ if (/^[a-zà-ÿ]/.test(k)) k = k.toUpperCase(); else if (/^[а-яё]/.test(k)) k = k.toUpperCase(); }
+      b.text = t + k; save(); refreshText(); updateLostScreen();
+    }
+    return;
+  }
   switch (el.dataset.a){
     case "pick": if (blockEl){ active = blockEl.dataset.id; kbuf = ""; render(); } break;
     case "del": if (blockEl){ S.blocks = S.blocks.filter(x=>x.id!==blockEl.dataset.id); if (!S.blocks.length) S.blocks.push({id:uid(),type:"other",lang:"en",text:""}); if (!getB()) active = S.blocks[0].id; save(); render(); } break;
     case "add": { const last = S.blocks[S.blocks.length-1]; const nb = {id:uid(), type:"hotel", lang:last?last.lang:"en", text:""}; S.blocks.push(nb); active = nb.id; save(); render(); break; }
     case "shift": shift = !shift; render(); break;
-    case "nl": kbuf += "\n"; updateLostScreen(); break;
+    case "nl":
     case "enter": {
-      const line = kbuf.trim();
-      if (b && line){
-        let fixed = line;
-        if (/^[a-zà-ÿабвгдеёжз]/.test(fixed)) fixed = fixed[0].toUpperCase() + fixed.slice(1);
-        b.text = (b.text ? b.text.replace(/\s+$/,"") + "\n" : "") + fixed;
-        kbuf = ""; save(); refreshText(); updateLostScreen();
-      }
+      if (b){ b.text = (b.text || "") + "\n"; save(); refreshText(); updateLostScreen(); }
       break;
     }
-    case "bs": if (b){ b.text = Array.from(b.text).slice(0,-1).join(""); save(); refreshText(); } break;
+    case "bs": if (b){ b.text = Array.from(b.text||"").slice(0,-1).join(""); save(); refreshText(); updateLostScreen(); } break;
     case "geo": useGeo(); break;
     case "import": importHealth(); break;
     case "show": show(); break;
@@ -2384,7 +2406,7 @@ function onInput(e){
   if (t.dataset.f === "sys"){ const b = getB(); if (b){ b.text = t.value; save(); const d = document.querySelector(".lost-block.on .lost-txt"); if (d) d.textContent = b.text; } }
   if (t.dataset.f === "olabel"){ const bl = S.blocks.find(x=>x.id===(t.closest(".lost-block")||{}).dataset?.id); if (bl){ bl.label = t.value.slice(0,40); save(); } }
 }
-function updateLostScreen(){ const d = $("lostScreen"); if (d){ d.textContent = kbuf; } }
+function updateLostScreen(){ const d = $("lostScreen"), bb = getB(); if (d){ d.textContent = (bb && bb.lang!=="sys") ? (bb.text || "") : ""; } }
 function refreshText(){
   const d = document.querySelector(".lost-block.on .lost-txt"), b = getB();
   if (d && b) d.textContent = b.text;
