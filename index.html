@@ -1885,11 +1885,54 @@ const L = {
 const lb = k => (L[curLang()] || L.en)[k] ?? L.en[k];
 
 /* ---------- Notice (FR / EN ; autres langues : anglais, à faire traduire par un humain) ---------- */
+/* Versions courtes (10 langues) — à faire relire par un locuteur natif */
+const SHORT = {
+es:["Ayuda: describir una situación de salud, preparar una frase para un profesional de salud y comunicarse un mínimo con los habitantes, incluso sin red ni Internet. Unas palabras bastan a menudo para crear un vínculo y hacerse entender. No es un dispositivo médico: sin diagnóstico, sin prescripción.",
+ "En caso de urgencia (dolor torácico, dificultad para respirar, pérdida de conocimiento, hemorragia, confusión, ideas suicidas): llame inmediatamente a los servicios de emergencia.",
+ "Sus datos: sus respuestas y su análisis permanecen en su teléfono. Internet se usa solo si utiliza la traducción, la búsqueda de farmacias/médicos o el dictado por voz.",
+ "Versión completa: vea el aviso en francés o en inglés. Traducción provisional, a revisar por un hablante nativo.",],
+de:["Hilfe: eine Gesundheitssituation beschreiben, einen Satz für das medizinische Fachpersonal vorbereiten und sich mit Einheimischen verständigen – auch ohne Mobilfunk und Internet. Schon wenige Worte schaffen oft Verbindung und Verständnis. Kein Medizinprodukt: keine Diagnose, keine Verschreibung.",
+ "Im Notfall (Brustschmerzen, Atemnot, Bewusstlosigkeit, Blutung, Verwirrtheit, Selbstmordgedanken): sofort den Notruf wählen.",
+ "Ihre Daten: Antworten und Analyse bleiben auf Ihrem Telefon. Internet nur für Übersetzung, Apotheken-/Ärztesuche oder Sprachdiktat.",
+ "Vollständige Fassung: siehe Hinweis auf Französisch oder Englisch. Vorläufige Übersetzung, von einem Muttersprachler zu prüfen.",],
+pt:["Ajuda: descrever uma situação de saúde, preparar uma frase para um profissional de saúde e se comunicar um mínimo com os moradores, mesmo sem rede nem Internet. Poucas palavras já criam vínculo e entendimento. Não é um dispositivo médico: sem diagnóstico, sem prescrição.",
+ "Em caso de emergência (dor no peito, falta de ar, perda de consciência, sangramento, confusão, ideias de suicídio): ligue imediatamente para os socorros.",
+ "Seus dados: respostas e análise ficam no seu celular. Internet só para tradução, busca de farmácias/médicos ou ditado por voz.",
+ "Versão completa: veja o aviso em francês ou inglês. Tradução provisória, a revisar por um falante nativo.",],
+ar:["المساعدة: وصف حالة صحية، وتحضير جملة لعرضها على مختص صحي، والتواصل بحد أدنى مع السكان المحليين، حتى دون شبكة أو إنترنت. فالكلمات القليلة تكفي غالبًا لخلق تواصل وتفاهم. ليست جهازًا طبيًا: لا تشخيص ولا وصفة.",
+ "في حالة الطوارئ (ألم في الصدر، صعوبة في التنفس، فقدان الوعي، نزيف، تشوش، أفكار انتحارية): اتصل بالطوارئ فورًا.",
+ "بياناتك: تبقى إجاباتك وتحليلك على هاتفك. يُستخدم الإنترنت فقط للترجمة أو البحث عن صيدليات/أطباء أو الإملاء الصوتي.",
+ "النسخة الكاملة: انظر الملاحظة بالفرنسية أو الإنجليزية. ترجمة مبدئية، يُستحسن مراجعتها من متحدث أصلي.",],
+ur:["مدد: صحت کے مسئلے کو بیان کرنا، ڈاکٹر کے لیے جملہ تیار کرنا، اور مقامی لوگوں سے تھوڑی بہت بات چیت کرنا — بغیر نیٹ ورک یا انٹرنیٹ کے بھی۔ چند الفاظ اکثر رشتہ اور سمجھ بوجھ بنا دیتے ہیں۔ یہ میڈیکل ڈیوائس نہیں: نہ تشخیص، نہ نسخہ۔",
+ "ہنگامی صورت میں (سینے میں درد، سانس کی تکلیف، بے ہوشی، خون بہنا، ذہنی الجھن، خودکشی کے خیالات): فوراً ہنگامی نمبر پر کال کریں۔",
+ "آپ کا ڈیٹا: آپ کے جوابات اور تجزیہ آپ کے فون پر رہتے ہیں۔ انٹرنیٹ صرف ترجمہ، فارمیسی/ڈاکٹر کی تلاش یا آواز سے لکھائی کے لیے۔",
+ "مکمل تفصیل: فرانسیسی یا انگریزی میں ملاحظہ دیکھیں۔ عارضی ترجمہ، مقامی بولنے والے سے جانچ ضروری۔",],
+fa:["کمک: توصیف وضعیت سلامتی، آماده کردن جمله‌ای برای پزشک، و برقراری حداقل ارتباط با مردم محلی — حتی بدون شبکه یا اینترنت. چند کلمه اغلب برای ایجاد ارتباط و تفاهم کافی است. دستگاه پزشکی نیست: نه تشخیص، نه نسخه.",
+ "در وضعیت فوریتی (درد قفسه سینه، تنگی نفس، بیهوشی، خونریزی، گیجی، افکار خودکشی): بلافاصله با اورژانس تماس بگیرید.",
+ "داده‌های شما: پاسخ‌ها و تحلیل شما روی گوشی شما می‌ماند. اینترنت فقط برای ترجمه، جستجوی داروخانه/پزشک یا دیکته صوتی.",
+ "نسخه کامل: به یادداشت فرانسوی یا انگلیسی مراجعه کنید. ترجمه موقت، بازبینی توسط گویشور بومی لازم است.",],
+zh:["帮助：描述健康状况、为医务人员准备一句话，并在没有网络或互联网的情况下与当地人进行最基本沟通。往往几句话就能建立联系、传达意思。这不是医疗器械：不做诊断，不开处方。",
+ "紧急情况（胸痛、呼吸困难、失去意识、出血、意识混乱、自杀念头）：请立即呼叫急救。",
+ "您的数据：您的回答和分析保存在您的手机上。仅在使用翻译、查找药店/医生或语音输入时才使用互联网。",
+ "完整版本：请参阅法语或英语版说明。临时翻译，建议由母语者校对。",],
+tr:["Yardım: bir sağlık durumunu anlatmak, sağlık çalışanı için bir cümle hazırlamak ve şebeke ya da İnternet olmadan bile yerli halkla en azından iletişim kurmak. Birkaç kelime çoğu zaman bağ kurmak ve anlaşılmak için yeterlidir. Tıbbi cihaz değildir: teşhis yok, reçete yok.",
+ "Acil durumda (göğüs ağrısı, nefes darlığı, bilinç kaybı, kanama, şaşkınlık, intihar düşünceleri): hemen acil numarayı arayın.",
+ "Verileriniz: cevaplarınız ve analiziniz telefonunuzda kalır. İnternet yalnızca çeviri, eczane/doktor arama veya sesli dikte için kullanılır.",
+ "Tam sürüm: Fransızca veya İngilizce bilgiye bakın. Geçici çeviri, anadili konuşan biri tarafından kontrol edilmelidir.",],
+sw:["Msaada: kueleza hali ya afya, kuandaa sentensi kwa mfanyakazi wa afya, na kuwasiliana kidogo na wenyeji hata bila mtandao au Intaneti. Maneno machache mara nyingi yanatosha kuunda uhusiano na kufikisha ujumbe. Si kifaa cha kimatibabu: hakuna utambuzi, hakuna dawa inayopewa.",
+ "Dharura (maumivu ya kifua, shida ya kupumua, kupoteza fahamu, kutokwa na damu, kuchanganyikiwa, mawazo ya kujiua): piga simu ya dharura mara moja.",
+ "Data zako: majibu yako na uchambuzi wako hubaki kwenye simu yako. Intaneti hutumika tu kwa tafsiri, kutafuta duka la dawa/daktari, au kuandika kwa sauti.",
+ "Toleo kamili: tazama taarifa kwa Kifaransa au Kiingereza. Tafsiri ya muda, inapaswa kuhakikiwa na mzungumzaji wa asili.",],
+ja:["サポート：健康状態を説明する、医療スタッフに見せる一文を準備する、そしてネットやインターネットがなくても現地の人と最低限のコミュニケーションを取る。ほんの数言葉で、つながりと理解が生まれることが多いです。医療機器ではありません：診断も処方もしません。",
+ "緊急時（胸の痛み、呼吸困難、意識消失、出血、混乱、自殺念頭）：すぐに救急に電話してください。",
+ "あなたのデータ：回答と分析はあなたのスマートフォン内に保存されます。インターネットは翻訳、薬局・医師の検索、音声入力を使うときだけ。",
+ "完全版：フランス語版または英語版の説明をご覧ください。暫定翻訳、母語話者による確認が必要です。",]}
+
 const NOTICE = {
 fr:{title:"Notice d'utilisation et confidentialité",
  sections:[
  ["1. À quoi sert Medical Traveler",
-  "<p>Medical Traveler vous aide à décrire une situation de santé, à préparer une phrase à montrer à un professionnel de santé dans sa langue, à explorer des repères culturels de médecine traditionnelle chinoise (MTC) et à trouver des lieux de soins.</p><p><strong>Ce n'est pas un dispositif médical.</strong> L'application ne pose aucun diagnostic, ne prescrit aucun traitement, ne donne aucune posologie et ne remplace ni un médecin, ni un pharmacien, ni les services d'urgence. Les contenus MTC, plantes et points sont éducatifs : un usage traditionnel n'est pas une preuve d'efficacité clinique, et une plante « naturelle » n'est pas forcément sûre. L'application ne donne aucune consigne de puncture.</p><p>Les traductions automatiques peuvent contenir des erreurs, notamment sur les termes médicaux : faites-les vérifier, surtout pour une décision importante.</p>"],
+  "<p>Medical Traveler vous aide à décrire une situation de santé, à préparer une phrase à montrer à un professionnel de santé dans sa langue, à explorer des repères culturels de médecine traditionnelle chinoise (MTC), à trouver des lieux de soins et, dans des situations délicates hors réseau, à communiquer un minimum avec les habitants : quelques mots suffisent souvent pour créer un lien et se faire comprendre, ce qui rassure les deux interlocuteurs.</p><p><strong>Ce n'est pas un dispositif médical.</strong> L'application ne pose aucun diagnostic, ne prescrit aucun traitement, ne donne aucune posologie et ne remplace ni un médecin, ni un pharmacien, ni les services d'urgence. Les contenus MTC, plantes et points sont éducatifs : un usage traditionnel n'est pas une preuve d'efficacité clinique, et une plante « naturelle » n'est pas forcément sûre. L'application ne donne aucune consigne de puncture.</p><p>Les traductions automatiques peuvent contenir des erreurs, notamment sur les termes médicaux : faites-les vérifier, surtout pour une décision importante.</p>"],
  ["2. Urgences",
   "<p>En cas de douleur thoracique, difficulté à respirer, perte de connaissance, convulsions, saignement abondant, confusion soudaine, faiblesse d'un côté du corps, trouble de la parole ou idées suicidaires, <strong>appelez immédiatement les urgences</strong> (onglet « Aide &amp; urgences » pour le numéro du pays). N'attendez pas une réponse de l'application.</p>"],
  ["3. Vos données : ce qui reste sur votre téléphone",
@@ -1908,7 +1951,7 @@ fr:{title:"Notice d'utilisation et confidentialité",
 en:{title:"User notice and privacy",
  sections:[
  ["1. What Medical Traveler is for",
-  "<p>Medical Traveler helps you describe a health situation, prepare a phrase to show a healthcare professional in their language, explore cultural landmarks of Traditional Chinese Medicine (TCM) and find places of care.</p><p><strong>It is not a medical device.</strong> The app does not diagnose, prescribe treatment, give dosages, or replace a doctor, a pharmacist or emergency services. TCM, plant and point content is educational: traditional use is not proof of clinical efficacy, and a “natural” plant is not necessarily safe. The app gives no needling instructions.</p><p>Machine translations may contain errors, especially for medical terms: have them checked, particularly for important decisions.</p>"],
+  "<p>Medical Traveler helps you describe a health situation, prepare a phrase to show a healthcare professional in their language, explore cultural landmarks of Traditional Chinese Medicine (TCM), find places of care and, in delicate situations without network, communicate at least a little with local people: a few words are often enough to create a bond and be understood, which reassures both sides.</p><p><strong>It is not a medical device.</strong> The app does not diagnose, prescribe treatment, give dosages, or replace a doctor, a pharmacist or emergency services. TCM, plant and point content is educational: traditional use is not proof of clinical efficacy, and a “natural” plant is not necessarily safe. The app gives no needling instructions.</p><p>Machine translations may contain errors, especially for medical terms: have them checked, particularly for important decisions.</p>"],
  ["2. Emergencies",
   "<p>For chest pain, difficulty breathing, loss of consciousness, seizures, heavy bleeding, sudden confusion, one-sided weakness, speech difficulty or suicidal thoughts, <strong>call emergency services immediately</strong> (see the “Help &amp; emergency” tab for your country's number). Do not wait for a reply from the app.</p>"],
  ["3. Your data: what stays on your phone",
@@ -1929,7 +1972,10 @@ en:{title:"User notice and privacy",
 function renderHome(){
   const p = $("home"); if (!p) return;
   const l = curLang(), n = NOTICE[l] || NOTICE.en;
-  const note = (NOTICE[l] ? "" : `<div class="mt-box mt-yellow">This notice is shown in English for this language. / Avis affiché en anglais pour cette langue.</div>`);
+  const note = (NOTICE[l] ? "" : (SHORT[l] ?
+    `<div class="card mt-doc"><h2>Notice courte / Short notice</h2>` + SHORT[l].map(x=>`<p>${esc(x)}</p>`).join("") + `</div>` +
+    `<p class="notice">${esc(l==="fr"?"Version détaillée : voir ci-dessous (français / anglais).":"Full notice: see below (English / French).")}</p>` :
+    `<div class="mt-box mt-yellow">This notice is shown in English for this language.</div>`));
   p.innerHTML = `<div class="hero"><h1>${esc(n.title)}</h1></div>
   <div class="mt-box mt-orange">⚠️ ${l==="fr"?"Application éducative : ni diagnostic, ni prescription, ni dispositif médical. En cas d'urgence, appelez les secours.":"Educational app: no diagnosis, no prescription, not a medical device. In an emergency, call emergency services."}</div>
   ${note}<div class="card mt-doc">${n.sections.map(s=>`<h2>${s[0]}</h2>${s[1]}`).join("")}</div>`;
