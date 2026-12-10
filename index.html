@@ -14,7 +14,20 @@
 <title>Medical Traveler — Health & wellbeing in your language</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f6545'/%3E%3Cpath d='M13 18h10l9 15 9-15h10v29H41V33l-9 14-9-14v14H13z' fill='white'/%3E%3C/svg%3E">
+<script>
+/* Anti-mélange : applique la langue sauvegardée avant le premier affichage */
+try{
+  var _mtl = localStorage.getItem("medical-traveler-language");
+  if (_mtl){
+    document.documentElement.lang = _mtl;
+    document.documentElement.dir = (_mtl === "ar" || _mtl === "ur" || _mtl === "fa") ? "rtl" : "ltr";
+    document.documentElement.setAttribute("data-mtpre","1");
+    setTimeout(function(){ try{ document.documentElement.removeAttribute("data-mtpre"); }catch(e){} }, 2500);
+  }
+}catch(e){}
+</script>
 <style>
+html[data-mtpre] body{visibility:hidden}
 :root{--bg:#f4f7f4;--ink:#17251e;--muted:#66766d;--green:#246b49;--soft:#e7f2eb;--line:#dce6df;--card:#fff;--red:#a93232;--shadow:0 10px 30px #173a2410}
 [data-theme="dark"]{--bg:#0f1712;--ink:#e0e8e2;--muted:#8a9a90;--green:#4a9e6e;--soft:#1a2e22;--line:#2a3e30;--card:#1a241e;--red:#d45a5a;--shadow:0 10px 30px #00000040}
 *{box-sizing:border-box}
@@ -929,6 +942,7 @@ function applyI18n(){
       }
     });
     if ($("language")) $("language").value = LANG;
+    try { document.documentElement.removeAttribute("data-mtpre"); } catch(e){}
   });
   safe(renderPhraseSections);
   safe(renderMTC);
