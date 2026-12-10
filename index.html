@@ -2125,8 +2125,8 @@ function boot(){
 boot();
 })();
 </script>
-<script>
 /* Medical Traveler — add-on « Je suis perdu / Ma carte » v2 */
+<script>
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
@@ -2164,6 +2164,7 @@ const KBNAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"D
 
 let S = {blocks:[], local:"en"};
 let active = null, shift = false;
+let kbuf = "";
 try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && Array.isArray(d.blocks)) S = {blocks:d.blocks, local:d.local || "en"}; } catch(e){}
 const uid = () => Math.random().toString(36).slice(2,8);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
@@ -2268,7 +2269,7 @@ async function render(){
   const tSysPh = await T("Écrivez ou collez ici (chinois, japonais, coréen, thaï…)","Type or paste here (Chinese, Japanese, Korean, Thai…)");
   const blocksHtml = [];
   for (const x of S.blocks){
-    const sel = `<select data-f="type" aria-label="${esc(tType)}">${Object.keys(TYPES).map(k=>`<option value="${k}" ${x.type===k?"selected":""}>${esc(TYPES[k][isFr()?0:1])}</option>`).join("")}</select>`;
+    const sel = `<select data-f="type" aria-label="${esc(tType)}">${Object.keys(TYPES).map(k=>`<option value="${k}" ${x.type===k?"selected":""}>${esc(TYPES[k][0])} · ${esc(TYPES[k][1])}</option>`).join("")}</select>`;
     blocksHtml.push(`
       <div class="lost-block ${x.id===active?"on":""}" data-id="${x.id}">
         <div class="lost-top">${sel}
@@ -2311,9 +2312,10 @@ async function render(){
 }
 
 function keyboardHTML(lang){
+  const scr = `<div class="vk-screen" id="lostScreen" dir="${RTL.includes(lang)?"rtl":"ltr"}" lang="${esc(lang)}">${esc(kbuf)}</div>`;
   const rows = KB[lang] || KB.en;
   const up = c => shift ? c.toUpperCase() : c;
-  return `<div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>` +
+  return scr + `<div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>` +
     rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}">${esc(up(k))}</button>`).join("")}</div>`).join("") +
     `<div class="row">
       <button type="button" data-a="shift" class="${shift?"on":""}">⇧</button>
@@ -2329,15 +2331,25 @@ function onClick(e){
   const el = e.target.closest("[data-a],[data-k],[data-kl]"); if (!el) return;
   const blockEl = e.target.closest(".lost-block");
   const b = getB();
-  if (el.dataset.kl){ if (b){ b.lang = el.dataset.kl; save(); render(); } return; }
-  if (el.dataset.k !== undefined){ if (b && b.lang!=="sys"){ b.text += el.dataset.k; save(); refreshText(); } return; }
+  if (el.dataset.kl){ if (b){ b.lang = el.dataset.kl; kbuf = ""; save(); render(); } return; }
+  if (el.dataset.k !== undefined){ if (b && b.lang!=="sys"){ kbuf += el.dataset.k; updateLostScreen(); } return; }
   switch (el.dataset.a){
-    case "pick": if (blockEl){ active = blockEl.dataset.id; render(); } break;
+    case "pick": if (blockEl){ active = blockEl.dataset.id; kbuf = ""; render(); } break;
     case "del": if (blockEl){ S.blocks = S.blocks.filter(x=>x.id!==blockEl.dataset.id); if (!S.blocks.length) S.blocks.push({id:uid(),type:"other",lang:"en",text:""}); if (!getB()) active = S.blocks[0].id; save(); render(); } break;
     case "add": { const last = S.blocks[S.blocks.length-1]; const nb = {id:uid(), type:"hotel", lang:last?last.lang:"en", text:""}; S.blocks.push(nb); active = nb.id; save(); render(); break; }
     case "shift": shift = !shift; render(); break;
+    case "nl": kbuf += "\n"; updateLostScreen(); break;
+    case "enter": {
+      const line = kbuf.trim();
+      if (b && line){
+        let fixed = line;
+        if (/^[a-zà-ÿабвгдеёжз]/.test(fixed)) fixed = fixed[0].toUpperCase() + fixed.slice(1);
+        b.text = (b.text ? b.text.replace(/\s+$/,"") + "\n" : "") + fixed;
+        kbuf = ""; save(); refreshText(); updateLostScreen();
+      }
+      break;
+    }
     case "bs": if (b){ b.text = Array.from(b.text).slice(0,-1).join(""); save(); refreshText(); } break;
-    case "nl": if (b){ b.text += "\n"; save(); refreshText(); } break;
     case "geo": useGeo(); break;
     case "import": importHealth(); break;
     case "show": show(); break;
@@ -2358,6 +2370,7 @@ function onInput(e){
   if (t.dataset.f === "sys"){ const b = getB(); if (b){ b.text = t.value; save(); const d = document.querySelector(".lost-block.on .lost-txt"); if (d) d.textContent = b.text; } }
   if (t.dataset.f === "olabel"){ const bl = S.blocks.find(x=>x.id===(t.closest(".lost-block")||{}).dataset?.id); if (bl){ bl.label = t.value.slice(0,40); save(); } }
 }
+function updateLostScreen(){ const d = $("lostScreen"); if (d){ d.textContent = kbuf; } }
 function refreshText(){
   const d = document.querySelector(".lost-block.on .lost-txt"), b = getB();
   if (d && b) d.textContent = b.text;
