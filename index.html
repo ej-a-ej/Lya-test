@@ -267,12 +267,58 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 </section>
 
 <!-- ============ AIDE & URGENCES ============ -->
+
+<button class="tab" data-tab="notice" data-i18n="tab.notice">Notice</button>
+     
 <section id="aide" class="panel">
   <div class="hero">
     <p class="eyebrow" data-i18n="help.eyebrow">Accès aux soins</p>
     <h1 data-i18n="help.title">Trouver le bon interlocuteur</h1>
     <p class="notice" data-i18n="help.notice">La géolocalisation est optionnelle et nécessite votre autorisation. Les horaires proviennent d'OpenStreetMap et peuvent être incomplets.</p>
   </div>
+
+
+<!-- ============ NOTICE ============ -->
+<section id="notice" class="panel">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="notice.eyebrow">À propos</p>
+    <h1 data-i18n="notice.title">Notice d'utilisation</h1>
+    <p class="notice" data-i18n="notice.intro">Medical Traveler est un outil d'aide à la communication et à l'orientation. Il ne s'agit pas d'un dispositif médical. Il ne pose pas de diagnostic, ne prescrit pas de traitement et ne remplace pas un professionnel de santé.</p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="notice.howTitle">Comment utiliser l'application</h2>
+    <h3 data-i18n="notice.howCarte">🗂 Ma carte</h3>
+    <p class="notice" data-i18n="notice.howCarteText">Créez un dossier par lieu ou par besoin (hôtel, adresse, boutique, point de rendez-vous, groupe…). Enregistrez la position GPS avec « 📍 Ma position », ajoutez des notes, partagez le dossier par WhatsApp/SMS, ou imprimez-le en PDF. Tout est enregistré sur votre téléphone, rien n'est envoyé sur Internet sans votre action.</p>
+    <h3 data-i18n="notice.howPhrase">🩺 Phrase médecin</h3>
+    <p class="notice" data-i18n="notice.howPhraseText">Répondez aux questions utiles (douleur, symptômes, antécédents, allergies, traitements). Appuyez sur « Créer ma phrase » pour obtenir un résumé clair dans les deux langues, l'une sous l'autre. Montrez-le au professionnel de santé, ou téléchargez-le en PDF.</p>
+    <h3 data-i18n="notice.howMtc">☯ MTC</h3>
+    <p class="notice" data-i18n="notice.howMtcText">Le questionnaire MTC explore des repères traditionnels et culturels. Il est exploratoire et ne constitue pas un diagnostic. L'analyse approfondie, les fiches de plantes et de points sont disponibles dans le pack 5 €.</p>
+    <h3 data-i18n="notice.howAide">🆘 Aide & urgences</h3>
+    <p class="notice" data-i18n="notice.howAideText">Localisez-vous, recherchez une pharmacie, un médecin ou un hôpital, et consultez les numéros d'urgence du pays sélectionné.</p>
+  </div>
+  <div class="card emergency">
+    <h2 data-i18n="notice.warnTitle">Avertissements importants</h2>
+    <p class="notice" data-i18n="notice.warn1">⚠️ En cas d'urgence vitale (douleur thoracique, difficulté à respirer, perte de connaissance, saignement abondant, confusion, idées suicidaires), appelez immédiatement les secours. N'utilisez pas l'application pour remplacer un appel d'urgence.</p>
+    <p class="notice" data-i18n="notice.warn2">⚠️ Les traductions automatiques peuvent contenir des erreurs. En cas de doute, faites relire par un professionnel ou un proche parlant la langue.</p>
+    <p class="notice" data-i18n="notice.warn3">⚠️ Les informations MTC sont éducatives et culturelles. Elles ne remplacent pas un avis médical.</p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="notice.privacyTitle">Confidentialité</h2>
+    <p class="notice" data-i18n="notice.privacyText">🔒 Vos données (dossiers, réponses, analyse, PDF) sont enregistrées uniquement sur votre téléphone. Elles ne sont envoyées sur Internet que si vous utilisez les fonctions qui le nécessitent : partage de position (WhatsApp/SMS), recherche de lieux (OpenStreetMap), dictée vocale. Aucune donnée n'est vendue ni transmise à des tiers.</p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="notice.legalTitle">Mentions légales</h2>
+    <p class="notice" data-i18n="notice.legalText">Medical Traveler — Prototype éducatif. Copyright © 2026 E.J.A. Tous droits réservés. Usage personnel et éducatif autorisé. Revente, republication et utilisation commerciale interdites sans autorisation écrite. Contact : [e-mail de E.J.A].</p>
+    <p class="notice" data-i18n="notice.version">Version de l'application : 1.0</p>
+  </div>
+</section>
+
+
+
+
+
+
+     
   <div class="card">
     <button id="btnLocate" class="primary full" data-i18n="help.locate">Me localiser</button>
     <div id="geoStatus" class="notice"></div>
@@ -693,6 +739,30 @@ fr:{
  "q.medicaments.actuel":"Médicaments actuels ?","q.medicaments.dose":"Doses ?","q.medicaments.duree":"Depuis quand ?","q.medicaments.automed":"Automédication ?","q.medicaments.plantes":"Plantes / compléments ?","q.medicaments.effet":"Effets indésirables ?","q.medicaments.observance":"Observance ?",
  "q.mode.tabac":"Tabac ?","q.mode.alcool":"Alcool ?","q.mode.activite":"Activité physique ?","q.mode.sommeil":"Sommeil ?","q.mode.stress":"Stress ?","q.mode.alim":"Alimentation ?",
  "q.urgences.danger":"Êtes-vous en danger immédiat ?","q.urgences.suicide":"Idées suicidaires ?","q.urgences.violence":"Violence subie ?","q.urgences.isolement":"Isolement ?","q.urgences.logement":"Logement stable ?","q.urgences.aide":"Besoin d'aide sociale ?"
+
+ "tab.notice":"Notice",
+ "notice.eyebrow":"À propos",
+ "notice.title":"Notice d'utilisation",
+ "notice.intro":"Medical Traveler est un outil d'aide à la communication et à l'orientation. Il ne s'agit pas d'un dispositif médical. Il ne pose pas de diagnostic, ne prescrit pas de traitement et ne remplace pas un professionnel de santé.",
+ "notice.howTitle":"Comment utiliser l'application",
+ "notice.howCarte":"🗂 Ma carte",
+ "notice.howCarteText":"Créez un dossier par lieu ou par besoin (hôtel, adresse, boutique, point de rendez-vous, groupe…). Enregistrez la position GPS avec « 📍 Ma position », ajoutez des notes, partagez le dossier par WhatsApp/SMS, ou imprimez-le en PDF. Tout est enregistré sur votre téléphone, rien n'est envoyé sur Internet sans votre action.",
+ "notice.howPhrase":"🩺 Phrase médecin",
+ "notice.howPhraseText":"Répondez aux questions utiles (douleur, symptômes, antécédents, allergies, traitements). Appuyez sur « Créer ma phrase » pour obtenir un résumé clair dans les deux langues, l'une sous l'autre. Montrez-le au professionnel de santé, ou téléchargez-le en PDF.",
+ "notice.howMtc":"☯ MTC",
+ "notice.howMtcText":"Le questionnaire MTC explore des repères traditionnels et culturels. Il est exploratoire et ne constitue pas un diagnostic. L'analyse approfondie, les fiches de plantes et de points sont disponibles dans le pack 5 €.",
+ "notice.howAide":"🆘 Aide & urgences",
+ "notice.howAideText":"Localisez-vous, recherchez une pharmacie, un médecin ou un hôpital, et consultez les numéros d'urgence du pays sélectionné.",
+ "notice.warnTitle":"Avertissements importants",
+ "notice.warn1":"⚠️ En cas d'urgence vitale (douleur thoracique, difficulté à respirer, perte de connaissance, saignement abondant, confusion, idées suicidaires), appelez immédiatement les secours. N'utilisez pas l'application pour remplacer un appel d'urgence.",
+ "notice.warn2":"⚠️ Les traductions automatiques peuvent contenir des erreurs. En cas de doute, faites relire par un professionnel ou un proche parlant la langue.",
+ "notice.warn3":"⚠️ Les informations MTC sont éducatives et culturelles. Elles ne remplacent pas un avis médical.",
+ "notice.privacyTitle":"Confidentialité",
+ "notice.privacyText":"🔒 Vos données (dossiers, réponses, analyse, PDF) sont enregistrées uniquement sur votre téléphone. Elles ne sont envoyées sur Internet que si vous utilisez les fonctions qui le nécessitent : partage de position (WhatsApp/SMS), recherche de lieux (OpenStreetMap), dictée vocale. Aucune donnée n'est vendue ni transmise à des tiers.",
+ "notice.legalTitle":"Mentions légales",
+ "notice.legalText":"Medical Traveler — Prototype éducatif. Copyright © 2026 E.J.A. Tous droits réservés. Usage personnel et éducatif autorisé. Revente, republication et utilisation commerciale interdites sans autorisation écrite. Contact : [e-mail de E.J.A].",
+ "notice.version":"Version de l'application : 1.0",
+     
 },
 en:{
  tagline:"Health & wellbeing, in your language",
@@ -746,6 +816,31 @@ en:{
  "q.medicaments.actuel":"Current medications?","q.medicaments.dose":"Doses?","q.medicaments.duree":"Since when?","q.medicaments.automed":"Self-medication?","q.medicaments.plantes":"Plants / supplements?","q.medicaments.effet":"Side effects?","q.medicaments.observance":"Adherence?",
  "q.mode.tabac":"Smoking?","q.mode.alcool":"Alcohol?","q.mode.activite":"Physical activity?","q.mode.sommeil":"Sleep?","q.mode.stress":"Stress?","q.mode.alim":"Diet?",
  "q.urgences.danger":"Are you in immediate danger?","q.urgences.suicide":"Suicidal thoughts?","q.urgences.violence":"Violence?","q.urgences.isolement":"Isolation?","q.urgences.logement":"Stable housing?","q.urgences.aide":"Social support needed?"
+
+
+ "tab.notice":"Notice",
+ "notice.eyebrow":"About",
+ "notice.title":"User notice",
+ "notice.intro":"Medical Traveler is a communication and orientation aid. It is not a medical device. It does not diagnose, prescribe or replace a healthcare professional.",
+ "notice.howTitle":"How to use the app",
+ "notice.howCarte":"🗂 My card",
+ "notice.howCarteText":"Create one folder per place or need (hotel, address, shop, meeting point, group…). Save the GPS position with « 📍 My location », add notes, share the folder via WhatsApp/SMS, or print it as PDF. Everything is stored on your phone; nothing is sent online without your action.",
+ "notice.howPhrase":"🩺 Doctor phrase",
+ "notice.howPhraseText":"Answer the useful questions (pain, symptoms, medical history, allergies, treatments). Tap « Create my phrase » to get a clear summary in both languages, one under the other. Show it to the healthcare professional, or download it as PDF.",
+ "notice.howMtc":"☯ TCM",
+ "notice.howMtcText":"The TCM questionnaire explores traditional and cultural landmarks. It is exploratory and is not a diagnosis. The in-depth analysis, plant and point sheets are available in the €5 pack.",
+ "notice.howAide":"🆘 Help & emergency",
+ "notice.howAideText":"Locate yourself, find a pharmacy, doctor or hospital, and check the emergency numbers for the selected country.",
+ "notice.warnTitle":"Important warnings",
+ "notice.warn1":"⚠️ In a life-threatening emergency (chest pain, difficulty breathing, loss of consciousness, heavy bleeding, confusion, suicidal thoughts), call emergency services immediately. Do not use the app to replace an emergency call.",
+ "notice.warn2":"⚠️ Automatic translations may contain errors. If in doubt, have them proofread by a professional or a relative who speaks the language.",
+ "notice.warn3":"⚠️ TCM information is educational and cultural. It does not replace medical advice.",
+ "notice.privacyTitle":"Privacy",
+ "notice.privacyText":"🔒 Your data (folders, answers, analysis, PDF) is stored only on your phone. It is sent online only if you use features that require it: location sharing (WhatsApp/SMS), place search (OpenStreetMap), voice dictation. No data is sold or shared with third parties.",
+ "notice.legalTitle":"Legal notice",
+ "notice.legalText":"Medical Traveler — Educational prototype. Copyright © 2026 E.J.A. All rights reserved. Personal and educational use allowed. Resale, republication and commercial use prohibited without written permission. Contact: [E.J.A email].",
+ "notice.version":"App version: 1.0",
+
 },
 es:{
  tagline:"Salud y bienestar, en tu idioma",
@@ -1077,7 +1172,11 @@ function renderPhraseSections(){
       ${sec.qs.map(q=>{
         const key = "q."+sec.id+"."+q;
         return `<label for="ans_${sec.id}_${q}">${t(key)}</label>
-          <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">`;
+          <div class="kb-phrase-wrap" data-fid="phrase_${sec.id}_${q}">
+  <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
+  <button type="button" class="kb-toggle" data-kb-toggle="phrase_${sec.id}_${q}" style="margin-top:4px">⌨ ${t("carte.gps").includes("GPS") ? "Clavier" : "Keyboard"} ▼</button>
+  <div class="kb-inline" data-kb-for="phrase_${sec.id}_${q}" style="display:none"></div>
+</div>`;
       }).join("")}
     </div>
   `).join("");
@@ -1228,6 +1327,82 @@ document.getElementById("searchPlace")?.addEventListener("click", ()=>{
 /* ============================================================
    INIT
    ============================================================ */
+
+   <div class="kb-phrase-wrap" data-fid="phrase_${sec.id}_${q}">
+  <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
+  <button type="button" class="kb-toggle" data-kb-toggle="phrase_${sec.id}_${q}" style="margin-top:4px">⌨ ${t("carte.gps").includes("GPS") ? "Clavier" : "Keyboard"} ▼</button>
+  <div class="kb-inline" data-kb-for="phrase_${sec.id}_${q}" style="display:none"></div>
+</div>  
+
+
+/* --- Clavier dans Phrase médecin (réutilise buildKeyboardHTML du message 2/3) --- */
+document.addEventListener("click", (e)=>{
+  const toggle = e.target.closest('[data-kb-toggle^="phrase_"]');
+  if (!toggle) return;
+  const fid = toggle.dataset.kbToggle;
+  const wrap = toggle.closest(".kb-phrase-wrap");
+  const kbBox = wrap.querySelector(".kb-inline");
+  if (!kbBox) return;
+  const isOpen = kbBox.style.display !== "none";
+  if (isOpen){
+    kbBox.style.display = "none";
+    kbBox.innerHTML = "";
+    toggle.textContent = "⌨ " + ((typeof LANG!=="undefined" && LANG==="fr") ? "Clavier" : "Keyboard") + " ▼";
+    return;
+  }
+  const s = kbState[fid] || {lang: (typeof LANG!=="undefined" ? LANG : "en"), shift:false};
+  kbBox.style.display = "";
+  kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
+  kbState[fid] = s;
+  attachPhraseKbEvents(fid, kbBox, wrap);
+  toggle.textContent = "⌨ " + ((typeof LANG!=="undefined" && LANG==="fr") ? "Clavier" : "Keyboard") + " ▲";
+});
+
+function attachPhraseKbEvents(fid, kbBox, wrap){
+  const input = wrap.querySelector("input");
+  kbBox.querySelectorAll("[data-kl]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const s = kbState[fid] || {lang:"fr", shift:false};
+      s.lang = b.dataset.kl;
+      kbState[fid] = s;
+      kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
+      attachPhraseKbEvents(fid, kbBox, wrap);
+    });
+  });
+  kbBox.querySelectorAll("[data-k]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      if (!input) return;
+      const k = b.dataset.k;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0,start) + k + input.value.slice(end);
+      input.selectionStart = input.selectionEnd = start + k.length;
+      input.dispatchEvent(new Event("input", {bubbles:true}));
+      input.focus();
+    });
+  });
+  kbBox.querySelector('[data-a="shift"]')?.addEventListener("click", ()=>{
+    const s = kbState[fid] || {lang:"fr", shift:false};
+    s.shift = !s.shift;
+    kbState[fid] = s;
+    kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
+    attachPhraseKbEvents(fid, kbBox, wrap);
+  });
+  kbBox.querySelector('[data-a="nl"]')?.addEventListener("click", ()=>{
+    if (!input) return;
+    input.value += "\n";
+    input.dispatchEvent(new Event("input", {bubbles:true}));
+    input.focus();
+  });
+  kbBox.querySelector('[data-a="bs"]')?.addEventListener("click", ()=>{
+    if (!input) return;
+    input.value = input.value.slice(0,-1);
+    input.dispatchEvent(new Event("input", {bubbles:true}));
+    input.focus();
+  });
+}
+
+     
 function init(){
   applyTheme();
   applyLang();
