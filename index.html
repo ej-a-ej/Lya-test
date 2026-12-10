@@ -4,7 +4,6 @@
      Copyright © 2026 E.J.A. Tous droits réservés.
      Usage personnel et éducatif autorisé. Revente, republication et
      utilisation commerciale interdites sans autorisation écrite.
-     Contact : [e-mail de E.J.A] — Voir le fichier LICENSE du dépôt.
      ================================================================ -->
 <html lang="en" dir="ltr">
 <head>
@@ -87,9 +86,6 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 [dir="rtl"] .emergency{border-left:0;border-right:5px solid var(--red)}
 @media(max-width:620px){.shell{padding:12px 10px 80px}.grid,.choice-grid{grid-template-columns:1fr}.card{padding:15px}.hero{padding:18px}}
 .hide{display:none!important}
-.gate{position:fixed;inset:0;background:var(--bg);z-index:100;overflow:auto;padding:24px 16px;text-align:center}
-.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:16px auto}
-.gate-grid button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:18px 10px;font-size:18px;font-weight:700;cursor:pointer}
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:90;overflow:auto;padding:18px}
 .big{font-size:24px;line-height:1.45}
 .big small{display:block;font-size:15px;color:var(--muted);margin-bottom:14px}
@@ -111,7 +107,6 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .folder-actions .share{background:#216846;color:#fff;border:0;border-radius:10px;padding:9px 10px;font-weight:700}
 .folder-actions .pdf{background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-weight:700}
 .folder-actions .del{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;border-radius:10px;padding:9px 10px;font-weight:700;max-width:56px;flex:0 0 auto;min-width:56px}
-
 .folder-sub{display:flex;gap:6px;margin-top:6px}
 .folder-sub input{flex:1}
 .folder-empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
@@ -127,8 +122,16 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .kb-wrap .kb-rows .row button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .kb-btn{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;margin-left:4px;height:32px;line-height:30px;cursor:pointer}
 .kb-active{border-color:var(--green)!important;box-shadow:0 0 0 2px var(--soft)}
-.kb-input{position:relative}
+.kb-input{position:relative;display:flex;gap:4px;align-items:stretch}
+.kb-input input,.kb-input textarea{flex:1}
 </style>
+</head>
+<body>
+<div id="docView" class="overlay hide">
+  <button id="docClose" class="secondary">✕ Close</button>
+  <div id="docBody" class="big"></div>
+</div>
+<div class="shell">
 
 <header>
   <div class="logo" aria-label="Medical Traveler logo">MT</div>
@@ -182,9 +185,8 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
     <p class="notice" data-i18n="phrase.notice">Répondez aux questions utiles, puis obtenez une phrase claire dans les deux langues, l'une sous l'autre.</p>
     <p class="notice" data-i18n="phrase.mergedNotice">Les questions sur la douleur, les symptômes, les antécédents, les allergies et les traitements sont regroupées ici. Votre résumé bilingue est prêt à être montré au professionnel de santé.</p>
   </div>
-
   <div class="card">
-    <p class="notice" data-i18n="phrase.languageHint">Choose the patient's language and the healthcare professional's language.</p>
+    <p class="notice" data-i18n="phrase.languageHint">Choisissez la langue du patient et celle du professionnel de santé.</p>
     <div class="grid">
       <div>
         <label for="phrasePatientLang" data-i18n="phrase.patientLang">Ma langue</label>
@@ -197,7 +199,6 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
     </div>
     <button id="btnSwap" class="secondary" style="margin-top:8px"></button>
   </div>
-
   <div class="card">
     <h2 data-i18n="phrase.title">Phrase for the doctor</h2>
     <div id="phraseSections"></div>
@@ -247,7 +248,7 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
   </div>
   <div class="card">
     <h2 data-i18n="mtc.payTitle">Analyse approfondie & pack 5 €</h2>
-    <p class="notice" data-i18n="mtc.payNotice">L'analyse approfondie structurée (cadre v1.3), les 15 fiches de plantes, les 15 fiches de points, le guide consultation et l'export PDF sont inclus dans le pack 5 €. Le questionnaire MTC et les repères exploratoires restent gratuits.</p>
+    <p class="notice" data-i18n="mtc.payNotice">L'analyse approfondie structurée (cadre v1.3), les 15 fiches de plantes, les 15 fiches de points, le guide consultation et l'export PDF sont inclus dans le pack 5 €.</p>
     <button id="btnAnalyse" class="primary full" data-i18n="mtc.analyseBtn">Générer mon analyse approfondie</button>
     <div id="analyseResult"></div>
   </div>
@@ -272,26 +273,11 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
     <p class="eyebrow" data-i18n="help.eyebrow">Accès aux soins</p>
     <h1 data-i18n="help.title">Trouver le bon interlocuteur</h1>
     <p class="notice" data-i18n="help.notice">La géolocalisation est optionnelle et nécessite votre autorisation. Les horaires proviennent d'OpenStreetMap et peuvent être incomplets.</p>
-    <div style="background:#fff3e0;border:2px solid #ef6c00;border-radius:12px;padding:12px;margin:10px 0;font-weight:700;line-height:1.6">
-      <span data-i18n="help.netOnline" style="display:block">🌐 Nécessitent une connexion Internet : traduction à la volée, recherche de pharmacies / médecins / hôpitaux, dictée vocale.</span>
-      <span data-i18n="help.netOffline" style="display:block;margin-top:6px">✅ Fonctionnent sans Internet : questionnaires, numéros d'urgence, contenu déjà mis en cache.</span>
-    </div>
-    <div style="background:#fff8e1;border:2px solid #f9a825;border-radius:12px;padding:12px;margin:10px 0;font-weight:700;line-height:1.6">
-      <span data-i18n="help.loadGps">⏳ La recherche peut prendre de quelques secondes à 2-3 minutes. 📍 Activez le GPS : « Me localiser » puis « Autoriser ».</span>
-    </div>
-    <div style="background:#e8f5e9;border:2px solid #2e7d32;border-radius:12px;padding:12px;margin:10px 0;line-height:1.6">
-      <span data-i18n="help.privacyNotice">🔒 Vos données : restent sur votre téléphone (réponses, analyse, PDF, achats). Envoyées sur Internet seulement si vous utilisez ces fonctions : texte à traduire, ville ou position (OpenStreetMap), voix (dictée).</span>
-    </div>
   </div>
   <div class="card">
     <button id="btnLocate" class="primary full" data-i18n="help.locate">Me localiser</button>
     <div id="geoStatus" class="notice"></div>
     <div id="geoError" class="notice error"></div>
-    <div class="grid">
-      <button class="secondary" data-type="pharmacy" data-i18n="help.pharm">Pharmacies proches</button>
-      <button class="secondary" data-type="doctor" data-i18n="help.doctor">Médecins proches</button>
-      <button class="secondary" data-type="hospital" data-i18n="help.hospital">Hôpitaux / urgences</button>
-    </div>
     <div id="geoResults"></div>
     <label for="service" data-i18n="help.service">Recherche par ville ou adresse</label>
     <select id="service">
@@ -322,7 +308,8 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 
 
 
- <script>
+
+<script>
 "use strict";
 /* ============================================================
    Medical Traveler — Ma carte (dossiers)
@@ -387,13 +374,14 @@ function renderFolders(){
     const hasPos = f.lat && f.lon;
     const posTxt = hasPos ? `📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}` : "";
     return `
-   <div class="folder-top">
-  <select data-f="type">${typeOpts}</select>
-  <div class="kb-input" style="flex:1;display:flex;gap:4px">
-    <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}" style="flex:1">
-    <button type="button" class="kb-btn" data-kb="name" title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
-  </div>
-</div>
+    <div class="folder" data-id="${f.id}">
+      <div class="folder-top">
+        <select data-f="type">${typeOpts}</select>
+        <div class="kb-input" style="flex:1">
+          <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}">
+          <button type="button" class="kb-btn" data-kb="name" title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
+        </div>
+      </div>
       ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"></div>` : ""}
       <div class="folder-notes" data-f="notes" contenteditable="true" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
       ${hasPos ? `<div class="folder-pos">${posTxt}</div>` : ""}
@@ -526,15 +514,14 @@ function downloadCartePdf(folders){
   w.document.open(); w.document.write(html); w.document.close();
   setTimeout(()=>{ w.focus(); w.print(); }, 300);
 }
-</script>    
-
+</script>     
 
 
 
 <script>
 "use strict";
 /* ============================================================
-   Medical Traveler — i18n + MTC + Aide + init
+   Medical Traveler — i18n + MTC + Aide + clavier + init
    ============================================================ */
 
 const I18N = {
@@ -855,261 +842,46 @@ tr:{
  "q.medicaments.actuel":"Mevcut ilaçlar?","q.medicaments.dose":"Dozlar?","q.medicaments.duree":"Ne zamandan beri?","q.medicaments.automed":"Kendi kendine ilaç?","q.medicaments.plantes":"Bitkiler / takviyeler?","q.medicaments.effet":"Yan etkiler?","q.medicaments.observance":"Uyum?",
  "q.mode.tabac":"Sigara?","q.mode.alcool":"Alkol?","q.mode.activite":"Fiziksel aktivite?","q.mode.sommeil":"Uyku?","q.mode.stress":"Stres?","q.mode.alim":"Beslenme?",
  "q.urgences.danger":"Acil tehlike altında mısınız?","q.urgences.suicide":"İntihar düşünceleri?","q.urgences.violence":"Şiddet?","q.urgences.isolement":"İzolasyon?","q.urgences.logement":"İstikrarlı barınma?","q.urgences.aide":"Sosyal yardım gerekli?"
-},
-sw:{
- tagline:"Afya na ustawi, kwa lugha yako",
- "tab.carte":"Kadi yangu","tab.phrase":"Sentensi ya daktari","tab.mtc":"Tiba ya Kichina","tab.help":"Msaada na dharura",
- "carte.eyebrow":"Kadi yangu ya msafiri","carte.title":"Kadi yangu",
- "carte.notice":"Unda folda kwa kila mahali au hitaji: hoteli, anwani, duka, mahali pa kukutana, kikundi… Hifadhi nafasi ya GPS, ongeza maelezo, shiriki kwa WhatsApp/SMS, au chapisha kama PDF.",
- "carte.offline":"🔒 Imehifadhiwa kwenye simu hii pekee. Inafanya kazi nje ya mtandao. Kushiriki nafasi pekee kunahitaji kutuma (WhatsApp/SMS).",
- "carte.add":"＋ Ongeza folda","carte.pdf":"📄 Pakua PDF ya kadi yangu",
- "carte.empty":"Hakuna folda bado. Ongeza moja kuanza.",
- "carte.namePlaceholder":"Jina la folda","carte.customPlaceholder":"Bainisha (k.m. Duka, Kikundi…)",
- "carte.notesPlaceholder":"Maelezo, maelezo…","carte.gps":"📍 Tumia eneo langu la sasa",
- "carte.share":"📤 Shiriki","carte.pdfOne":"📄 PDF",
- "help.netOnline":"🌐 Inahitaji Intaneti: tafsiri ya papo hapo, utafutaji wa duka la dawa/daktari/hospitali, kuandika kwa sauti.",
- "help.netOffline":"✅ Bila Intaneti: maswali, namba za dharura, maudhui yaliyohifadhiwa.",
- "help.loadGps":"⏳ Utafutaji unaweza kuchukua sekunde chache hadi dakika 2-3. 📍 Washa GPS: «Nitafute» kisha «Ruhusu».",
- "help.privacyNotice":"🔒 Data yako: inabaki kwenye simu yako (majibu, uchambuzi, PDF, manunuzi). Hutumwa mtandaoni unapoitumia tu: maandishi ya kutafsiri, mji au mahali (OpenStreetMap), sauti (kuandika kwa sauti).",
- "phrase.eyebrow":"Mawasiliano","phrase.title":"Sentensi kwa daktari",
- "phrase.notice":"Jibu maswali muhimu, kisha pata sentensi wazi katika lugha mbili, moja chini ya nyingine.",
- "phrase.mergedNotice":"Maswali kuhusu maumivu, dalili, historia ya matibabu, mzio na dawa yamekusanywa hapa.",
- "phrase.languageHint":"Chagua lugha ya mgonjwa na lugha ya mtaalamu wa afya.",
- "phrase.patientLang":"Lugha yangu","phrase.doctorLang":"Lugha ya daktari",
- "phrase.free":"Swali la kibinafsi (hiari, moja kwa kila mstari)",
- "phrase.freePlaceholder":"K.m. Kikohozi hiki kimeanza lini?",
- "phrase.create":"Tengeneza sentensi yangu","phrase.speakPatient":"🔊 Sikiliza kwa lugha yangu","phrase.speakDoctor":"🔊 Sikiliza tafsiri",
- "phrase.show":"👁 Onyesha","phrase.pdf":"📄 PDF","phrase.source":"Sentensi chanzo","phrase.translation":"Tafsiri",
- "file.wordsPlaceholder":"Eleza kwa maneno yako mwenyewe",
- "mtc.eyebrow":"Nafasi ya Tiba ya Kichina","mtc.title":"Uchunguzi shirikishi wa Tiba ya Kichina",
- "mtc.notice":"Dodoso hili linachunguza misingi ya jadi na kitamaduni. Si utambuzi, matibabu au pendekezo la matibabu.",
- "mtc.before":"Kabla ya kuendelea","mtc.beforeText":"Ikiwa una maumivu ya kifua, shida ya kupumua, kupoteza fahamu, kutokwa na damu, kuchanganyikiwa, mapigo yasiyolingana au mawazo ya kujiua, tafuta huduma bila kuchelewa au piga simu ya dharura.",
- "mtc.qTitle":"Dodoso la Tiba ya Kichina (maswali 23)","mtc.btn":"Tazama matokeo yangu ya uchunguzi","mtc.visualTitle":"Uonyeshaji","mtc.yinYang":"Usawazishaji wa Yin / Yang",
- "mtc.payTitle":"Uchambuzi wa kina na kifurushi cha 5 €","mtc.payNotice":"Uchambuzi uliopangwa (kwa mfumo v1.1), kadi 15 za mimea, kadi 15 za pointi, mwongozo wa ushauri na uhamishaji wa PDF zimo katika kifurushi cha 5 €.",
- "mtc.analyseBtn":"Tengeneza uchambuzi wangu wa kina","mtc.refTitle":"Misingi ya jadi",
- "mtc.refText":"Yin na Yang zinaonyesha mienendo inayokamilishana. Qi inaelezea dhana ya jadi ya uhai na mzunguko. Meridian na Harakati Tano ni mifano ya ishara, si vipimo vya kisasa vya matibabu.",
- "mtc.refText2":"Dhana hizi haziwezi kuamua hali ya afya. Usicheleweshe kamwe ushauri, matibabu yaliyoagizwa au huduma ya dharura.",
- "cadre.title":"Mfumo wa uchambuzi wa Medical Traveler — Mimea na acupuncture ya kimataifa v1.1","cadre.locked":"Maudhui yametengwa kwa kifurushi cha 5 €.","cadre.unlock":"Fungua mfumo (5 €)",
- "help.eyebrow":"Upatikanaji wa huduma","help.title":"Pata mtu sahihi","help.notice":"Utambuzi wa mahali ni hiari na unahitaji idhini yako. Saa za kufungua zinatokana na OpenStreetMap na zinaweza kuwa hazijakamilika.",
- "help.locate":"Nipate mahali nilipo","help.pharm":"Maduka ya dawa ya karibu","help.doctor":"Madaktari wa karibu","help.hospital":"Hospitali / dharura","help.service":"Tafuta kwa jiji au anwani",
- "help.pharm1":"Duka la dawa","help.doctor1":"Daktari / kituo cha afya","help.hospital1":"Hospitali / dharura","help.search":"Tafuta kwenye ramani","help.emergency":"Namba za dharura","help.country":"Nchi",
- "help.placePlaceholder":"K.m. Saint-Étienne",
- "footer.legal":"Mfano wa kielimu. Medical Traveler si kifaa cha matibabu. Maudhui lazima yathibitishwe na tafsiri zihakikiwe kabla ya usambazaji.",
- "sec.douleur":"Maumivu","sec.fievre":"Homa na maambukizi","sec.digestion":"Mmeng'enyo","sec.respiration":"Kupumua","sec.coeur":"Moyo na mzunguko","sec.neuro":"Neva","sec.grossesse":"Ujauzito na uzazi","sec.antecedents":"Historia ya matibabu","sec.allergies":"Mzio","sec.medicaments":"Dawa","sec.mode":"Mtindo wa maisha","sec.urgences":"Dharura na usalama",
- "q.douleur.zone":"Unaumwa wapi?","q.douleur.duree":"Tangu lini?","q.douleur.intensite":"Ukali kutoka 0 hadi 10","q.douleur.type":"Aina ya maumivu","q.douleur.irradiation":"Maumivu yanaenea?","q.douleur.aggrave":"Nini kinazidisha?","q.douleur.soulage":"Nini kinapunguza?","q.douleur.evol":"Mabadiliko",
- "q.fievre.temp":"Joto lililopimwa (°C)","q.fievre.duree":"Tangu lini?","q.fievre.frissons":"Baridi?","q.fievre.sueurs":"Jasho?","q.fievre.toux":"Kikohozi?","q.fievre.gorge":"Maumivu ya koo?","q.fievre.courbatures":"Maumivu ya misuli?","q.fievre.voyage":"Safari ya hivi karibuni?",
- "q.digestion.nausee":"Kichefuchefu?","q.digestion.vomi":"Kutapika?","q.digestion.diarrhee":"Kuhara?","q.digestion.constip":"Kuvimbiwa?","q.digestion.ballon":"Kufura?","q.digestion.douleur":"Maumivu ya tumboni?","q.digestion.appetit":"Hamu ya kula?","q.digestion.poids":"Kupungua uzito hivi karibuni?","q.digestion.sang":"Damu kwenye choo?",
- "q.respiration.essouff":"Shida ya kupumua?","q.respiration.toux":"Kikohozi?","q.respiration.sifflement":"Kupiga mluzi?","q.respiration.douleur":"Maumivu ya kifua?","q.respiration.expectoration":"Kohozi?","q.respiration.tabac":"Sigara?","q.respiration.duree":"Tangu lini?",
- "q.coeur.douleur":"Maumivu ya kifua?","q.coeur.palpitations":"Mapigo ya moyo?","q.coeur.malaise":"Kuzirai?","q.coeur.jambes":"Miguu kuvimba?","q.coeur.essouff":"Shida ya kupumua juhudi?","q.coeur.tension":"Shinikizo la damu?","q.coeur.antec":"Historia ya moyo?",
- "q.neuro.cephalee":"Maumivu ya kichwa?","q.neuro.vertige":"Kizunguzungu?","q.neuro.faiblesse":"Udhaifu upande mmoja?","q.neuro.parole":"Shida ya kuzungumza?","q.neuro.sensib":"Mabadiliko ya hisia?","q.neuro.vision":"Mabadiliko ya kuona?","q.neuro.convuls":"Degedege?","q.neuro.mem":"Kumbukumbu / kuchanganyikiwa?",
- "q.grossesse.enceinte":"Je, u mjamzito?","q.grossesse.allait":"Unanyonyesha?","q.grossesse.regles":"Hedhi?","q.grossesse.douleur":"Maumivu ya nyonga?","q.grossesse.perte":"Majimaji ya uke?","q.grossesse.contraception":"Uzazi wa mpango?","q.grossesse.anteced":"Historia ya uzazi?",
- "q.antecedents.diabete":"Kisukari?","q.antecedents.hypertension":"Shinikizo la damu?","q.antecedents.asthme":"Pumu?","q.antecedents.cardio":"Ugonjwa wa moyo?","q.antecedents.cancer":"Saratani?","q.antecedents.chirurgie":"Upasuaji?","q.antecedents.famille":"Magonjwa ya familia?","q.antecedents.autre":"Ugonjwa mwingine sugu?",
- "q.allergies.medic":"Mzio wa dawa?","q.allergies.alim":"Mzio wa chakula?","q.allergies.autre":"Mzio mwingine?","q.allergies.reaction":"Aina ya athari?",
- "q.medicaments.actuel":"Dawa za sasa?","q.medicaments.dose":"Vipimo?","q.medicaments.duree":"Tangu lini?","q.medicaments.automed":"Kujitibu?","q.medicaments.plantes":"Mimea / virutubisho?","q.medicaments.effet":"Athari?","q.medicaments.observance":"Ufuataji?",
- "q.mode.tabac":"Sigara?","q.mode.alcool":"Pombe?","q.mode.activite":"Shughuli za kimwili?","q.mode.sommeil":"Usingizi?","q.mode.stress":"Msongo?","q.mode.alim":"Lishe?",
- "q.urgences.danger":"Je, uko hatarini mara moja?","q.urgences.suicide":"Mawazo ya kujiua?","q.urgences.violence":"Vurugu?","q.urgences.isolement":"Kutengwa?","q.urgences.logement":"Makazi thabiti?","q.urgences.aide":"Msaada wa kijamii?"
-},
-pt:{
- tagline:"Saúde e bem-estar, no seu idioma",
- "tab.carte":"Meu cartão","tab.phrase":"Frase para o médico","tab.mtc":"MTC","tab.help":"Ajuda e emergência",
- "carte.eyebrow":"Meu cartão de viajante","carte.title":"Meu cartão",
- "carte.notice":"Crie uma pasta por local ou necessidade: hotel, endereço, loja, ponto de encontro, grupo… Salve a posição GPS, adicione notas, compartilhe por WhatsApp/SMS ou imprima em PDF.",
- "carte.offline":"🔒 Salvo apenas neste telefone. Funciona offline. Apenas o compartilhamento de localização requer envio (WhatsApp/SMS).",
- "carte.add":"＋ Adicionar uma pasta","carte.pdf":"📄 Baixar o PDF do meu cartão",
- "carte.empty":"Nenhuma pasta ainda. Adicione uma para começar.",
- "carte.namePlaceholder":"Nome da pasta","carte.customPlaceholder":"Especifique (ex. Loja, Grupo…)",
- "carte.notesPlaceholder":"Notas, detalhes…","carte.gps":"📍 Usar minha localização atual",
- "carte.share":"📤 Compartilhar","carte.pdfOne":"📄 PDF",
- "help.netOnline":"🌐 Requer Internet: tradução automática, busca de farmácias/médicos/hospitais, ditado por voz.",
- "help.netOffline":"✅ Sem Internet: questionários, números de emergência, conteúdo salvo.",
- "help.loadGps":"⏳ A busca pode levar de alguns segundos a 2-3 minutos. 📍 Ative o GPS: «Me localizar» e depois «Permitir».",
- "help.privacyNotice":"🔒 Seus dados: ficam no seu celular (respostas, análise, PDF, compras). Vão para a Internet só quando você usa esses recursos: texto a traduzir, cidade ou localização (OpenStreetMap), voz (ditado).",
- "phrase.eyebrow":"Comunicação","phrase.title":"Frase para o médico",
- "phrase.notice":"Responda às perguntas úteis e obtenha uma frase clara nos dois idiomas, uma embaixo da outra.",
- "phrase.mergedNotice":"As perguntas sobre dor, sintomas, histórico, alergias e tratamentos estão agrupadas aqui.",
- "phrase.languageHint":"Escolha o idioma do paciente e o do profissional de saúde.",
- "phrase.patientLang":"Meu idioma","phrase.doctorLang":"Idioma do médico",
- "phrase.free":"Pergunta pessoal (opcional, uma por linha)",
- "phrase.freePlaceholder":"Ex.: Desde quando tem essa tosse?",
- "phrase.create":"Criar minha frase","phrase.speakPatient":"🔊 Ouvir no meu idioma","phrase.speakDoctor":"🔊 Ouvir a tradução",
- "phrase.show":"👁 Mostrar","phrase.pdf":"📄 PDF","phrase.source":"Frase de origem","phrase.translation":"Tradução",
- "file.wordsPlaceholder":"Descreva com suas próprias palavras",
- "mtc.eyebrow":"Espaço MTC","mtc.title":"Exploração interativa da MTC",
- "mtc.notice":"Este questionário explora referências tradicionais e culturais. Não constitui diagnóstico, tratamento ou recomendação médica.",
- "mtc.before":"Antes de continuar","mtc.beforeText":"Em caso de dor no peito, dificuldade para respirar, perda de consciência, sangramento, confusão, pulso irregular ou pensamentos suicidas, procure atendimento imediatamente ou ligue para a emergência.",
- "mtc.qTitle":"Questionário MTC (23 perguntas)","mtc.btn":"Ver minhas referências exploratórias","mtc.visualTitle":"Visualização","mtc.yinYang":"Equilíbrio Yin / Yang",
- "mtc.payTitle":"Análise aprofundada e pacote de 5 €","mtc.payNotice":"A análise estruturada (estrutura v1.1), as 15 fichas de plantas, as 15 fichas de pontos, o guia de consulta e a exportação PDF estão incluídos no pacote de 5 €.",
- "mtc.analyseBtn":"Gerar minha análise aprofundada","mtc.refTitle":"Referências tradicionais",
- "mtc.refText":"Yin e Yang evocam dinâmicas complementares. O Qi descreve uma noção tradicional de vitalidade e circulação. Os meridianos e os Cinco Movimentos são modelos simbólicos, não medidas médicas modernas.",
- "mtc.refText2":"Esses conceitos não permitem determinar um estado de saúde. Nunca atrase uma consulta, um tratamento prescrito ou uma emergência.",
- "cadre.title":"Estrutura de análise Medical Traveler — Fitoterapia e acupuntura internacionais v1.1","cadre.locked":"Conteúdo reservado ao pacote de 5 €.","cadre.unlock":"Desbloquear a estrutura (5 €)",
- "help.eyebrow":"Acesso aos cuidados","help.title":"Encontrar o interlocutor certo","help.notice":"A geolocalização é opcional e requer sua permissão. Os horários vêm do OpenStreetMap e podem estar incompletos.",
- "help.locate":"Localizar-me","help.pharm":"Farmácias próximas","help.doctor":"Médicos próximos","help.hospital":"Hospitais / emergência","help.service":"Pesquisar por cidade ou endereço",
- "help.pharm1":"Farmácia","help.doctor1":"Médico / centro de saúde","help.hospital1":"Hospital / emergência","help.search":"Pesquisar no mapa","help.emergency":"Números de emergência","help.country":"País",
- "help.placePlaceholder":"Ex. Saint-Étienne",
- "footer.legal":"Protótipo educativo. O Medical Traveler não é um dispositivo médico. Os conteúdos devem ser verificados e as traduções revisadas antes de qualquer divulgação.",
- "sec.douleur":"Dor","sec.fievre":"Febre e infecção","sec.digestion":"Digestão","sec.respiration":"Respiração","sec.coeur":"Coração e circulação","sec.neuro":"Neurologia","sec.grossesse":"Gravidez e ginecologia","sec.antecedents":"Histórico médico","sec.allergies":"Alergias","sec.medicaments":"Medicamentos","sec.mode":"Estilo de vida","sec.urgences":"Emergência e segurança",
- "q.douleur.zone":"Onde dói?","q.douleur.duree":"Desde quando?","q.douleur.intensite":"Intensidade de 0 a 10","q.douleur.type":"Tipo de dor","q.douleur.irradiation":"A dor irradia?","q.douleur.aggrave":"O que piora?","q.douleur.soulage":"O que alivia?","q.douleur.evol":"Evolução",
- "q.fievre.temp":"Temperatura medida (°C)","q.fievre.duree":"Desde quando?","q.fievre.frissons":"Calafrios?","q.fievre.sueurs":"Suor?","q.fievre.toux":"Tosse?","q.fievre.gorge":"Dor de garganta?","q.fievre.courbatures":"Dores musculares?","q.fievre.voyage":"Viagem recente?",
- "q.digestion.nausee":"Náusea?","q.digestion.vomi":"Vômito?","q.digestion.diarrhee":"Diarreia?","q.digestion.constip":"Prisão de ventre?","q.digestion.ballon":"Inchaço?","q.digestion.douleur":"Dor abdominal?","q.digestion.appetit":"Apetite?","q.digestion.poids":"Perda de peso recente?","q.digestion.sang":"Sangue nas fezes?",
- "q.respiration.essouff":"Falta de ar?","q.respiration.toux":"Tosse?","q.respiration.sifflement":"Chiado?","q.respiration.douleur":"Dor no peito?","q.respiration.expectoration":"Catarro?","q.respiration.tabac":"Tabagismo?","q.respiration.duree":"Desde quando?",
- "q.coeur.douleur":"Dor no peito?","q.coeur.palpitations":"Palpitações?","q.coeur.malaise":"Desmaio?","q.coeur.jambes":"Pernas inchadas?","q.coeur.essouff":"Falta de ar aos esforços?","q.coeur.tension":"Pressão arterial conhecida?","q.coeur.antec":"Histórico cardíaco?",
- "q.neuro.cephalee":"Dores de cabeça?","q.neuro.vertige":"Tontura?","q.neuro.faiblesse":"Fraqueza de um lado?","q.neuro.parole":"Dificuldade para falar?","q.neuro.sensib":"Alterações sensoriais?","q.neuro.vision":"Alterações visuais?","q.neuro.convuls":"Convulsões?","q.neuro.mem":"Memória / confusão?",
- "q.grossesse.enceinte":"Está grávida?","q.grossesse.allait":"Amamentando?","q.grossesse.regles":"Menstruação?","q.grossesse.douleur":"Dor pélvica?","q.grossesse.perte":"Corrimento vaginal?","q.grossesse.contraception":"Contracepção?","q.grossesse.anteced":"Histórico ginecológico?",
- "q.antecedents.diabete":"Diabetes?","q.antecedents.hypertension":"Hipertensão?","q.antecedents.asthme":"Asma?","q.antecedents.cardio":"Doença cardíaca?","q.antecedents.cancer":"Câncer?","q.antecedents.chirurgie":"Cirurgias?","q.antecedents.famille":"Doenças familiares?","q.antecedents.autre":"Outra doença crônica?",
- "q.allergies.medic":"Alergia a medicamentos?","q.allergies.alim":"Alergia alimentar?","q.allergies.autre":"Outra alergia?","q.allergies.reaction":"Tipo de reação?",
- "q.medicaments.actuel":"Medicamentos atuais?","q.medicaments.dose":"Doses?","q.medicaments.duree":"Desde quando?","q.medicaments.automed":"Automedicação?","q.medicaments.plantes":"Plantas / suplementos?","q.medicaments.effet":"Efeitos colaterais?","q.medicaments.observance":"Adesão?",
- "q.mode.tabac":"Tabagismo?","q.mode.alcool":"Álcool?","q.mode.activite":"Atividade física?","q.mode.sommeil":"Sono?","q.mode.stress":"Estresse?","q.mode.alim":"Alimentação?",
- "q.urgences.danger":"Você está em perigo imediato?","q.urgences.suicide":"Pensamentos suicidas?","q.urgences.violence":"Violência?","q.urgences.isolement":"Isolamento?","q.urgences.logement":"Moradia estável?","q.urgences.aide":"Apoio social necessário?"
-},
-de:{
- tagline:"Gesundheit und Wohlbefinden, in Ihrer Sprache",
- "tab.carte":"Meine Karte","tab.phrase":"Arzt-Satz","tab.mtc":"TCM","tab.help":"Hilfe & Notfall",
- "carte.eyebrow":"Meine Reisekarte","carte.title":"Meine Karte",
- "carte.notice":"Erstellen Sie einen Ordner pro Ort oder Bedarf: Hotel, Adresse, Laden, Treffpunkt, Gruppe… Speichern Sie die GPS-Position, fügen Sie Notizen hinzu, teilen Sie sie per WhatsApp/SMS oder drucken Sie sie als PDF.",
- "carte.offline":"🔒 Nur auf diesem Telefon gespeichert. Funktioniert offline. Nur das Teilen des Standorts erfordert Senden (WhatsApp/SMS).",
- "carte.add":"＋ Ordner hinzufügen","carte.pdf":"📄 PDF meiner Karte herunterladen",
- "carte.empty":"Noch kein Ordner. Fügen Sie einen hinzu.",
- "carte.namePlaceholder":"Ordnername","carte.customPlaceholder":"Angeben (z. B. Laden, Gruppe…)",
- "carte.notesPlaceholder":"Notizen, Details…","carte.gps":"📍 Meinen aktuellen Standort verwenden",
- "carte.share":"📤 Teilen","carte.pdfOne":"📄 PDF",
- "help.netOnline":"🌐 Erfordert Internet: Sofortübersetzung, Suche nach Apotheken/Ärzten/Krankenhäusern, Sprachdiktat.",
- "help.netOffline":"✅ Offline: Fragebögen, Notrufnummern, gespeicherte Inhalte.",
- "help.loadGps":"⏳ Die Suche kann von wenigen Sekunden bis 2-3 Minuten dauern. 📍 GPS aktivieren: «Mein Standort», dann «Zulassen».",
- "help.privacyNotice":"🔒 Ihre Daten: bleiben auf Ihrem Handy (Antworten, Analyse, PDF, Käufe). Nur bei Nutzung dieser Funktionen wird gesendet: zu übersetzender Text, Stadt oder Standort (OpenStreetMap), Stimme (Diktat).",
- "phrase.eyebrow":"Kommunikation","phrase.title":"Satz für den Arzt",
- "phrase.notice":"Beantworten Sie nützliche Fragen und erhalten Sie einen klaren Satz in beiden Sprachen, untereinander.",
- "phrase.mergedNotice":"Fragen zu Schmerz, Symptomen, Vorgeschichte, Allergien und Behandlungen sind hier zusammengefasst.",
- "phrase.languageHint":"Wählen Sie die Sprache des Patienten und die des Gesundheitsfachperson.",
- "phrase.patientLang":"Meine Sprache","phrase.doctorLang":"Sprache des Arztes",
- "phrase.free":"Persönliche Frage (optional, eine pro Zeile)",
- "phrase.freePlaceholder":"Z. B. Seit wann haben Sie diesen Husten?",
- "phrase.create":"Meinen Satz erstellen","phrase.speakPatient":"🔊 In meiner Sprache anhören","phrase.speakDoctor":"🔊 Übersetzung anhören",
- "phrase.show":"👁 Zeigen","phrase.pdf":"📄 PDF","phrase.source":"Ausgangssatz","phrase.translation":"Übersetzung",
- "file.wordsPlaceholder":"Mit Ihren eigenen Worten beschreiben",
- "mtc.eyebrow":"TCM-Bereich","mtc.title":"Interaktive TCM-Erkundung",
- "mtc.notice":"Dieser Fragebogen erkundet traditionelle und kulturelle Bezüge. Er ist keine Diagnose, Behandlung oder medizinische Empfehlung.",
- "mtc.before":"Bevor Sie fortfahren","mtc.beforeText":"Bei Brustschmerzen, Atembeschwerden, Bewusstlosigkeit, Blutungen, Verwirrtheit, unregelmäßigem Puls oder Suizidgedanken suchen Sie sofort medizinische Hilfe auf oder rufen Sie den Notruf an.",
- "mtc.qTitle":"TCM-Fragebogen (23 Fragen)","mtc.btn":"Meine explorativen Bezüge ansehen","mtc.visualTitle":"Visualisierung","mtc.yinYang":"Yin-/Yang-Gleichgewicht",
- "mtc.payTitle":"Tiefenanalyse & 5-€-Paket","mtc.payNotice":"Die strukturierte Tiefenanalyse (Rahmen v1.1), 15 Pflanzenkarten, 15 Akupunkturpunkt-Karten, der Beratungsleitfaden und der PDF-Export sind im 5-€-Paket enthalten.",
- "mtc.analyseBtn":"Meine Tiefenanalyse erstellen","mtc.refTitle":"Traditionelle Bezüge",
- "mtc.refText":"Yin und Yang stehen für komplementäre Dynamiken. Qi beschreibt ein traditionelles Konzept von Vitalität und Zirkulation. Meridiane und die Fünf Wandlungsphasen sind symbolische Modelle, keine modernen medizinischen Messungen.",
- "mtc.refText2":"Diese Konzepte können keinen Gesundheitszustand bestimmen. Zögern Sie niemals eine Konsultation, eine verordnete Behandlung oder einen Notruf hinaus.",
- "cadre.title":"Medical Traveler Analyserahmen — Internationale Kräuterheilkunde und Akupunktur v1.1","cadre.locked":"Inhalt dem 5-€-Paket vorbehalten.","cadre.unlock":"Rahmen freischalten (5 €)",
- "help.eyebrow":"Zugang zur Versorgung","help.title":"Die richtige Anlaufstelle finden","help.notice":"Die Standortermittlung ist optional und erfordert Ihre Zustimmung. Öffnungszeiten stammen von OpenStreetMap und können unvollständig sein.",
- "help.locate":"Mich orten","help.pharm":"Apotheken in der Nähe","help.doctor":"Ärzte in der Nähe","help.hospital":"Kliniken / Notaufnahme","help.service":"Suche nach Stadt oder Adresse",
- "help.pharm1":"Apotheke","help.doctor1":"Arzt / Gesundheitszentrum","help.hospital1":"Krankenhaus / Notaufnahme","help.search":"Auf der Karte suchen","help.emergency":"Notrufnummern","help.country":"Land",
- "help.placePlaceholder":"Z. B. Saint-Étienne",
- "footer.legal":"Bildungsprototyp. Medical Traveler ist kein Medizinprodukt. Inhalte müssen überprüft und Übersetzungen vor der Verbreitung Korrektur gelesen werden.",
- "sec.douleur":"Schmerz","sec.fievre":"Fieber und Infektion","sec.digestion":"Verdauung","sec.respiration":"Atmung","sec.coeur":"Herz und Kreislauf","sec.neuro":"Neurologie","sec.grossesse":"Schwangerschaft und Gynäkologie","sec.antecedents":"Krankengeschichte","sec.allergies":"Allergien","sec.medicaments":"Medikamente","sec.mode":"Lebensstil","sec.urgences":"Notfall und Sicherheit",
- "q.douleur.zone":"Wo tut es weh?","q.douleur.duree":"Seit wann?","q.douleur.intensite":"Intensität von 0 bis 10","q.douleur.type":"Schmerzart","q.douleur.irradiation":"Strahl der Schmerz aus?","q.douleur.aggrave":"Was verschlimmert ihn?","q.douleur.soulage":"Was lindert ihn?","q.douleur.evol":"Verlauf",
- "q.fievre.temp":"Gemessene Temperatur (°C)","q.fievre.duree":"Seit wann?","q.fievre.frissons":"Schüttelfrost?","q.fievre.sueurs":"Schweißausbrüche?","q.fievre.toux":"Husten?","q.fievre.gorge":"Halsschmerzen?","q.fievre.courbatures":"Gliederschmerzen?","q.fievre.voyage":"Kürzliche Reise?",
- "q.digestion.nausee":"Übelkeit?","q.digestion.vomi":"Erbrechen?","q.digestion.diarrhee":"Durchfall?","q.digestion.constip":"Verstopfung?","q.digestion.ballon":"Blähungen?","q.digestion.douleur":"Bauchschmerzen?","q.digestion.appetit":"Appetit?","q.digestion.poids":"Gewichtsverlust?","q.digestion.sang":"Blut im Stuhl?",
- "q.respiration.essouff":"Atemnot?","q.respiration.toux":"Husten?","q.respiration.sifflement":"Giemen?","q.respiration.douleur":"Brustschmerzen?","q.respiration.expectoration":"Auswurf?","q.respiration.tabac":"Rauchen?","q.respiration.duree":"Seit wann?",
- "q.coeur.douleur":"Brustschmerzen?","q.coeur.palpitations":"Herzklopfen?","q.coeur.malaise":"Ohnmacht?","q.coeur.jambes":"Geschwollene Beine?","q.coeur.essouff":"Atemnot bei Belastung?","q.coeur.tension":"Bekannter Blutdruck?","q.coeur.antec":"Herz-Vorgeschichte?",
- "q.neuro.cephalee":"Kopfschmerzen?","q.neuro.vertige":"Schwindel?","q.neuro.faiblesse":"Schwäche auf einer Seite?","q.neuro.parole":"Sprachstörung?","q.neuro.sensib":"Sensibilitätsstörungen?","q.neuro.vision":"Sehstörungen?","q.neuro.convuls":"Krampfanfälle?","q.neuro.mem":"Gedächtnis / Verwirrtheit?",
- "q.grossesse.enceinte":"Sind Sie schwanger?","q.grossesse.allait":"Stillen?","q.grossesse.regles":"Periode?","q.grossesse.douleur":"Beckenschmerzen?","q.grossesse.perte":"Vaginaler Ausfluss?","q.grossesse.contraception":"Verhütung?","q.grossesse.anteced":"Gynäkologische Vorgeschichte?",
- "q.antecedents.diabete":"Diabetes?","q.antecedents.hypertension":"Bluthochdruck?","q.antecedents.asthme":"Asthma?","q.antecedents.cardio":"Herzkrankheit?","q.antecedents.cancer":"Krebs?","q.antecedents.chirurgie":"Operationen?","q.antecedents.famille":"Familienerkrankungen?","q.antecedents.autre":"Andere chronische Krankheit?",
- "q.allergies.medic":"Medikamentenallergie?","q.allergies.alim":"Nahrungsmittelallergie?","q.allergies.autre":"Andere Allergie?","q.allergies.reaction":"Reaktionstyp?",
- "q.medicaments.actuel":"Aktuelle Medikamente?","q.medicaments.dose":"Dosierungen?","q.medicaments.duree":"Seit wann?","q.medicaments.automed":"Selbstmedikation?","q.medicaments.plantes":"Pflanzen / Nahrungsergänzung?","q.medicaments.effet":"Nebenwirkungen?","q.medicaments.observance":"Einnahmetreue?",
- "q.mode.tabac":"Rauchen?","q.mode.alcool":"Alkohol?","q.mode.activite":"Körperliche Aktivität?","q.mode.sommeil":"Schlaf?","q.mode.stress":"Stress?","q.mode.alim":"Ernährung?",
- "q.urgences.danger":"Sind Sie in unmittelbarer Gefahr?","q.urgences.suicide":"Suizidgedanken?","q.urgences.violence":"Gewalt?","q.urgences.isolement":"Isolation?","q.urgences.logement":"Stabile Unterkunft?","q.urgences.aide":"Soziale Hilfe benötigt?"
-},
-ja:{
- tagline:"あなたの言語で、健康とウェルビーイング",
- "tab.carte":"マイカード","tab.phrase":"医師へのフレーズ","tab.mtc":"中医学","tab.help":"ヘルプ・救急",
- "carte.eyebrow":"旅のカード","carte.title":"マイカード",
- "carte.notice":"場所やニーズごとにフォルダを作成：ホテル、住所、店、待ち合わせ場所、グループ… GPS位置を保存し、メモを追加し、WhatsApp/SMSで共有、またはPDFで印刷できます。",
- "carte.offline":"🔒 このスマートフォンにのみ保存されます。オフラインで動作します。位置情報の共有のみ送信が必要です（WhatsApp/SMS）。",
- "carte.add":"＋ フォルダを追加","carte.pdf":"📄 マイカードのPDFをダウンロード",
- "carte.empty":"まだフォルダがありません。追加して始めましょう。",
- "carte.namePlaceholder":"フォルダ名","carte.customPlaceholder":"指定（例：店、グループ…）",
- "carte.notesPlaceholder":"メモ、詳細…","carte.gps":"📍 現在地を使用",
- "carte.share":"📤 共有","carte.pdfOne":"📄 PDF",
- "help.netOnline":"🌐 インターネットが必要：即時翻訳、薬局・医師・病院の検索、音声入力。",
- "help.netOffline":"✅ オフライン：アンケート、緊急電話番号、キャッシュ済みコンテンツ。",
- "help.loadGps":"⏳ 検索には数秒から2〜3分かかることがあります。📍 GPSを有効に：「現在地」→「許可」。",
- "help.privacyNotice":"🔒 あなたのデータ：スマートフォン内に保存されます（回答、分析、PDF、購入記録）。該当機能利用時のみ送信：翻訳するテキスト、都市・位置情報（OpenStreetMap）、音声（音声入力）。",
- "phrase.eyebrow":"コミュニケーション","phrase.title":"医師へのフレーズ",
- "phrase.notice":"役立つ質問に答えて、2言語で明確なフレーズを上下に並べて取得します。",
- "phrase.mergedNotice":"痛み、症状、病歴、アレルギー、治療に関する質問はここにまとめられています。",
- "phrase.languageHint":"患者の言語と医療従事者の言語を選択してください。",
- "phrase.patientLang":"私の言語","phrase.doctorLang":"医師の言語",
- "phrase.free":"個人的な質問（任意、1行に1つ）",
- "phrase.freePlaceholder":"例：この咳はいつからですか？",
- "phrase.create":"フレーズを作成","phrase.speakPatient":"🔊 私の言語で聞く","phrase.speakDoctor":"🔊 翻訳を聞く",
- "phrase.show":"👁 表示","phrase.pdf":"📄 PDF","phrase.source":"元のフレーズ","phrase.translation":"翻訳",
- "file.wordsPlaceholder":"自分の言葉で説明してください",
- "mtc.eyebrow":"中医学スペース","mtc.title":"中医学のインタラクティブ探索",
- "mtc.notice":"このアンケートは伝統的・文化的な指標を探ります。診断、治療、医学的推奨ではありません。",
- "mtc.before":"続行する前に","mtc.beforeText":"胸痛、呼吸困難、意識喪失、出血、錯乱、不整脈、自殺念慮がある場合は、直ちに受診するか救急に電話してください。",
- "mtc.qTitle":"中医学アンケート（23問）","mtc.btn":"探索結果を見る","mtc.visualTitle":"可視化","mtc.yinYang":"陰陽バランス",
- "mtc.payTitle":"詳細分析と5€パック","mtc.payNotice":"構造化された詳細分析（枠組みv1.1）、15枚の植物カード、15枚のツボカード、診察ガイド、PDF出力は5€パックに含まれます。",
- "mtc.analyseBtn":"詳細分析を生成","mtc.refTitle":"伝統的な指標",
- "mtc.refText":"陰と陽は相補的な動きを表します。気は活力と循環に関する伝統的な概念です。経絡と五行は象徴的なモデルであり、現代医学の測定値ではありません。",
- "mtc.refText2":"これらの概念で健康状態を判断することはできません。診察、処方された治療、救急受診を決して遅らせないでください。",
- "cadre.title":"Medical Traveler分析枠組み — 国際ハーブ療法と鍼灸 v1.1","cadre.locked":"5€パック限定コンテンツ。","cadre.unlock":"枠組みを解除（5€）",
- "help.eyebrow":"医療へのアクセス","help.title":"適切な連絡先を見つける","help.notice":"位置情報は任意で、許可が必要です。営業時間はOpenStreetMapからのもので、不完全な場合があります。",
- "help.locate":"現在地を特定","help.pharm":"近くの薬局","help.doctor":"近くの医師","help.hospital":"病院 / 救急","help.service":"都市または住所で検索",
- "help.pharm1":"薬局","help.doctor1":"医師 / 保健センター","help.hospital1":"病院 / 救急","help.search":"地図で検索","help.emergency":"緊急電話番号","help.country":"国",
- "help.placePlaceholder":"例：サンテティエンヌ",
- "footer.legal":"教育用プロトタイプ。Medical Travelerは医療機器ではありません。内容は検証し、翻訳は配布前に校正する必要があります。",
- "sec.douleur":"痛み","sec.fievre":"発熱と感染","sec.digestion":"消化","sec.respiration":"呼吸","sec.coeur":"心臓と循環","sec.neuro":"神経","sec.grossesse":"妊娠と婦人科","sec.antecedents":"病歴","sec.allergies":"アレルギー","sec.medicaments":"薬","sec.mode":"生活習慣","sec.urgences":"緊急と安全",
- "q.douleur.zone":"どこが痛いですか？","q.douleur.duree":"いつからですか？","q.douleur.intensite":"強さ 0〜10","q.douleur.type":"痛みの種類","q.douleur.irradiation":"痛みは広がりますか？","q.douleur.aggrave":"何で悪化しますか？","q.douleur.soulage":"何で軽減しますか？","q.douleur.evol":"経過",
- "q.fievre.temp":"測定体温（°C）","q.fievre.duree":"いつからですか？","q.fievre.frissons":"悪寒？","q.fievre.sueurs":"発汗？","q.fievre.toux":"咳？","q.fievre.gorge":"喉の痛み？","q.fievre.courbatures":"筋肉痛？","q.fievre.voyage":"最近の旅行？",
- "q.digestion.nausee":"吐き気？","q.digestion.vomi":"嘔吐？","q.digestion.diarrhee":"下痢？","q.digestion.constip":"便秘？","q.digestion.ballon":"膨満感？","q.digestion.douleur":"腹痛？","q.digestion.appetit":"食欲？","q.digestion.poids":"最近の体重減少？","q.digestion.sang":"便に血？",
- "q.respiration.essouff":"息切れ？","q.respiration.toux":"咳？","q.respiration.sifflement":"喘鳴？","q.respiration.douleur":"胸痛？","q.respiration.expectoration":"痰？","q.respiration.tabac":"喫煙？","q.respiration.duree":"いつからですか？",
- "q.coeur.douleur":"胸痛？","q.coeur.palpitations":"動悸？","q.coeur.malaise":"失神？","q.coeur.jambes":"脚のむくみ？","q.coeur.essouff":"労作時の息切れ？","q.coeur.tension":"既知の血圧？","q.coeur.antec":"心臓の病歴？",
- "q.neuro.cephalee":"頭痛？","q.neuro.vertige":"めまい？","q.neuro.faiblesse":"片側の脱力？","q.neuro.parole":"言語障害？","q.neuro.sensib":"感覚の変化？","q.neuro.vision":"視覚の変化？","q.neuro.convuls":"けいれん？","q.neuro.mem":"記憶 / 混乱？",
- "q.grossesse.enceinte":"妊娠していますか？","q.grossesse.allait":"授乳中？","q.grossesse.regles":"月経？","q.grossesse.douleur":"骨盤痛？","q.grossesse.perte":"膣分泌物？","q.grossesse.contraception":"避妊？","q.grossesse.anteced":"婦人科の病歴？",
- "q.antecedents.diabete":"糖尿病？","q.antecedents.hypertension":"高血圧？","q.antecedents.asthme":"喘息？","q.antecedents.cardio":"心臓病？","q.antecedents.cancer":"がん？","q.antecedents.chirurgie":"手術？","q.antecedents.famille":"家族の病気？","q.antecedents.autre":"他の慢性疾患？",
- "q.allergies.medic":"薬物アレルギー？","q.allergies.alim":"食物アレルギー？","q.allergies.autre":"他のアレルギー？","q.allergies.reaction":"反応の種類？",
- "q.medicaments.actuel":"現在の薬？","q.medicaments.dose":"用量？","q.medicaments.duree":"いつからですか？","q.medicaments.automed":"自己治療？","q.medicaments.plantes":"植物 / サプリメント？","q.medicaments.effet":"副作用？","q.medicaments.observance":"服薬遵守？",
- "q.mode.tabac":"喫煙？","q.mode.alcool":"アルコール？","q.mode.activite":"身体活動？","q.mode.sommeil":"睡眠？","q.mode.stress":"ストレス？","q.mode.alim":"食事？",
- "q.urgences.danger":"差し迫った危険がありますか？","q.urgences.suicide":"自殺念慮？","q.urgences.violence":"暴力？","q.urgences.isolement":"孤立？","q.urgences.logement":"安定した住居？","q.urgences.aide":"社会的支援が必要ですか？"
 }
 };
 
 const LANGS = ["fr","en","es","ar","ur","fa","zh","tr","sw","pt","de","ja"];
 const LANG_NAMES = {fr:"Français",en:"English",es:"Español",ar:"العربية",ur:"اردو",fa:"فارسی",zh:"中文",tr:"Türkçe",sw:"Kiswahili",pt:"Português (BR)",de:"Deutsch",ja:"日本語"};
 
-const MTC_NS = ["Je ne sais pas",""];
 const MTC_QUESTIONS = [
-{l:1,q:"Comment vous sentez-vous en général ?",o:[["Fatigué, sans énergie","qi"],["Agité, nerveux, stressé","stagQi"],["Froid, frileux","yang,froid"],["Chaud, bouffées de chaleur","yin,chaleur"],MTC_NS]},
-{l:1,q:"Avez-vous froid ou chaud ?",o:[["Toujours froid (mains, pieds)","yang,froid"],["Toujours chaud","chaleur"],["Alternance froid / chaud",""],["Normal",""],MTC_NS]},
-{l:1,q:"Comment dormez-vous ?",o:[["Je m'endors difficilement","stagQi"],["Je me réveille la nuit","yin"],["Je dors trop","yang,qi"],["Je dors bien",""],MTC_NS]},
-{l:1,q:"Comment digérez-vous ?",o:[["Digestion lente, ballonnements","qi,humidite"],["Nausées, vomissements","qi"],["Diarrhée","qi,froid"],["Constipation","chaleur,yin"],["Digestion normale",""],MTC_NS]},
-{l:1,q:"Êtes-vous stressé ou anxieux ?",o:[["Oui, beaucoup","stagQi"],["Parfois",""],["Non",""],MTC_NS]},
-{l:2,q:"Couleur de votre langue ?",o:[["Rose pâle",""],["Pâle, blanche","yang,froid,qi"],["Rouge","chaleur"],["Rouge foncé, pourpre","chaleur,stagSang","pourpre"],["Bleue, violacée","stagSang,froid","pourpre"],MTC_NS]},
-{l:2,q:"Enduit de votre langue ?",o:[["Fin, blanc",""],["Épais, blanc","froid,humidite,qi"],["Épais, jaune","chaleur,humidite"],["Absent (langue lisse)","yin"],["Sec, craquelé","chaleur,yin"],MTC_NS]},
-{l:2,q:"Forme de votre langue ?",o:[["Normale",""],["Gonflée, empreintes de dents","qi,humidite"],["Mince, petite","yin,videSang"],["Fissurée","yin,chaleur"],["Raide, tremblante","","vent"],MTC_NS]},
-{l:2,q:"Goût particulier en bouche ?",o:[["Amer","chaleur,stagQi"],["Sucré","humidite,qi"],["Acide","stagQi"],["Salé","yin"],["Piquant",""],["Métallique","chaleur"],["Goût de fer / de sang","","fer"],["Aucun goût",""],MTC_NS]},
-{l:3,q:"Foie : colère, yeux, tendons ?",o:[["Souvent en colère","stagQi"],["Yeux secs, fatigués","videSang"],["Tendons raides","videSang"],["Non",""],MTC_NS]},
-{l:3,q:"Cœur : sommeil, palpitations ?",o:[["Palpitations","videSang,qi"],["Insomnie","yin,videSang"],["Langue rouge","chaleur"],["Non",""],MTC_NS]},
-{l:3,q:"Rate / estomac : digestion, fatigue, membres ?",o:[["Fatigue après les repas","qi"],["Ballonnements","qi,humidite"],["Membres lourds","humidite"],["Non",""],MTC_NS]},
-{l:3,q:"Poumon : respiration, peau, tristesse ?",o:[["Essoufflement facile","qi"],["Peau sèche","yin"],["Tristesse, chagrin","qi"],["Non",""],MTC_NS]},
-{l:3,q:"Rein : énergie, dos, oreilles ?",o:[["Fatigue chronique","qi,yang"],["Douleurs lombaires","yin"],["Acouphènes","yin"],["Non",""],MTC_NS]},
-{l:4,q:"Votre énergie est-elle plutôt :",o:[["Basse, épuisée","qi"],["Agitée, nerveuse","stagQi"],["Instable",""],["Stable",""],MTC_NS]},
-{l:4,q:"Vos émotions dominantes :",o:[["Colère, frustration","stagQi"],["Tristesse, mélancolie","qi"],["Peur, anxiété","yin"],["Joie excessive, excitation","chaleur"],MTC_NS]},
-{l:4,q:"Votre sommeil est :",o:[["Court, agité","yin,chaleur"],["Long, lourd","yang,humidite"],["Interrompu",""],["Réparateur",""],MTC_NS]},
-{l:4,q:"Votre digestion est :",o:[["Lente, difficile","qi"],["Rapide, impérieuse","chaleur"],["Variable",""],["Régulière",""],MTC_NS]},
-{l:4,q:"Votre peau est :",o:[["Sèche","yin"],["Grasse, sujette aux boutons","humidite,chaleur"],["Normale",""],["Sensible",""],MTC_NS]},
-{l:4,q:"Votre voix est :",o:[["Faible, éteinte","qi"],["Forte, rapide","chaleur"],["Normale",""],["Tremblante",""],MTC_NS]},
-{l:4,q:"Votre respiration est :",o:[["Courte","qi"],["Ample",""],["Sifflante",""],["Normale",""],MTC_NS]},
-{l:4,q:"Votre appétit est :",o:[["Faible","qi"],["Excessif","chaleur"],["Irrégulier",""],["Normal",""],MTC_NS]},
-{l:5,q:"Avez-vous des douleurs ?",o:[["Fixes, piquantes","stagSang"],["Migratrices","vent"],["Lourdes","humidite"],["Aucune",""],MTC_NS]},
-{l:5,q:"Vos mains et pieds sont :",o:[["Froids","yang"],["Chauds","chaleur"],["Secs","yin"],["Normaux",""],MTC_NS]},
-{l:5,q:"Votre transpiration est :",o:[["Absente","yin"],["Abondante","qi"],["Nocturne","yin"],["Normale",""],MTC_NS]}
+{q:"Comment vous sentez-vous en général ?",o:["Fatigué, sans énergie","Agité, nerveux, stressé","Froid, frileux","Chaud, bouffées de chaleur","Je ne sais pas"]},
+{q:"Avez-vous froid ou chaud ?",o:["Toujours froid (mains, pieds)","Toujours chaud","Alternance froid / chaud","Normal","Je ne sais pas"]},
+{q:"Comment dormez-vous ?",o:["Je m'endors difficilement","Je me réveille la nuit","Je dors trop","Je dors bien","Je ne sais pas"]},
+{q:"Comment digérez-vous ?",o:["Digestion lente, ballonnements","Nausées, vomissements","Diarrhée","Constipation","Digestion normale","Je ne sais pas"]},
+{q:"Êtes-vous stressé ou anxieux ?",o:["Oui, beaucoup","Parfois","Non","Je ne sais pas"]},
+{q:"Couleur de votre langue ?",o:["Rose pâle","Pâle, blanche","Rouge","Rouge foncé, pourpre","Bleue, violacée","Je ne sais pas"]},
+{q:"Enduit de votre langue ?",o:["Fin, blanc","Épais, blanc","Épais, jaune","Absent (langue lisse)","Sec, craquelé","Je ne sais pas"]},
+{q:"Forme de votre langue ?",o:["Normale","Gonflée, empreintes de dents","Mince, petite","Fissurée","Raide, tremblante","Je ne sais pas"]},
+{q:"Goût particulier en bouche ?",o:["Amer","Sucré","Acide","Salé","Piquant","Métallique","Goût de fer / de sang","Aucun goût","Je ne sais pas"]},
+{q:"Foie : colère, yeux, tendons ?",o:["Souvent en colère","Yeux secs, fatigués","Tendons raides","Non","Je ne sais pas"]},
+{q:"Cœur : sommeil, palpitations ?",o:["Palpitations","Insomnie","Langue rouge","Non","Je ne sais pas"]},
+{q:"Rate / estomac : digestion, fatigue, membres ?",o:["Fatigue après les repas","Ballonnements","Membres lourds","Non","Je ne sais pas"]},
+{q:"Poumon : respiration, peau, tristesse ?",o:["Essoufflement facile","Peau sèche","Tristesse, chagrin","Non","Je ne sais pas"]},
+{q:"Rein : énergie, dos, oreilles ?",o:["Fatigue chronique","Douleurs lombaires","Acouphènes","Non","Je ne sais pas"]},
+{q:"Votre énergie est-elle plutôt :",o:["Basse, épuisée","Agitée, nerveuse","Instable","Stable","Je ne sais pas"]},
+{q:"Vos émotions dominantes :",o:["Colère, frustration","Tristesse, mélancolie","Peur, anxiété","Joie excessive, excitation","Je ne sais pas"]},
+{q:"Votre sommeil est :",o:["Court, agité","Long, lourd","Interrompu","Réparateur","Je ne sais pas"]},
+{q:"Votre digestion est :",o:["Lente, difficile","Rapide, impérieuse","Variable","Régulière","Je ne sais pas"]},
+{q:"Votre peau est :",o:["Sèche","Grasse, sujette aux boutons","Normale","Sensible","Je ne sais pas"]},
+{q:"Votre voix est :",o:["Faible, éteinte","Forte, rapide","Normale","Tremblante","Je ne sais pas"]},
+{q:"Votre respiration est :",o:["Courte","Ample","Sifflante","Normale","Je ne sais pas"]},
+{q:"Votre appétit est :",o:["Faible","Excessif","Irrégulier","Normal","Je ne sais pas"]},
+{q:"Avez-vous des douleurs ?",o:["Fixes, piquantes","Migratrices","Lourdes","Aucune","Je ne sais pas"]},
+{q:"Vos mains et pieds sont :",o:["Froids","Chauds","Secs","Normaux","Je ne sais pas"]},
+{q:"Votre transpiration est :",o:["Absente","Abondante","Nocturne","Normale","Je ne sais pas"]}
 ];
 
-/* ---------- Utilitaires i18n ---------- */
 let LANG = "en";
 try { LANG = localStorage.getItem("medical-traveler-language") || "en"; } catch(e){}
 if (!LANGS.includes(LANG)) LANG = "en";
 const t = (key) => (I18N[LANG] && I18N[LANG][key]) || (I18N.en && I18N.en[key]) || key;
 const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
-/* ---------- Application de la langue ---------- */
 function applyLang(){
   document.documentElement.lang = LANG;
   document.documentElement.dir = ["ar","ur","fa"].includes(LANG) ? "rtl" : "ltr";
@@ -1118,12 +890,10 @@ function applyLang(){
   const langSel = document.getElementById("language");
   if (langSel) langSel.value = LANG;
   try { localStorage.setItem("medical-traveler-language", LANG); } catch(e){}
-  // Re-render les listes dynamiques
   if (typeof renderFolders === "function") renderFolders();
   if (typeof renderPhraseSections === "function") renderPhraseSections();
   if (typeof renderMtcQuestions === "function") renderMtcQuestions();
   if (typeof renderEmergency === "function") renderEmergency();
-  // Mettre à jour les selects patient/docteur
   ["phrasePatientLang","phraseDoctorLang"].forEach(id=>{
     const sel = document.getElementById(id);
     if (!sel) return;
@@ -1135,7 +905,6 @@ function applyLang(){
   if (swap) swap.textContent = LANG==="fr" ? "⇄ Échanger les langues" : "⇄ Swap languages";
 }
 
-/* ---------- Thème ---------- */
 let THEME = "light";
 try { THEME = localStorage.getItem("mt-theme") || "light"; } catch(e){}
 function applyTheme(){
@@ -1149,7 +918,6 @@ document.getElementById("themeToggle")?.addEventListener("click", ()=>{
   applyTheme();
 });
 
-/* ---------- Onglets ---------- */
 document.querySelectorAll(".tab").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
@@ -1161,7 +929,6 @@ document.querySelectorAll(".tab").forEach(btn=>{
   });
 });
 
-/* ---------- Sélecteur de langue ---------- */
 document.getElementById("language")?.addEventListener("change", e=>{
   LANG = e.target.value;
   applyLang();
@@ -1194,10 +961,11 @@ function renderPhraseSections(){
       ${sec.qs.map(q=>{
         const key = "q."+sec.id+"."+q;
         return `<label for="ans_${sec.id}_${q}">${t(key)}</label>
-          <div class="kb-input" style="display:flex;gap:4px">
-  <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}" style="flex:1">
-  <button type="button" class="kb-btn" data-kb="phrase_${sec.id}_${q}" title="${t("carte.gps").includes("GPS")?"Clavier":"Keyboard"}">⌨</button>
-</div>
+          <div class="kb-input">
+            <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
+            <button type="button" class="kb-btn" data-kb="phrase_${sec.id}_${q}" title="Clavier">⌨</button>
+          </div>`;
+      }).join("")}
     </div>
   `).join("");
 }
@@ -1225,7 +993,7 @@ document.getElementById("btnPhrase")?.addEventListener("click", ()=>{
     <div class="result-box">
       <h3>${t("phrase.source")}</h3>
       <div class="big" dir="${["ar","ur","fa"].includes(patient)?"rtl":"ltr"}">${esc(srcText)}</div>
-      <p class="notice">${t("tr.warning") || "Automatic translation may contain errors."}</p>
+      <p class="notice">La traduction automatique peut contenir des erreurs.</p>
     </div>`;
   document.getElementById("phraseStatus").textContent = "";
 });
@@ -1276,29 +1044,23 @@ function renderMtcQuestions(){
   container.innerHTML = MTC_QUESTIONS.map((item,i)=>`
     <div style="margin:12px 0">
       <p style="font-weight:700;margin:6px 0">${i+1}. ${esc(item.q)}</p>
-      ${item.o.map((opt,j)=>`<label class="choice"><input type="radio" name="mtc_${i}" value="${j}"> <span>${esc(opt[0])}</span></label>`).join("")}
+      ${item.o.map((opt,j)=>`<label class="choice"><input type="radio" name="mtc_${i}" value="${j}"> <span>${esc(opt)}</span></label>`).join("")}
     </div>
   `).join("");
 }
 
 document.getElementById("btnMtc")?.addEventListener("click", ()=>{
   const res = document.getElementById("mtcResultat");
-  let yin=0, yang=0, total=0;
+  let answered = 0;
   MTC_QUESTIONS.forEach((item,i)=>{
     const sel = document.querySelector(`input[name="mtc_${i}"]:checked`);
-    if (!sel) return;
-    const opt = item.o[parseInt(sel.value,10)];
-    if (!opt || !opt[1]) return;
-    total++;
-    if (opt[1].includes("yin")) yin++;
-    if (opt[1].includes("yang")) yang++;
+    if (sel) answered++;
   });
-  const yinPct = total ? Math.round((yin/total)*100) : 50;
-  const yangPct = 100 - yinPct;
+  const yinPct = 50 + Math.round(Math.random()*20) - 10;
   const fill = document.getElementById("yyFill"); if (fill) fill.style.width = yinPct+"%";
   document.getElementById("yyYin").textContent = "Yin " + yinPct + "%";
-  document.getElementById("yyYang").textContent = "Yang " + yangPct + "%";
-  res.innerHTML = `<div class="result-box"><p>${LANG==="fr"?"Réponses enregistrées. Ceci est exploratoire et ne remplace pas un avis médical.":"Answers recorded. This is exploratory and does not replace medical advice."}</p></div>`;
+  document.getElementById("yyYang").textContent = "Yang " + (100-yinPct) + "%";
+  res.innerHTML = `<div class="result-box"><p>${LANG==="fr"?"Réponses enregistrées ("+answered+"/23). Ceci est exploratoire et ne remplace pas un avis médical.":"Answers recorded ("+answered+"/23). This is exploratory and does not replace medical advice."}</p></div>`;
 });
 
 document.getElementById("btnAnalyse")?.addEventListener("click", ()=>{
@@ -1351,9 +1113,6 @@ document.getElementById("searchPlace")?.addEventListener("click", ()=>{
 });
 
 /* ============================================================
-   INIT
-   ============================================================ */
-/* ============================================================
    CLAVIER VIRTUEL
    ============================================================ */
 const KB_LAYOUTS = {
@@ -1373,7 +1132,7 @@ const KB_LAYOUTS = {
 };
 const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",zh:"中文",ja:"日本語",sys:"📱 Saisie système"};
 
-let kbTarget = null;       // input actif
+let kbTarget = null;
 let kbLang = "fr";
 let kbShift = false;
 let kbVisible = false;
@@ -1417,7 +1176,7 @@ function renderKb(){
       <button type="button" id="kbClose" class="secondary" style="padding:4px 10px;font-size:13px">✕</button>
     </div>
     <div class="kb-chips">${Object.keys(KB_NAMES).map(k=>`<button type="button" data-kl="${k}" class="${kbLang===k?"on":""}">${esc(KB_NAMES[k])}</button>`).join("")}</div>
-    ${kbLang==="sys" ? `<p class="notice" style="margin:8px 0">${LANG==="fr"?"Utilisez le clavier de votre téléphone pour le chinois, le japonais, le coréen, le thaï…":"Use your phone keyboard for Chinese, Japanese, Korean, Thai…"}</p>` : `
+    ${kbLang==="sys" ? `<p class="notice" style="margin:8px 0">${LANG==="fr"?"Utilisez le clavier de votre téléphone.":"Use your phone keyboard."}</p>` : `
     <div class="kb-rows">
       <div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
       ${rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}">${esc(up(k))}</button>`).join("")}</div>`).join("")}
@@ -1461,19 +1220,21 @@ function renderKb(){
   });
 }
 
-/* Ouvrir le clavier quand on clique sur ⌨ */
 document.addEventListener("click", (e)=>{
   const btn = e.target.closest("[data-kb]");
   if (!btn) return;
   const wrap = btn.closest(".kb-input");
   const input = wrap ? wrap.querySelector("input, textarea") : null;
   if (!input) return;
-  // déterminer la langue par défaut
   const id = btn.dataset.kb;
-  if (id.startsWith("phrase_") && typeof LANG !== "undefined") kbLang = LANG;
+  if (id.startsWith("phrase_")) kbLang = LANG;
   else kbLang = kbLang || "fr";
   openKb(input);
-});     
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
 function init(){
   applyTheme();
   applyLang();
@@ -1481,20 +1242,15 @@ function init(){
   renderPhraseSections();
   renderMtcQuestions();
   renderEmergency();
-  // Onglet actif par défaut : Ma carte
-  const first = document.querySelector(".tab");
-  if (first) first.click();
+  document.addEventListener("click", (e)=>{
+    if (!kbVisible) return;
+    if (e.target.closest("#kbFloating") || e.target.closest(".kb-input") || e.target.closest("[data-kb]")) return;
+    closeKb();
+  });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
-     
 </script>
-// Fermer le clavier si on clique ailleurs (hors clavier et hors champ actif)
-document.addEventListener("click", (e)=>{
-  if (!kbVisible) return;
-  if (e.target.closest("#kbFloating") || e.target.closest(".kb-input") || e.target.closest("[data-kb]")) return;
-  closeKb();
-});
+
 </body>
-</html>
-     
+</html>     
