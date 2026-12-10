@@ -99,11 +99,10 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .folder-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .folder-top select{width:auto;padding:8px}
 .folder-top .name{flex:1;min-width:120px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.folder .name{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:8px}
 .folder-notes{margin-top:8px;min-height:44px;padding:10px;border:1px dashed var(--line);border-radius:10px;white-space:pre-wrap;word-break:break-word;font-size:15px;background:var(--bg)}
 .folder-pos{margin-top:8px;font-size:13px;color:var(--muted)}
 .folder-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.folder-actions button{flex:1;min-width:110px}
+.folder-actions button{flex:1;min-width:120px}
 .folder-actions .gps{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-weight:700}
 .folder-actions .share{background:#216846;color:#fff;border:0;border-radius:10px;padding:9px 10px;font-weight:700}
 .folder-actions .pdf{background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-weight:700}
@@ -112,17 +111,19 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .folder-sub input{flex:1}
 .folder-empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 
-/* ===== Clavier intégré (dans le dossier) ===== */
-.kb-mini{margin-top:8px}
-.kb-toggle{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
-.kb-inline{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
-.kb-inline .kb-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
-.kb-inline .kb-chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 10px;font-size:12px}
-.kb-inline .kb-chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
-.kb-inline .kb-rows .row{display:flex;gap:4px;justify-content:center;margin-top:5px;direction:ltr}
-.kb-inline .kb-rows .row button{flex:1;min-width:0;max-width:40px;height:38px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-size:16px;padding:0}
-.kb-inline .kb-rows .row button.wide{max-width:none;flex:2}
-.kb-inline .kb-rows .row button.on{background:var(--green);color:#fff;border-color:var(--green)}
+/* Clavier virtuel */
+.kb-wrap{margin-top:8px}
+.kb-wrap .kb-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.kb-wrap .kb-chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;font-size:13px}
+.kb-wrap .kb-chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.kb-wrap .kb-rows .row{display:flex;gap:4px;justify-content:center;margin-top:5px;direction:ltr}
+.kb-wrap .kb-rows .row button{flex:1;min-width:0;max-width:44px;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:17px;padding:0}
+.kb-wrap .kb-rows .row button.wide{max-width:none;flex:2}
+.kb-wrap .kb-rows .row button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.kb-btn{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;margin-left:4px;height:32px;line-height:30px;cursor:pointer}
+.kb-active{border-color:var(--green)!important;box-shadow:0 0 0 2px var(--soft)}
+.kb-input{position:relative;display:flex;gap:4px;align-items:stretch}
+.kb-input input,.kb-input textarea{flex:1}
 </style>
 </head>
 <body>
@@ -267,58 +268,12 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 </section>
 
 <!-- ============ AIDE & URGENCES ============ -->
-
-<button class="tab" data-tab="notice" data-i18n="tab.notice">Notice</button>
-     
 <section id="aide" class="panel">
   <div class="hero">
     <p class="eyebrow" data-i18n="help.eyebrow">Accès aux soins</p>
     <h1 data-i18n="help.title">Trouver le bon interlocuteur</h1>
     <p class="notice" data-i18n="help.notice">La géolocalisation est optionnelle et nécessite votre autorisation. Les horaires proviennent d'OpenStreetMap et peuvent être incomplets.</p>
   </div>
-
-
-<!-- ============ NOTICE ============ -->
-<section id="notice" class="panel">
-  <div class="hero">
-    <p class="eyebrow" data-i18n="notice.eyebrow">À propos</p>
-    <h1 data-i18n="notice.title">Notice d'utilisation</h1>
-    <p class="notice" data-i18n="notice.intro">Medical Traveler est un outil d'aide à la communication et à l'orientation. Il ne s'agit pas d'un dispositif médical. Il ne pose pas de diagnostic, ne prescrit pas de traitement et ne remplace pas un professionnel de santé.</p>
-  </div>
-  <div class="card">
-    <h2 data-i18n="notice.howTitle">Comment utiliser l'application</h2>
-    <h3 data-i18n="notice.howCarte">🗂 Ma carte</h3>
-    <p class="notice" data-i18n="notice.howCarteText">Créez un dossier par lieu ou par besoin (hôtel, adresse, boutique, point de rendez-vous, groupe…). Enregistrez la position GPS avec « 📍 Ma position », ajoutez des notes, partagez le dossier par WhatsApp/SMS, ou imprimez-le en PDF. Tout est enregistré sur votre téléphone, rien n'est envoyé sur Internet sans votre action.</p>
-    <h3 data-i18n="notice.howPhrase">🩺 Phrase médecin</h3>
-    <p class="notice" data-i18n="notice.howPhraseText">Répondez aux questions utiles (douleur, symptômes, antécédents, allergies, traitements). Appuyez sur « Créer ma phrase » pour obtenir un résumé clair dans les deux langues, l'une sous l'autre. Montrez-le au professionnel de santé, ou téléchargez-le en PDF.</p>
-    <h3 data-i18n="notice.howMtc">☯ MTC</h3>
-    <p class="notice" data-i18n="notice.howMtcText">Le questionnaire MTC explore des repères traditionnels et culturels. Il est exploratoire et ne constitue pas un diagnostic. L'analyse approfondie, les fiches de plantes et de points sont disponibles dans le pack 5 €.</p>
-    <h3 data-i18n="notice.howAide">🆘 Aide & urgences</h3>
-    <p class="notice" data-i18n="notice.howAideText">Localisez-vous, recherchez une pharmacie, un médecin ou un hôpital, et consultez les numéros d'urgence du pays sélectionné.</p>
-  </div>
-  <div class="card emergency">
-    <h2 data-i18n="notice.warnTitle">Avertissements importants</h2>
-    <p class="notice" data-i18n="notice.warn1">⚠️ En cas d'urgence vitale (douleur thoracique, difficulté à respirer, perte de connaissance, saignement abondant, confusion, idées suicidaires), appelez immédiatement les secours. N'utilisez pas l'application pour remplacer un appel d'urgence.</p>
-    <p class="notice" data-i18n="notice.warn2">⚠️ Les traductions automatiques peuvent contenir des erreurs. En cas de doute, faites relire par un professionnel ou un proche parlant la langue.</p>
-    <p class="notice" data-i18n="notice.warn3">⚠️ Les informations MTC sont éducatives et culturelles. Elles ne remplacent pas un avis médical.</p>
-  </div>
-  <div class="card">
-    <h2 data-i18n="notice.privacyTitle">Confidentialité</h2>
-    <p class="notice" data-i18n="notice.privacyText">🔒 Vos données (dossiers, réponses, analyse, PDF) sont enregistrées uniquement sur votre téléphone. Elles ne sont envoyées sur Internet que si vous utilisez les fonctions qui le nécessitent : partage de position (WhatsApp/SMS), recherche de lieux (OpenStreetMap), dictée vocale. Aucune donnée n'est vendue ni transmise à des tiers.</p>
-  </div>
-  <div class="card">
-    <h2 data-i18n="notice.legalTitle">Mentions légales</h2>
-    <p class="notice" data-i18n="notice.legalText">Medical Traveler — Prototype éducatif. Copyright © 2026 E.J.A. Tous droits réservés. Usage personnel et éducatif autorisé. Revente, republication et utilisation commerciale interdites sans autorisation écrite. Contact : [e-mail de E.J.A].</p>
-    <p class="notice" data-i18n="notice.version">Version de l'application : 1.0</p>
-  </div>
-</section>
-
-
-
-
-
-
-     
   <div class="card">
     <button id="btnLocate" class="primary full" data-i18n="help.locate">Me localiser</button>
     <div id="geoStatus" class="notice"></div>
@@ -353,13 +308,10 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 
 
 
-
-
-
 <script>
 "use strict";
 /* ============================================================
-   Medical Traveler — Ma carte (dossiers) + clavier intégré
+   Medical Traveler — Ma carte (dossiers)
    ============================================================ */
 const MT_CARD_KEY = "mt-card-v2";
 
@@ -402,50 +354,13 @@ function cardEsc(v){
   return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 
-/* --- Clavier : définitions --- */
-const KB_LAYOUTS = {
- fr:["azertyuiop","qsdfghjklm","wxcvbn","éèêàçùôâ'"],
- en:["qwertyuiop","asdfghjkl","zxcvbnm"],
- es:["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóúü¿¡"],
- pt:["qwertyuiop","asdfghjkl","zxcvbnm","áâãàçéêíóôõú"],
- de:["qwertzuiop","asdfghjklö","yxcvbnmäü","ß"],
- tr:["qwertyuıop","asdfghjklş","zxcvbnmöç","ğü"],
- sw:["qwertyuiop","asdfghjkl","zxcvbnm"],
- ru:["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","ё"],
- ar:["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرلاىةوزظ","،؟"],
- fa:["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطزرذدپوئژ","،؟"],
- ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"],
- zh:["qwertyuiop","asdfghjkl","zxcvbnm"],
- ja:["qwertyuiop","asdfghjkl","zxcvbnm"]
-};
-const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",zh:"中文",ja:"日本語",sys:"📱 Saisie système"};
-
-const kbState = {}; // { folderId: { lang, shift } }
-
-function buildKeyboardHTML(folderId, lang, shift){
-  const rows = KB_LAYOUTS[lang] || KB_LAYOUTS.en;
-  const up = c => shift ? c.toUpperCase() : c;
-  return `<div class="kb-chips">${Object.keys(KB_NAMES).map(k=>`<button type="button" data-kl="${k}" data-fid="${folderId}" class="${lang===k?"on":""}">${KB_NAMES[k]}</button>`).join("")}</div>
-  ${lang==="sys" ? `<p class="notice">Utilisez le clavier de votre téléphone.</p>` : `
-  <div class="kb-rows">
-    <div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}" data-fid="${folderId}">${k}</button>`).join("")}</div>
-    ${rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}" data-fid="${folderId}">${esc(up(k))}</button>`).join("")}</div>`).join("")}
-    <div class="row">
-      <button type="button" data-a="shift" data-fid="${folderId}" class="${shift?"on":""}">⇧</button>
-      ${[".",",","-","/","'"].map(k=>`<button type="button" data-k="${k}" data-fid="${folderId}">${k}</button>`).join("")}
-      <button type="button" class="wide" data-k=" " data-fid="${folderId}">␣</button>
-      <button type="button" data-a="nl" data-fid="${folderId}">↵</button>
-      <button type="button" data-a="bs" data-fid="${folderId}">⌫</button>
-    </div>
-  </div>`}`;
-}
-
 function renderFolders(){
   const box = document.getElementById("folders");
   if (!box) return;
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const isRtl = ["ar","ur","fa"].includes(lang);
   if (!CARD.folders.length){
-    box.innerHTML = `<div class="folder-empty">${cardEsc(lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start.")}</div>`;
+    box.innerHTML = `<div class="folder-empty">${cardEsc(isRtl ? "لا توجد ملفات بعد. أضف ملفًا للبدء." : (lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start."))}</div>`;
     return;
   }
   box.innerHTML = CARD.folders.map(f=>{
@@ -454,104 +369,32 @@ function renderFolders(){
       return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
     }).join("");
     const isOther = f.type === "other";
+    const customVal = f.custom || "";
     const hasPos = f.lat && f.lon;
-    const st = kbState[f.id] || {lang: (KB_LAYOUTS[lang]?lang:"en"), shift:false, open:false};
+    const posTxt = hasPos ? `📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}` : "";
     return `
     <div class="folder" data-id="${f.id}">
       <div class="folder-top">
         <select data-f="type">${typeOpts}</select>
+        <div class="kb-input" style="flex:1">
+          <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}">
+          <button type="button" class="kb-btn" data-kb="name" title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
+        </div>
       </div>
-      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(f.custom||"")}"></div>` : ""}
-      <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}">
+      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"></div>` : ""}
       <div class="folder-notes" data-f="notes" contenteditable="true" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
-      <div class="kb-mini">
-        <button type="button" class="kb-toggle" data-kb-toggle="${f.id}">⌨ ${cardEsc(lang==="fr"?"Clavier":"Keyboard")} ${st.open?"▲":"▼"}</button>
-      </div>
-      <div class="kb-inline" data-kb-for="${f.id}" ${st.open?"":"style='display:none'"}>${st.open ? buildKeyboardHTML(f.id, st.lang, st.shift) : ""}</div>
-      ${hasPos ? `<div class="folder-pos">📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}</div>` : ""}
+      ${hasPos ? `<div class="folder-pos">${posTxt}</div>` : ""}
       <div class="folder-actions">
-        <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Ma position":"My location")}</button>
+        <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Utiliser ma position actuelle":"Use my current location")}</button>
         <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
-        <button type="button" class="pdf" data-a="pdf-one">📄 PDF</button>
+        <button type="button" class="pdf" data-a="pdf-one">📄 ${cardEsc(lang==="fr"?"PDF":"PDF")}</button>
         <button type="button" class="del" data-a="del">✕</button>
       </div>
     </div>`;
   }).join("");
-  attachFolderKbEvents();
 }
 
-/* --- Événements clavier intégré --- */
-function attachFolderKbEvents(){
-  document.querySelectorAll(".folder .kb-inline").forEach(kbBox=>{
-    const fid = kbBox.dataset.kbFor;
-    const folderEl = kbBox.closest(".folder");
-    const input = folderEl.querySelector(".name");
-    kbBox.querySelectorAll("[data-kl]").forEach(b=>{
-      b.addEventListener("click", ()=>{
-        const s = kbState[fid] || {lang:"fr", shift:false, open:true};
-        s.lang = b.dataset.kl; s.open = true;
-        kbState[fid] = s;
-        kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
-        attachFolderKbEvents();
-      });
-    });
-    kbBox.querySelectorAll("[data-k]").forEach(b=>{
-      b.addEventListener("click", ()=>{
-        if (!input) return;
-        const k = b.dataset.k;
-        const start = input.selectionStart ?? input.value.length;
-        const end = input.selectionEnd ?? input.value.length;
-        input.value = input.value.slice(0,start) + k + input.value.slice(end);
-        input.selectionStart = input.selectionEnd = start + k.length;
-        input.dispatchEvent(new Event("input", {bubbles:true}));
-        input.focus();
-      });
-    });
-    kbBox.querySelector('[data-a="shift"]')?.addEventListener("click", ()=>{
-      const s = kbState[fid] || {lang:"fr", shift:false, open:true};
-      s.shift = !s.shift;
-      kbState[fid] = s;
-      kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
-      attachFolderKbEvents();
-    });
-    kbBox.querySelector('[data-a="nl"]')?.addEventListener("click", ()=>{
-      if (!input) return;
-      input.value += "\n";
-      input.dispatchEvent(new Event("input", {bubbles:true}));
-      input.focus();
-    });
-    kbBox.querySelector('[data-a="bs"]')?.addEventListener("click", ()=>{
-      if (!input) return;
-      input.value = input.value.slice(0,-1);
-      input.dispatchEvent(new Event("input", {bubbles:true}));
-      input.focus();
-    });
-  });
-}
-
-/* --- Ouvrir / fermer le clavier d'un dossier --- */
-document.addEventListener("click", (e)=>{
-  const toggle = e.target.closest("[data-kb-toggle]");
-  if (toggle){
-    const fid = toggle.dataset.kbToggle;
-    const folderEl = toggle.closest(".folder");
-    const kbBox = folderEl.querySelector(".kb-inline");
-    const s = kbState[fid] || {lang: (typeof LANG!=="undefined" ? LANG : "en"), shift:false, open:false};
-    s.open = !s.open;
-    kbState[fid] = s;
-    if (s.open){
-      kbBox.style.display = "";
-      kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
-      attachFolderKbEvents();
-    } else {
-      kbBox.style.display = "none";
-      kbBox.innerHTML = "";
-    }
-    toggle.textContent = "⌨ " + ((typeof LANG!=="undefined" && LANG==="fr") ? "Clavier" : "Keyboard") + " " + (s.open?"▲":"▼");
-  }
-});
-
-/* --- Boutons dossiers (ajout, PDF, GPS, partage, suppression) --- */
+/* --- Événements carte --- */
 document.addEventListener("click", (e)=>{
   const btn = e.target.closest("#addFolder, #pdfCarte, .folder-actions button");
   if (!btn) return;
@@ -573,7 +416,6 @@ document.addEventListener("click", (e)=>{
   const action = btn.dataset.a;
   if (action === "del"){
     CARD.folders = CARD.folders.filter(f=>f.id!==id);
-    delete kbState[id];
     cardSave(); renderFolders();
   } else if (action === "gps"){
     if (!navigator.geolocation){
@@ -671,7 +513,10 @@ function downloadCartePdf(folders){
   w.document.open(); w.document.write(html); w.document.close();
   setTimeout(()=>{ w.focus(); w.print(); }, 300);
 }
-</script>     
+</script>
+
+
+
 
 
 
@@ -683,7 +528,7 @@ function downloadCartePdf(folders){
 <script>
 "use strict";
 /* ============================================================
-   Medical Traveler — i18n + MTC + Aide + init
+   Medical Traveler — i18n + MTC + Aide + clavier + init
    ============================================================ */
 
 const I18N = {
@@ -739,30 +584,6 @@ fr:{
  "q.medicaments.actuel":"Médicaments actuels ?","q.medicaments.dose":"Doses ?","q.medicaments.duree":"Depuis quand ?","q.medicaments.automed":"Automédication ?","q.medicaments.plantes":"Plantes / compléments ?","q.medicaments.effet":"Effets indésirables ?","q.medicaments.observance":"Observance ?",
  "q.mode.tabac":"Tabac ?","q.mode.alcool":"Alcool ?","q.mode.activite":"Activité physique ?","q.mode.sommeil":"Sommeil ?","q.mode.stress":"Stress ?","q.mode.alim":"Alimentation ?",
  "q.urgences.danger":"Êtes-vous en danger immédiat ?","q.urgences.suicide":"Idées suicidaires ?","q.urgences.violence":"Violence subie ?","q.urgences.isolement":"Isolement ?","q.urgences.logement":"Logement stable ?","q.urgences.aide":"Besoin d'aide sociale ?"
-
- "tab.notice":"Notice",
- "notice.eyebrow":"À propos",
- "notice.title":"Notice d'utilisation",
- "notice.intro":"Medical Traveler est un outil d'aide à la communication et à l'orientation. Il ne s'agit pas d'un dispositif médical. Il ne pose pas de diagnostic, ne prescrit pas de traitement et ne remplace pas un professionnel de santé.",
- "notice.howTitle":"Comment utiliser l'application",
- "notice.howCarte":"🗂 Ma carte",
- "notice.howCarteText":"Créez un dossier par lieu ou par besoin (hôtel, adresse, boutique, point de rendez-vous, groupe…). Enregistrez la position GPS avec « 📍 Ma position », ajoutez des notes, partagez le dossier par WhatsApp/SMS, ou imprimez-le en PDF. Tout est enregistré sur votre téléphone, rien n'est envoyé sur Internet sans votre action.",
- "notice.howPhrase":"🩺 Phrase médecin",
- "notice.howPhraseText":"Répondez aux questions utiles (douleur, symptômes, antécédents, allergies, traitements). Appuyez sur « Créer ma phrase » pour obtenir un résumé clair dans les deux langues, l'une sous l'autre. Montrez-le au professionnel de santé, ou téléchargez-le en PDF.",
- "notice.howMtc":"☯ MTC",
- "notice.howMtcText":"Le questionnaire MTC explore des repères traditionnels et culturels. Il est exploratoire et ne constitue pas un diagnostic. L'analyse approfondie, les fiches de plantes et de points sont disponibles dans le pack 5 €.",
- "notice.howAide":"🆘 Aide & urgences",
- "notice.howAideText":"Localisez-vous, recherchez une pharmacie, un médecin ou un hôpital, et consultez les numéros d'urgence du pays sélectionné.",
- "notice.warnTitle":"Avertissements importants",
- "notice.warn1":"⚠️ En cas d'urgence vitale (douleur thoracique, difficulté à respirer, perte de connaissance, saignement abondant, confusion, idées suicidaires), appelez immédiatement les secours. N'utilisez pas l'application pour remplacer un appel d'urgence.",
- "notice.warn2":"⚠️ Les traductions automatiques peuvent contenir des erreurs. En cas de doute, faites relire par un professionnel ou un proche parlant la langue.",
- "notice.warn3":"⚠️ Les informations MTC sont éducatives et culturelles. Elles ne remplacent pas un avis médical.",
- "notice.privacyTitle":"Confidentialité",
- "notice.privacyText":"🔒 Vos données (dossiers, réponses, analyse, PDF) sont enregistrées uniquement sur votre téléphone. Elles ne sont envoyées sur Internet que si vous utilisez les fonctions qui le nécessitent : partage de position (WhatsApp/SMS), recherche de lieux (OpenStreetMap), dictée vocale. Aucune donnée n'est vendue ni transmise à des tiers.",
- "notice.legalTitle":"Mentions légales",
- "notice.legalText":"Medical Traveler — Prototype éducatif. Copyright © 2026 E.J.A. Tous droits réservés. Usage personnel et éducatif autorisé. Revente, republication et utilisation commerciale interdites sans autorisation écrite. Contact : [e-mail de E.J.A].",
- "notice.version":"Version de l'application : 1.0",
-     
 },
 en:{
  tagline:"Health & wellbeing, in your language",
@@ -816,31 +637,6 @@ en:{
  "q.medicaments.actuel":"Current medications?","q.medicaments.dose":"Doses?","q.medicaments.duree":"Since when?","q.medicaments.automed":"Self-medication?","q.medicaments.plantes":"Plants / supplements?","q.medicaments.effet":"Side effects?","q.medicaments.observance":"Adherence?",
  "q.mode.tabac":"Smoking?","q.mode.alcool":"Alcohol?","q.mode.activite":"Physical activity?","q.mode.sommeil":"Sleep?","q.mode.stress":"Stress?","q.mode.alim":"Diet?",
  "q.urgences.danger":"Are you in immediate danger?","q.urgences.suicide":"Suicidal thoughts?","q.urgences.violence":"Violence?","q.urgences.isolement":"Isolation?","q.urgences.logement":"Stable housing?","q.urgences.aide":"Social support needed?"
-
-
- "tab.notice":"Notice",
- "notice.eyebrow":"About",
- "notice.title":"User notice",
- "notice.intro":"Medical Traveler is a communication and orientation aid. It is not a medical device. It does not diagnose, prescribe or replace a healthcare professional.",
- "notice.howTitle":"How to use the app",
- "notice.howCarte":"🗂 My card",
- "notice.howCarteText":"Create one folder per place or need (hotel, address, shop, meeting point, group…). Save the GPS position with « 📍 My location », add notes, share the folder via WhatsApp/SMS, or print it as PDF. Everything is stored on your phone; nothing is sent online without your action.",
- "notice.howPhrase":"🩺 Doctor phrase",
- "notice.howPhraseText":"Answer the useful questions (pain, symptoms, medical history, allergies, treatments). Tap « Create my phrase » to get a clear summary in both languages, one under the other. Show it to the healthcare professional, or download it as PDF.",
- "notice.howMtc":"☯ TCM",
- "notice.howMtcText":"The TCM questionnaire explores traditional and cultural landmarks. It is exploratory and is not a diagnosis. The in-depth analysis, plant and point sheets are available in the €5 pack.",
- "notice.howAide":"🆘 Help & emergency",
- "notice.howAideText":"Locate yourself, find a pharmacy, doctor or hospital, and check the emergency numbers for the selected country.",
- "notice.warnTitle":"Important warnings",
- "notice.warn1":"⚠️ In a life-threatening emergency (chest pain, difficulty breathing, loss of consciousness, heavy bleeding, confusion, suicidal thoughts), call emergency services immediately. Do not use the app to replace an emergency call.",
- "notice.warn2":"⚠️ Automatic translations may contain errors. If in doubt, have them proofread by a professional or a relative who speaks the language.",
- "notice.warn3":"⚠️ TCM information is educational and cultural. It does not replace medical advice.",
- "notice.privacyTitle":"Privacy",
- "notice.privacyText":"🔒 Your data (folders, answers, analysis, PDF) is stored only on your phone. It is sent online only if you use features that require it: location sharing (WhatsApp/SMS), place search (OpenStreetMap), voice dictation. No data is sold or shared with third parties.",
- "notice.legalTitle":"Legal notice",
- "notice.legalText":"Medical Traveler — Educational prototype. Copyright © 2026 E.J.A. All rights reserved. Personal and educational use allowed. Resale, republication and commercial use prohibited without written permission. Contact: [E.J.A email].",
- "notice.version":"App version: 1.0",
-
 },
 es:{
  tagline:"Salud y bienestar, en tu idioma",
@@ -1172,11 +968,10 @@ function renderPhraseSections(){
       ${sec.qs.map(q=>{
         const key = "q."+sec.id+"."+q;
         return `<label for="ans_${sec.id}_${q}">${t(key)}</label>
-          <div class="kb-phrase-wrap" data-fid="phrase_${sec.id}_${q}">
-  <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
-  <button type="button" class="kb-toggle" data-kb-toggle="phrase_${sec.id}_${q}" style="margin-top:4px">⌨ ${t("carte.gps").includes("GPS") ? "Clavier" : "Keyboard"} ▼</button>
-  <div class="kb-inline" data-kb-for="phrase_${sec.id}_${q}" style="display:none"></div>
-</div>`;
+          <div class="kb-input">
+            <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
+            <button type="button" class="kb-btn" data-kb="phrase_${sec.id}_${q}" title="Clavier">⌨</button>
+          </div>`;
       }).join("")}
     </div>
   `).join("");
@@ -1325,84 +1120,128 @@ document.getElementById("searchPlace")?.addEventListener("click", ()=>{
 });
 
 /* ============================================================
-   INIT
+   CLAVIER VIRTUEL
    ============================================================ */
+const KB_LAYOUTS = {
+ fr:["azertyuiop","qsdfghjklm","wxcvbn","éèêàçùôîâ'"],
+ en:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ es:["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóúü¿¡"],
+ pt:["qwertyuiop","asdfghjkl","zxcvbnm","áâãàçéêíóôõú"],
+ de:["qwertzuiop","asdfghjklö","yxcvbnmäü","ß"],
+ tr:["qwertyuıop","asdfghjklş","zxcvbnmöç","ğü"],
+ sw:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ ru:["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","ё"],
+ ar:["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرلاىةوزظ","،؟"],
+ fa:["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطزرذدپوئژ","،؟"],
+ ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"],
+ zh:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ ja:["qwertyuiop","asdfghjkl","zxcvbnm"]
+};
+const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",zh:"中文",ja:"日本語",sys:"📱 Saisie système"};
 
-   <div class="kb-phrase-wrap" data-fid="phrase_${sec.id}_${q}">
-  <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
-  <button type="button" class="kb-toggle" data-kb-toggle="phrase_${sec.id}_${q}" style="margin-top:4px">⌨ ${t("carte.gps").includes("GPS") ? "Clavier" : "Keyboard"} ▼</button>
-  <div class="kb-inline" data-kb-for="phrase_${sec.id}_${q}" style="display:none"></div>
-</div>  
+let kbTarget = null;
+let kbLang = "fr";
+let kbShift = false;
+let kbVisible = false;
 
+function kbEl(){
+  let el = document.getElementById("kbFloating");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "kbFloating";
+  el.className = "kb-wrap card";
+  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;max-height:55vh;overflow:auto;box-shadow:0 -8px 30px #0003";
+  document.body.appendChild(el);
+  return el;
+}
 
-/* --- Clavier dans Phrase médecin (réutilise buildKeyboardHTML du message 2/3) --- */
-document.addEventListener("click", (e)=>{
-  const toggle = e.target.closest('[data-kb-toggle^="phrase_"]');
-  if (!toggle) return;
-  const fid = toggle.dataset.kbToggle;
-  const wrap = toggle.closest(".kb-phrase-wrap");
-  const kbBox = wrap.querySelector(".kb-inline");
-  if (!kbBox) return;
-  const isOpen = kbBox.style.display !== "none";
-  if (isOpen){
-    kbBox.style.display = "none";
-    kbBox.innerHTML = "";
-    toggle.textContent = "⌨ " + ((typeof LANG!=="undefined" && LANG==="fr") ? "Clavier" : "Keyboard") + " ▼";
-    return;
-  }
-  const s = kbState[fid] || {lang: (typeof LANG!=="undefined" ? LANG : "en"), shift:false};
-  kbBox.style.display = "";
-  kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
-  kbState[fid] = s;
-  attachPhraseKbEvents(fid, kbBox, wrap);
-  toggle.textContent = "⌨ " + ((typeof LANG!=="undefined" && LANG==="fr") ? "Clavier" : "Keyboard") + " ▲";
-});
+function openKb(input){
+  kbTarget = input;
+  kbVisible = true;
+  document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+  input.classList.add("kb-active");
+  renderKb();
+  setTimeout(()=>{ input.focus(); }, 50);
+}
 
-function attachPhraseKbEvents(fid, kbBox, wrap){
-  const input = wrap.querySelector("input");
-  kbBox.querySelectorAll("[data-kl]").forEach(b=>{
-    b.addEventListener("click", ()=>{
-      const s = kbState[fid] || {lang:"fr", shift:false};
-      s.lang = b.dataset.kl;
-      kbState[fid] = s;
-      kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
-      attachPhraseKbEvents(fid, kbBox, wrap);
-    });
+function closeKb(){
+  kbVisible = false;
+  kbTarget = null;
+  const el = document.getElementById("kbFloating");
+  if (el) el.remove();
+  document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+}
+
+function renderKb(){
+  const el = kbEl();
+  const lang = kbLang === "sys" ? "en" : kbLang;
+  const rows = KB_LAYOUTS[lang] || KB_LAYOUTS.en;
+  const up = c => kbShift ? c.toUpperCase() : c;
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong style="font-size:14px">⌨ ${esc(KB_NAMES[kbLang]||kbLang)}</strong>
+      <button type="button" id="kbClose" class="secondary" style="padding:4px 10px;font-size:13px">✕</button>
+    </div>
+    <div class="kb-chips">${Object.keys(KB_NAMES).map(k=>`<button type="button" data-kl="${k}" class="${kbLang===k?"on":""}">${esc(KB_NAMES[k])}</button>`).join("")}</div>
+    ${kbLang==="sys" ? `<p class="notice" style="margin:8px 0">${LANG==="fr"?"Utilisez le clavier de votre téléphone.":"Use your phone keyboard."}</p>` : `
+    <div class="kb-rows">
+      <div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
+      ${rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}">${esc(up(k))}</button>`).join("")}</div>`).join("")}
+      <div class="row">
+        <button type="button" data-a="shift" class="${kbShift?"on":""}">⇧</button>
+        ${[".",",","-","/","'"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}
+        <button type="button" class="wide" data-k=" ">␣</button>
+        <button type="button" data-a="nl">↵</button>
+        <button type="button" data-a="bs">⌫</button>
+      </div>
+    </div>`}
+  `;
+  el.querySelectorAll("[data-kl]").forEach(b=>{
+    b.addEventListener("click", ()=>{ kbLang = b.dataset.kl; renderKb(); });
   });
-  kbBox.querySelectorAll("[data-k]").forEach(b=>{
+  el.querySelector("#kbClose")?.addEventListener("click", closeKb);
+  el.querySelectorAll("[data-k]").forEach(b=>{
     b.addEventListener("click", ()=>{
-      if (!input) return;
+      if (!kbTarget) return;
       const k = b.dataset.k;
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-      input.value = input.value.slice(0,start) + k + input.value.slice(end);
-      input.selectionStart = input.selectionEnd = start + k.length;
-      input.dispatchEvent(new Event("input", {bubbles:true}));
-      input.focus();
+      const start = kbTarget.selectionStart ?? kbTarget.value.length;
+      const end = kbTarget.selectionEnd ?? kbTarget.value.length;
+      kbTarget.value = kbTarget.value.slice(0,start) + k + kbTarget.value.slice(end);
+      kbTarget.selectionStart = kbTarget.selectionEnd = start + k.length;
+      kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
+      kbTarget.focus();
     });
   });
-  kbBox.querySelector('[data-a="shift"]')?.addEventListener("click", ()=>{
-    const s = kbState[fid] || {lang:"fr", shift:false};
-    s.shift = !s.shift;
-    kbState[fid] = s;
-    kbBox.innerHTML = buildKeyboardHTML(fid, s.lang, s.shift);
-    attachPhraseKbEvents(fid, kbBox, wrap);
+  el.querySelector('[data-a="shift"]')?.addEventListener("click", ()=>{ kbShift = !kbShift; renderKb(); });
+  el.querySelector('[data-a="nl"]')?.addEventListener("click", ()=>{
+    if (!kbTarget) return;
+    kbTarget.value += "\n";
+    kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
+    kbTarget.focus();
   });
-  kbBox.querySelector('[data-a="nl"]')?.addEventListener("click", ()=>{
-    if (!input) return;
-    input.value += "\n";
-    input.dispatchEvent(new Event("input", {bubbles:true}));
-    input.focus();
-  });
-  kbBox.querySelector('[data-a="bs"]')?.addEventListener("click", ()=>{
-    if (!input) return;
-    input.value = input.value.slice(0,-1);
-    input.dispatchEvent(new Event("input", {bubbles:true}));
-    input.focus();
+  el.querySelector('[data-a="bs"]')?.addEventListener("click", ()=>{
+    if (!kbTarget) return;
+    kbTarget.value = kbTarget.value.slice(0,-1);
+    kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
+    kbTarget.focus();
   });
 }
 
-     
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest("[data-kb]");
+  if (!btn) return;
+  const wrap = btn.closest(".kb-input");
+  const input = wrap ? wrap.querySelector("input, textarea") : null;
+  if (!input) return;
+  const id = btn.dataset.kb;
+  if (id.startsWith("phrase_")) kbLang = LANG;
+  else kbLang = kbLang || "fr";
+  openKb(input);
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
 function init(){
   applyTheme();
   applyLang();
@@ -1410,10 +1249,28 @@ function init(){
   renderPhraseSections();
   renderMtcQuestions();
   renderEmergency();
+  document.addEventListener("click", (e)=>{
+    if (!kbVisible) return;
+    if (e.target.closest("#kbFloating") || e.target.closest(".kb-input") || e.target.closest("[data-kb]")) return;
+    closeKb();
+  });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
 </script>
 
 </body>
-</html>     
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+     
