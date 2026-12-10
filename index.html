@@ -24,6 +24,45 @@ try{
   }
 }catch(e){}
 </script>
+function renderFolders(){
+  const box = document.getElementById("folders");
+  if (!box) return;
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const isRtl = ["ar","ur","fa"].includes(lang);
+  if (!CARD.folders.length){
+    box.innerHTML = `<div class="folder-empty">${cardEsc(lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start.")}</div>`;
+    return;
+  }
+  box.innerHTML = CARD.folders.map(f=>{
+    const typeOpts = Object.keys(CARD_TYPES).map(k=>{
+      const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
+      return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
+    }).join("");
+    const isOther = f.type === "other";
+    const hasPos = f.lat && f.lon;
+    return `
+    <div class="folder" data-id="${f.id}">
+      <div class="folder-top">
+        <select data-f="type">${typeOpts}</select>
+      </div>
+      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(f.custom||"")}"></div>` : ""}
+      <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}" style="margin-top:8px">
+      <div class="folder-notes" data-f="notes" contenteditable="true" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
+      <div class="kb-inline" data-kb-for="${f.id}"></div>
+      <div class="kb-mini">
+        <button type="button" class="kb-toggle" data-kb-toggle="${f.id}">⌨ ${cardEsc(lang==="fr"?"Clavier":"Keyboard")}</button>
+      </div>
+      ${hasPos ? `<div class="folder-pos">📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}</div>` : ""}
+      <div class="folder-actions">
+        <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Ma position":"My location")}</button>
+        <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
+        <button type="button" class="pdf" data-a="pdf-one">📄 PDF</button>
+        <button type="button" class="del" data-a="del">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+     
 <style>
 html[data-mtpre] body{visibility:hidden}
 :root{--bg:#f4f7f4;--ink:#17251e;--muted:#66766d;--green:#246b49;--soft:#e7f2eb;--line:#dce6df;--card:#fff;--red:#a93232;--shadow:0 10px 30px #173a2410}
@@ -361,9 +400,76 @@ function renderFolders(){
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
   const isRtl = ["ar","ur","fa"].includes(lang);
   if (!CARD.folders.length){
-    box.innerHTML = `<div class="folder-empty">${cardEsc(isRtl ? "لا توجد ملفات بعد. أضف ملفًا للبدء." : (lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start."))}</div>`;
+    box.innerHTML = `<div class="folder-empty">${cardEsc(lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start.")}</div>`;
     return;
   }
+  box.innerHTML = CARD.folders.map(f=>{
+    const typeOpts = Object.keys(CARD_TYPES).map(k=>{
+      const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
+      return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
+    }).join("");
+    const isOther = f.type === "other";
+    const hasPos = f.lat && f.lon;
+    return `
+    <div class="folder" data-id="${f.id}">
+      <div class="folder-top">
+        <select data-f="type">${typeOpts}</select>
+      </div>
+      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(f.custom||"")}"></div>` : ""}
+      <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}" style="margin-top:8px">
+      <div class="folder-notes" data-f="notes" contenteditable="true" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
+      <div class="kb-inline" data-kb-for="${f.id}"></div>
+      <div class="kb-mini">
+        <button type="button" class="kb-toggle" data-kb-toggle="${f.id}">⌨ ${cardEsc(lang==="fr"?"Clavier":"Keyboard")}</button>
+      </div>
+      ${hasPos ? `<div class="folder-pos">📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}</div>` : ""}
+      <div class="folder-actions">
+        <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Ma position":"My location")}</button>
+        <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
+        <button type="button" class="pdf" data-a="pdf-one">📄 PDF</button>
+        <button type="button" class="del" data-a="del">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderFolders(){
+  const box = document.getElementById("folders");
+  if (!box) return;
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const isRtl = ["ar","ur","fa"].includes(lang);
+  if (!CARD.folders.length){
+    box.innerHTML = `<div class="folder-empty">${cardEsc(lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start.")}</div>`;
+    return;
+  }
+  box.innerHTML = CARD.folders.map(f=>{
+    const typeOpts = Object.keys(CARD_TYPES).map(k=>{
+      const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
+      return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
+    }).join("");
+    const isOther = f.type === "other";
+    const hasPos = f.lat && f.lon;
+    return `
+    <div class="folder" data-id="${f.id}">
+      <div class="folder-top">
+        <select data-f="type">${typeOpts}</select>
+      </div>
+      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(f.custom||"")}"></div>` : ""}
+      <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}" style="margin-top:8px">
+      <div class="folder-notes" data-f="notes" contenteditable="true" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
+      <div class="kb-inline" data-kb-for="${f.id}"></div>
+      <div class="kb-mini">
+        <button type="button" class="kb-toggle" data-kb-toggle="${f.id}">⌨ ${cardEsc(lang==="fr"?"Clavier":"Keyboard")}</button>
+      </div>
+      ${hasPos ? `<div class="folder-pos">📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}</div>` : ""}
+      <div class="folder-actions">
+        <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Ma position":"My location")}</button>
+        <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
+        <button type="button" class="pdf" data-a="pdf-one">📄 PDF</button>
+        <button type="button" class="del" data-a="del">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}     
   box.innerHTML = CARD.folders.map(f=>{
     const typeOpts = Object.keys(CARD_TYPES).map(k=>{
       const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
@@ -961,10 +1067,7 @@ function renderPhraseSections(){
       ${sec.qs.map(q=>{
         const key = "q."+sec.id+"."+q;
         return `<label for="ans_${sec.id}_${q}">${t(key)}</label>
-          <div class="kb-input">
-            <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
-            <button type="button" class="kb-btn" data-kb="phrase_${sec.id}_${q}" title="Clavier">⌨</button>
-          </div>`;
+          <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
       }).join("")}
     </div>
   `).join("");
