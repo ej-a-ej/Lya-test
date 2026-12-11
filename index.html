@@ -119,6 +119,10 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .folder-actions .mini{max-width:44px;flex:0 0 auto;min-width:44px;background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-weight:700}
 .folder-actions .mini.on{background:var(--green);color:#fff;border-color:var(--green)}
 .folder.simple .t{font-size:12px;text-transform:uppercase;color:var(--green);font-weight:800;letter-spacing:1px}
+.folder-photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fph-w{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.fph{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.fph-x{position:absolute;top:2px;right:2px;border:0;background:#000a;color:#fff;border-radius:99px;width:20px;height:20px;font-size:11px;line-height:20px;padding:0}
 .folder.simple .n{font-size:26px;font-weight:800;margin:2px 0 8px}
 .simple-btns{display:grid;gap:8px;margin-top:10px}
 .simple-btns button.big{border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:800;width:100%;text-align:center}
@@ -384,13 +388,201 @@ if (!CARD.folders.length) {
   cardSave();
 }
 
-/* --- Migration : numéros multiples, épinglage, verrouillage --- */
+/* --- Migration : numéros multiples, épinglage, verrouillage, photos --- */
 CARD.folders.forEach(f=>{
   if (!Array.isArray(f.numbers)) f.numbers = [];
   if (typeof f.pin !== "boolean") f.pin = false;
   if (typeof f.locked !== "boolean") f.locked = false;
+  if (!Array.isArray(f.photos)) f.photos = [];
 });
 cardSave();
+
+/* ============================================================
+   Photos des dossiers (IndexedDB + compression + GPS EXIF)
+   ============================================================ */
+function photosDb(){
+  return new Promise((res,rej)=>{
+    const rq = indexedDB.open("mt-photos", 1);
+    rq.onupgradeneeded = ()=>{ try { rq.result.createObjectStore("p"); } catch(e){} };
+    rq.onsuccess = ()=> res(rq.result);
+    rq.onerror = ()=> rej(rq.error);
+  });
+}
+async function photosPut(id, blob){
+  const db = await photosDb();
+  return new Promise((res,rej)=>{ const tx = db.transaction("p","readwrite"); tx.objectStore("p").put(blob, id); tx.oncomplete = ()=>res(); tx.onerror = ()=>rej(tx.error); });
+}
+async function photosGet(id){
+  const db = await photosDb();
+  return new Promise((res,rej)=>{ const rq = db.transaction("p").objectStore("p").get(id); rq.onsuccess = ()=>res(rq.result); rq.onerror = ()=>rej(rq.error); });
+}
+async function photosDel(id){
+  const db = await photosDb();
+  return new Promise((res,rej)=>{ const tx = db.transaction("p","readwrite"); tx.objectStore("p").delete(id); tx.oncomplete = ()=>res(); tx.onerror = ()=>rej(tx.error); });
+}
+function blobToData(blob){
+  return new Promise((res)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.readAsDataURL(blob); });
+}
+
+/* Lit la position GPS dans les données EXIF d'une photo JPEG */
+function exifGps(file){
+  return new Promise((res)=>{
+    try {
+      const rd = new FileReader();
+      rd.onload = ()=>{
+        try {
+          const v = new DataView(rd.result);
+          if (v.getUint16(0) !== 0xFFD8){ res(null); return; }
+          let off = 2, tiff = -1;
+          while (off < v.byteLength - 4){
+            const marker = v.getUint16(off);
+            const size = v.getUint16(off + 2);
+            if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966){ tiff = off + 10; break; }
+            off += 2 + size;
+          }
+          if (tiff < 0 || tiff + 8 > v.byteLength){ res(null); return; }
+          const le = v.getUint16(tiff) === 0x4949;
+          const g16 = o => v.getUint16(tiff + o, le);
+          const g32 = o => v.getUint32(tiff + o, le);
+          const rat = o => (g32(o+4) ? g32(o) / g32(o+4) : 0);
+          let gps = -1;
+          const ifd0 = g32(4);
+          for (let i = 0; i < g16(ifd0); i++){
+            const e = ifd0 + 2 + i*12;
+            if (g16(e) === 0x8825){ gps = tiff + g32(e + 8); break; }
+          }
+          if (gps < 0 || gps + 2 > v.byteLength){ res(null); return; }
+          let lat = null, lon = null, latRef = "N", lonRef = "E";
+          for (let i = 0; i < g16(gps); i++){
+            const e = gps + 2 + i*12, tag = g16(e);
+            if (tag === 1) latRef = String.fromCharCode(v.getUint8(tiff + g32(e + 8)));
+            else if (tag === 2){ const o = tiff + g32(e + 8); lat = rat(o) + rat(o+8)/60 + rat(o+16)/3600; }
+            else if (tag === 3) lonRef = String.fromCharCode(v.getUint8(tiff + g32(e + 8)));
+            else if (tag === 4){ const o = tiff + g32(e + 8); lon = rat(o) + rat(o+8)/60 + rat(o+16)/3600; }
+          }
+          if (lat == null || lon == null || isNaN(lat) || isNaN(lon)){ res(null); return; }
+          if (latRef === "S") lat = -lat;
+          if (lonRef === "W") lon = -lon;
+          res({ lat: lat.toFixed(6), lon: lon.toFixed(6) });
+        } catch(e){ res(null); }
+      };
+      rd.onerror = ()=> res(null);
+      rd.readAsArrayBuffer(file.slice(0, 512*1024));
+    } catch(e){ res(null); }
+  });
+}
+
+/* Compresse une photo (max 1280 px, JPEG 75 %) */
+function shrinkImage(file){
+  return new Promise((res,rej)=>{
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      try {
+        const max = 1280;
+        let w = img.width, h = img.height;
+        if (w > max || h > max){ const k = Math.min(max/w, max/h); w = Math.max(1, Math.round(w*k)); h = Math.max(1, Math.round(h*k)); }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? res(b) : rej(new Error("no-blob")), "image/jpeg", 0.75);
+      } catch(e){ URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("img")); };
+    img.src = url;
+  });
+}
+
+/* Autorisation « position depuis les photos » : ask / always / never */
+function photoGpsMode(){ try { return localStorage.getItem("mt-photo-gps") || "ask"; } catch(e){ return "ask"; } }
+function showGpsAsk(folder, gps, lang){
+  const m = document.createElement("div");
+  m.className = "overlay";
+  m.style.cssText = "background:#000b;display:grid;place-items:center;z-index:95";
+  m.innerHTML = `<div class="card" style="max-width:430px">
+    <h3>📍 ${lang==="fr" ? "Position détectée dans la photo" : "Location found in the photo"}</h3>
+    <p class="notice">${lang==="fr" ? "Utiliser la position de la photo pour ce dossier (remplit la position si elle est vide) ?" : "Use the photo's location for this folder (fills the position if empty)?"}</p>
+    <button class="primary full" data-r="always">${lang==="fr" ? "Autoriser (toujours)" : "Allow (always)"}</button>
+    <button class="secondary full" data-r="once">${lang==="fr" ? "Cette fois seulement" : "Just this once"}</button>
+    <button class="secondary full" data-r="never">${lang==="fr" ? "Ne plus demander" : "Don't ask again"}</button>
+  </div>`;
+  document.body.appendChild(m);
+  m.addEventListener("click", e=>{
+    const b = e.target.closest("[data-r]");
+    if (!b) return;
+    const r = b.dataset.r;
+    try {
+      if (r === "never") localStorage.setItem("mt-photo-gps","never");
+      else if (r === "always") localStorage.setItem("mt-photo-gps","always");
+    } catch(e2){}
+    if (r !== "never"){ folder.lat = gps.lat; folder.lon = gps.lon; cardSave(); }
+    m.remove(); renderFolders();
+  });
+}
+function maybeApplyPhotoGps(folder, gps, lang){
+  if (folder.lat && folder.lon) return; /* n'écrase jamais une position existante */
+  const mode = photoGpsMode();
+  if (mode === "never") return;
+  if (mode === "always"){ folder.lat = gps.lat; folder.lon = gps.lon; cardSave(); return; }
+  showGpsAsk(folder, gps, lang);
+}
+
+async function handleFolderPhotos(folder, files){
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  let n = 0;
+  for (const file of files){
+    if (!/^image\//.test(file.type || "")) continue;
+    const id = cardUid() + Date.now().toString(36) + Math.floor(Math.random()*99);
+    try {
+      const blob = await shrinkImage(file);
+      await photosPut(id, blob);
+      const gps = await exifGps(file);
+      folder.photos.push({ id, ts: Date.now(), lat: gps ? gps.lat : "", lon: gps ? gps.lon : "" });
+      n++;
+      if (gps) maybeApplyPhotoGps(folder, gps, lang);
+    } catch(e){}
+  }
+  cardSave();
+  const msg = document.getElementById("carteMsg");
+  if (msg) msg.textContent = n ? (lang==="fr" ? "📷 " + n + " photo(s) ajoutée(s)." : "📷 " + n + " photo(s) added.") : "";
+  renderFolders();
+}
+
+let mtPhotoInput = null;
+function pickPhotos(folder){
+  if (!mtPhotoInput){
+    mtPhotoInput = document.createElement("input");
+    mtPhotoInput.type = "file";
+    mtPhotoInput.accept = "image/*";
+    mtPhotoInput.multiple = true;
+    mtPhotoInput.style.display = "none";
+    document.body.appendChild(mtPhotoInput);
+    mtPhotoInput.addEventListener("change", async ()=>{
+      const f = CARD.folders.find(x=>x.id === mtPhotoInput.dataset.fid);
+      if (f && mtPhotoInput.files && mtPhotoInput.files.length){
+        const msg = document.getElementById("carteMsg");
+        if (msg) msg.textContent = (typeof LANG !== "undefined" && LANG === "fr") ? "⏳ Traitement des photos…" : "⏳ Processing photos…";
+        await handleFolderPhotos(f, mtPhotoInput.files);
+      }
+      mtPhotoInput.value = "";
+    });
+  }
+  mtPhotoInput.dataset.fid = folder.id;
+  mtPhotoInput.click();
+}
+
+function viewPhoto(pid){
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  photosGet(pid).then(b=>{
+    if (!b) return;
+    const v = document.getElementById("docView"), body = document.getElementById("docBody");
+    if (!v || !body) return;
+    body.innerHTML = `<img src="${URL.createObjectURL(b)}" style="max-width:100%;border-radius:12px" alt="">` +
+      `<button type="button" class="secondary full" onclick="document.getElementById('docView').classList.add('hide')">${lang==="fr" ? "Fermer" : "Close"}</button>`;
+    v.classList.remove("hide");
+  }).catch(()=>{});
+}
 
 const NUMBER_LABELS = { guide:{fr:"Guide",en:"Guide"}, hotel:{fr:"Hôtel",en:"Hotel"}, family:{fr:"Famille",en:"Family"}, other:{fr:"Autre",en:"Other"} };
 const MT_UNLOCK = {}; /* fenêtres de déverrouillage temporaires (non persistées) */
@@ -528,7 +720,9 @@ function renderFolders(){
         <button type="button" class="secondary" data-a="nadd" ${dis}>＋ ${cardEsc(lang==="fr"?"Numéro (guide, hôtel, famille…)":"Number (guide, hotel, family…)")}</button>
       </div>
       ${hasPos ? `<div class="folder-pos">${posTxt}</div>` : ""}
+      ${f.photos.length ? `<div class="folder-photos">${f.photos.map(p=>`<span class="fph-w"><img class="fph" data-pid="${p.id}" alt="📷"><button type="button" class="fph-x" data-a="pdel" data-pid="${p.id}" ${open?"":"disabled"}>✕</button></span>`).join("")}</div>` : ""}
       <div class="folder-actions">
+        <button type="button" class="gps" data-a="photo">📷 ${cardEsc(lang==="fr"?"Photo":"Photo")}</button>
         <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Utiliser ma position actuelle":"Use my current location")}</button>
         <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
         <button type="button" class="pdf" data-a="pdf-one">📄 ${cardEsc(lang==="fr"?"PDF":"PDF")}</button>
@@ -540,11 +734,20 @@ function renderFolders(){
   }).join("");
   kbBind(box);
   kbReattach();
+  /* Vignettes : charge les photos depuis IndexedDB */
+  box.querySelectorAll("img.fph").forEach(img=>{
+    photosGet(img.dataset.pid).then(b=>{ if (b) img.src = URL.createObjectURL(b); }).catch(()=>{});
+  });
+  /* Rappel si « Ne plus demander » est actif */
+  if (photoGpsMode() === "never"){
+    box.insertAdjacentHTML("beforeend",
+      `<p class="notice" style="margin-top:8px">📍 ${cardEsc(lang==="fr" ? "Position depuis les photos : désactivée. " : "Location from photos: disabled. ")}<a href="#" data-a="pgpson">${cardEsc(lang==="fr" ? "Réactiver" : "Re-enable")}</a></p>`);
+  }
 }
 
 /* --- Événements carte --- */
 document.addEventListener("click", (e)=>{
-  const btn = e.target.closest("#addFolder, #simpleMode, #pdfCarte, .folder-actions button, .folder-nums button, .simple-btns button");
+  const btn = e.target.closest("#addFolder, #simpleMode, #pdfCarte, .folder-actions button, .folder-nums button, .folder-photos button, .simple-btns button");
   if (!btn) return;
   if (btn.id === "addFolder"){
     const nb = {id:cardUid(), type:"hotel", name:"", custom:"", notes:"", lat:"", lon:"", numbers:[{label:"guide", label2:"", num:""}], pin:false, locked:false};
@@ -618,7 +821,29 @@ document.addEventListener("click", (e)=>{
     const i = +btn.dataset.i;
     const n = folder.numbers[i];
     if (n) sendPos(folder, n, action === "sms" ? "sms" : "wa");
+  } else if (action === "photo"){
+    pickPhotos(folder);
+  } else if (action === "pdel"){
+    if (!isFolderUnlocked(folder)) return;
+    const pid = btn.dataset.pid;
+    folder.photos = folder.photos.filter(p=>p.id !== pid);
+    cardSave();
+    photosDel(pid).catch(()=>{});
+    renderFolders();
   }
+});
+/* Voir une photo en grand */
+document.addEventListener("click", (e)=>{
+  const ph = e.target.closest("img.fph");
+  if (ph && ph.dataset.pid) viewPhoto(ph.dataset.pid);
+});
+/* Réactiver « position depuis les photos » */
+document.addEventListener("click", (e)=>{
+  const gp = e.target.closest("[data-a='pgpson']");
+  if (!gp) return;
+  e.preventDefault();
+  try { localStorage.setItem("mt-photo-gps","ask"); } catch(e2){}
+  renderFolders();
 });
 
 document.addEventListener("input", (e)=>{
@@ -670,8 +895,8 @@ function shareFolder(folder){
   }
 }
 
-/* --- PDF de la carte (via impression navigateur) --- */
-function downloadCartePdf(folders){
+/* --- PDF de la carte (via impression navigateur, photos incluses) --- */
+async function downloadCartePdf(folders){
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
   const list = folders || CARD.folders;
   const title = lang==="fr" ? "Ma carte — dossiers" : "My card — folders";
@@ -684,10 +909,12 @@ function downloadCartePdf(folders){
     .n{font-size:20px;font-weight:700;margin:2px 0 6px}
     .notes{white-space:pre-wrap;font-size:14px}
     .pos{font-size:12px;color:#66766d;margin-top:4px}
+    .phs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .phs img{width:130px;height:130px;object-fit:cover;border-radius:8px;border:1px solid #dce6df}
     a{color:#246b49}
   </style></head><body>
   <h1>${cardEsc(title)}</h1>`;
-  list.forEach(f=>{
+  for (const f of list){
     const typeLbl = cardTypeLabel(f.type) + (f.type==="other" && f.custom ? " — " + f.custom : "");
     const name = f.name || typeLbl;
     html += `<div class="f"><div class="t">${cardEsc(typeLbl)}</div><div class="n">${cardEsc(name)}</div>`;
@@ -695,13 +922,23 @@ function downloadCartePdf(folders){
     if (f.lat && f.lon){
       html += `<div class="pos">📍 <a href="https://www.openstreetmap.org/?mlat=${f.lat}&mlon=${f.lon}">${cardEsc(f.lat)}, ${cardEsc(f.lon)}</a></div>`;
     }
+    if (f.photos && f.photos.length){
+      let phs = "";
+      for (const p of f.photos){
+        try {
+          const b = await photosGet(p.id);
+          if (b) phs += `<img src="${await blobToData(b)}" alt="">`;
+        } catch(e){}
+      }
+      if (phs) html += `<div class="phs">${phs}</div>`;
+    }
     html += `</div>`;
-  });
+  }
   html += `</body></html>`;
   const w = window.open("", "_blank");
   if (!w){ alert((lang==="fr") ? "Autorisez les fenêtres pop-up pour générer le PDF." : "Allow pop-ups to generate the PDF."); return; }
   w.document.open(); w.document.write(html); w.document.close();
-  setTimeout(()=>{ w.focus(); w.print(); }, 300);
+  setTimeout(()=>{ w.focus(); w.print(); }, 600);
 }
 </script>
 
