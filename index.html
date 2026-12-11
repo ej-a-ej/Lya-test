@@ -123,6 +123,10 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .fph-w{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
 .fph{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
 .fph-x{position:absolute;top:2px;right:2px;border:0;background:#000a;color:#fff;border-radius:99px;width:20px;height:20px;font-size:11px;line-height:20px;padding:0}
+.fph-cap{position:absolute;bottom:2px;left:2px;font-size:10px;background:#000a;border-radius:99px;padding:0 4px;color:#fff}
+.folder-colors{display:flex;gap:8px;margin-top:8px;align-items:center}
+.folder-colors .cdot{width:28px;height:28px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;flex:0 0 auto}
+.folder-actions .cam{max-width:56px;flex:0 0 auto;min-width:56px}
 .folder.simple .n{font-size:26px;font-weight:800;margin:2px 0 8px}
 .simple-btns{display:grid;gap:8px;margin-top:10px}
 .simple-btns button.big{border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:800;width:100%;text-align:center}
@@ -538,7 +542,7 @@ async function handleFolderPhotos(folder, files){
       const blob = await shrinkImage(file);
       await photosPut(id, blob);
       const gps = await exifGps(file);
-      folder.photos.push({ id, ts: Date.now(), lat: gps ? gps.lat : "", lon: gps ? gps.lon : "" });
+      folder.photos.push({ id, ts: Date.now(), lat: gps ? gps.lat : "", lon: gps ? gps.lon : "", cap: "" });
       n++;
       if (gps) maybeApplyPhotoGps(folder, gps, lang);
     } catch(e){}
@@ -550,7 +554,7 @@ async function handleFolderPhotos(folder, files){
 }
 
 let mtPhotoInput = null;
-function pickPhotos(folder){
+function pickPhotos(folder, useCam){
   if (!mtPhotoInput){
     mtPhotoInput = document.createElement("input");
     mtPhotoInput.type = "file";
@@ -568,6 +572,8 @@ function pickPhotos(folder){
       mtPhotoInput.value = "";
     });
   }
+  if (useCam) mtPhotoInput.setAttribute("capture","environment");
+  else mtPhotoInput.removeAttribute("capture");
   mtPhotoInput.dataset.fid = folder.id;
   mtPhotoInput.click();
 }
@@ -576,11 +582,36 @@ function viewPhoto(pid){
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
   photosGet(pid).then(b=>{
     if (!b) return;
+    /* Retrouve la photo (et son dossier) pour le commentaire et le verrou */
+    let meta = null;
+    for (const f of CARD.folders){ const p = (f.photos||[]).find(x=>x.id===pid); if (p){ meta = {f, p}; break; } }
     const v = document.getElementById("docView"), body = document.getElementById("docBody");
     if (!v || !body) return;
-    body.innerHTML = `<img src="${URL.createObjectURL(b)}" style="max-width:100%;border-radius:12px" alt="">` +
-      `<button type="button" class="secondary full" onclick="document.getElementById('docView').classList.add('hide')">${lang==="fr" ? "Fermer" : "Close"}</button>`;
+    const canEdit = meta ? isFolderUnlocked(meta.f) : false;
+    const capVal = meta ? (meta.p.cap || "") : "";
+    body.innerHTML = `<img src="${URL.createObjectURL(b)}" style="max-width:100%;border-radius:12px" alt="">`
+      + (canEdit
+        ? `<input id="phCap" type="text" value="${cardEsc(capVal)}" placeholder="${cardEsc(lang==="fr"?"Commentaire (ex. porte B, 2e étage…)":"Caption (e.g. door B, 2nd floor…)")}" style="width:100%;margin-top:8px">`
+          + `<button type="button" class="secondary full" id="phSaveCap" style="margin-top:6px">${cardEsc(lang==="fr"?"💾 Enregistrer le commentaire":"💾 Save caption")}</button>`
+        : (capVal ? `<p class="notice" style="margin-top:8px">💬 ${cardEsc(capVal)}</p>` : ""))
+      + `<button type="button" class="secondary full" id="phDl" style="margin-top:6px">${cardEsc(lang==="fr"?"📥 Enregistrer sur le téléphone":"📥 Save to phone")}</button>`
+      + `<button type="button" class="secondary full" onclick="document.getElementById('docView').classList.add('hide')" style="margin-top:6px">${lang==="fr" ? "Fermer" : "Close"}</button>`;
     v.classList.remove("hide");
+    const saveBtn = document.getElementById("phSaveCap");
+    if (saveBtn) saveBtn.addEventListener("click", ()=>{
+      const val = document.getElementById("phCap").value;
+      for (const f of CARD.folders){ const p = (f.photos||[]).find(x=>x.id===pid); if (p){ p.cap = val; cardSave(); break; } }
+      renderFolders();
+      saveBtn.textContent = lang==="fr" ? "✅ Enregistré" : "✅ Saved";
+    });
+    document.getElementById("phDl").addEventListener("click", ()=>{
+      let base = "photo";
+      if (meta && meta.p.cap) base = meta.p.cap.replace(/[^\p{L}\p{N}\- ]+/gu,"").trim().replace(/\s+/g,"-").slice(0,40) || base;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(b);
+      a.download = base + "-" + pid.slice(-6) + ((b.type && /png/i.test(b.type)) ? ".png" : ".jpg");
+      document.body.appendChild(a); a.click(); a.remove();
+    });
   }).catch(()=>{});
 }
 
@@ -629,6 +660,9 @@ function cardEsc(v){
   return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 
+const FOLDER_COLORS = ["", "#e5484d", "#e08700", "#2e7d32", "#1976d2", "#8e24aa", "#00838f"];
+let mtColorPick = null; /* dossier dont la palette de couleurs est ouverte */
+
 function renderFolders(){
   const box = document.getElementById("folders");
   if (!box) return;
@@ -663,7 +697,7 @@ function renderFolders(){
           <button type="button" class="big wa" data-a="wa" data-i="${i}">🟢 WhatsApp — ${lbl}</button>
         </div>`;
       }).join("");
-      return `<div class="folder simple" data-id="${f.id}">
+      return `<div class="folder simple" data-id="${f.id}"${f.color ? ` style="border-left:6px solid ${f.color}"` : ""}>
         <div class="t">${cardEsc(typeLbl)}</div>
         <div class="n">${cardEsc(name)}</div>
         ${f.notes ? `<div class="folder-notes">${cardEsc(f.notes)}</div>` : ""}
@@ -702,7 +736,7 @@ function renderFolders(){
       </div>`;
     }).join("");
     return `
-    <div class="folder ${f.pin?"pinned":""}" data-id="${f.id}">
+    <div class="folder ${f.pin?"pinned":""}" data-id="${f.id}"${f.color ? ` style="border-left:6px solid ${f.color}"` : ""}>
       <div class="folder-top">
         <select data-f="type" ${dis}>${typeOpts}</select>
         <div class="kb-input" style="flex:1">
@@ -720,16 +754,19 @@ function renderFolders(){
         <button type="button" class="secondary" data-a="nadd" ${dis}>＋ ${cardEsc(lang==="fr"?"Numéro (guide, hôtel, famille…)":"Number (guide, hotel, family…)")}</button>
       </div>
       ${hasPos ? `<div class="folder-pos">${posTxt}</div>` : ""}
-      ${f.photos.length ? `<div class="folder-photos">${f.photos.map(p=>`<span class="fph-w"><img class="fph" data-pid="${p.id}" alt="📷"><button type="button" class="fph-x" data-a="pdel" data-pid="${p.id}" ${open?"":"disabled"}>✕</button></span>`).join("")}</div>` : ""}
+      ${f.photos.length ? `<div class="folder-photos">${f.photos.map(p=>`<span class="fph-w"><img class="fph" data-pid="${p.id}" alt="📷" title="${cardEsc(p.cap||"")}">${p.cap ? `<span class="fph-cap">💬</span>` : ""}<button type="button" class="fph-x" data-a="pdel" data-pid="${p.id}" ${open?"":"disabled"}>✕</button></span>`).join("")}</div>` : ""}
       <div class="folder-actions">
-        <button type="button" class="gps" data-a="photo">📷 ${cardEsc(lang==="fr"?"Photo":"Photo")}</button>
+        <button type="button" class="gps" data-a="photo">📷 ${cardEsc(lang==="fr"?"Photo (galerie)":"Photo (gallery)")}</button>
+        <button type="button" class="gps cam" data-a="photo-cam" title="${cardEsc(lang==="fr"?"Prendre une photo":"Take a photo")}">📸</button>
         <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Utiliser ma position actuelle":"Use my current location")}</button>
         <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
         <button type="button" class="pdf" data-a="pdf-one">📄 ${cardEsc(lang==="fr"?"PDF":"PDF")}</button>
         <button type="button" class="mini ${f.pin?"on":""}" data-a="pin" title="${cardEsc(lang==="fr"?"Épingler en haut":"Pin to top")}">📌</button>
         <button type="button" class="mini ${f.locked&&open?"on":""}" data-a="lock" title="${cardEsc(lang==="fr"?"Verrouiller / déverrouiller (reverrouillage auto 30 s)":"Lock / unlock (auto re-lock 30 s)")}">${f.locked ? (open ? "🔓" : "🔒") : "🔒"}</button>
+        <button type="button" class="mini ${mtColorPick===f.id?"on":""}" data-a="colorpick" ${dis} title="${cardEsc(lang==="fr"?"Couleur du dossier":"Folder color")}">🎨</button>
         <button type="button" class="del" data-a="del" ${dis}>✕</button>
       </div>
+      ${mtColorPick===f.id ? `<div class="folder-colors">${FOLDER_COLORS.map(c=>`<button type="button" class="cdot" data-a="color" data-c="${c}" style="background:${c||"linear-gradient(135deg,#ccc,#eee)"}" title="${c?cardEsc(c):cardEsc(lang==="fr"?"Aucune couleur":"No color")}"></button>`).join("")}</div>` : ""}
     </div>`;
   }).join("");
   kbBind(box);
@@ -747,10 +784,10 @@ function renderFolders(){
 
 /* --- Événements carte --- */
 document.addEventListener("click", (e)=>{
-  const btn = e.target.closest("#addFolder, #simpleMode, #pdfCarte, .folder-actions button, .folder-nums button, .folder-photos button, .simple-btns button");
+  const btn = e.target.closest("#addFolder, #simpleMode, #pdfCarte, .folder-actions button, .folder-nums button, .folder-photos button, .folder-colors button, .simple-btns button");
   if (!btn) return;
   if (btn.id === "addFolder"){
-    const nb = {id:cardUid(), type:"hotel", name:"", custom:"", notes:"", lat:"", lon:"", numbers:[{label:"guide", label2:"", num:""}], pin:false, locked:false};
+    const nb = {id:cardUid(), type:"hotel", name:"", custom:"", notes:"", lat:"", lon:"", numbers:[{label:"guide", label2:"", num:""}], photos:[], color:"", pin:false, locked:false};
     CARD.folders.push(nb);
     cardSave(); renderFolders();
     return;
@@ -823,6 +860,16 @@ document.addEventListener("click", (e)=>{
     if (n) sendPos(folder, n, action === "sms" ? "sms" : "wa");
   } else if (action === "photo"){
     pickPhotos(folder);
+  } else if (action === "photo-cam"){
+    pickPhotos(folder, true);
+  } else if (action === "colorpick"){
+    mtColorPick = (mtColorPick === folder.id) ? null : folder.id;
+    renderFolders();
+  } else if (action === "color"){
+    if (!isFolderUnlocked(folder)) return;
+    folder.color = btn.dataset.c || "";
+    mtColorPick = null;
+    cardSave(); renderFolders();
   } else if (action === "pdel"){
     if (!isFolderUnlocked(folder)) return;
     const pid = btn.dataset.pid;
@@ -911,6 +958,8 @@ async function downloadCartePdf(folders){
     .pos{font-size:12px;color:#66766d;margin-top:4px}
     .phs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     .phs img{width:130px;height:130px;object-fit:cover;border-radius:8px;border:1px solid #dce6df}
+    .phs figure{margin:0;max-width:130px}
+    .phs figcaption{font-size:10px;color:#66766d;word-break:break-word;margin-top:2px}
     a{color:#246b49}
   </style></head><body>
   <h1>${cardEsc(title)}</h1>`;
@@ -927,7 +976,7 @@ async function downloadCartePdf(folders){
       for (const p of f.photos){
         try {
           const b = await photosGet(p.id);
-          if (b) phs += `<img src="${await blobToData(b)}" alt="">`;
+          if (b) phs += `<figure><img src="${await blobToData(b)}" alt="">${p.cap ? `<figcaption>${cardEsc(p.cap)}</figcaption>` : ""}</figure>`;
         } catch(e){}
       }
       if (phs) html += `<div class="phs">${phs}</div>`;
@@ -1744,7 +1793,11 @@ else init();
 
 <!-- ===== MT CORRECTIF (un seul bloc) : à coller UNE fois, juste AVANT le dernier <script> (celui de la Notice) ===== -->
 <style>
-#kbFloating{padding:10px 10px 12px;max-height:60vh;overflow:auto}
+#kbFloating{padding:10px 10px 12px;max-height:60vh;overflow:auto;display:flex;flex-direction:column}
+#kbFloating .kb-head,#kbFloating .kb-label,#kbFloating .kb-rows{flex:0 0 auto}
+#kbFloating .kb-chips{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+#kbFloating .kb-chips button{flex:0 0 auto}
+#kbFloating .kb-preview{flex:1 1 auto;min-height:36px;max-height:none}
 .kb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .kb-head .secondary{padding:4px 12px}
 .kb-label{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0}
