@@ -165,6 +165,7 @@ body{--kb-safe-bottom:env(safe-area-inset-bottom,0px)}
   box-shadow:0 -8px 30px #0004!important;
 }
 #kbFloating .kb-preview{
+  position:sticky;top:36px;z-index:5;
   min-height:38px;max-height:76px;overflow:auto;
   padding:7px 10px;margin:6px 0;
   border:2px solid var(--green);border-radius:10px;
@@ -176,7 +177,7 @@ body{--kb-safe-bottom:env(safe-area-inset-bottom,0px)}
   max-height:26vh;overflow:auto;padding:8px 10px!important;
 }
 #kbFloating.kb-system .kb-chips{display:none}
-#kbFloating .kb-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#kbFloating .kb-head{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);padding:2px 0}
 #kbFloating .kb-head button{flex:0 0 auto}
 @media(max-width:620px){
   #kbFloating{left:4px!important;right:4px!important;padding:8px!important}
@@ -1359,7 +1360,9 @@ const KB_LAYOUTS = {
  fa:["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطزرذدپوئژ","،؟"],
  ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"]
 };
-const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 Saisie système (中文 日本語 한국어 ไทย…)"};
+const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português (BR)",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",ja:"日本語 · clavier du téléphone",zh:"中文 · clavier du téléphone",sys:"📱 Saisie système"};
+const KB_SYSTEM_LANGS = ["sys","ja","zh"]; 
+const kbUsesSystem = () => KB_SYSTEM_LANGS.includes(kbLang);
 
 let kbTarget = null;
 let kbSel = null;
@@ -1384,8 +1387,10 @@ function kbReattach(){
     kbTarget = el;
     document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
     el.classList.add("kb-active");
-    try { el.setAttribute("inputmode","none"); el.setAttribute("readonly","readonly"); } catch(e){}
+    try { el.classList.add("kb-active"); } catch(e){}
   }
+  /* Le mode du champ doit suivre la langue choisie, même après un re-rendu. */
+  kbSetTargetMode();
   if (!document.getElementById("kbFloating")) renderKb();
 }
 /* Relie chaque bouton ⌨ à son champ après un re-rendu */
@@ -1433,7 +1438,7 @@ function kbUpdatePreview(){
 function kbSetTargetMode(){
   if (!kbTarget) return;
   try {
-    if (kbLang === "sys"){
+    if (kbUsesSystem()){
       kbTarget.removeAttribute("readonly");
       kbTarget.removeAttribute("inputmode");
       kbTarget.setAttribute("autocomplete","off");
@@ -1450,8 +1455,8 @@ function kbLayout(){
   const keyboardHeight = vv
     ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
     : 0;
-  const nativeKeyboard = kbLang === "sys" && keyboardHeight > 80;
-  el.classList.toggle("kb-system", kbLang === "sys");
+  const nativeKeyboard = kbUsesSystem() && keyboardHeight > 80;
+  el.classList.toggle("kb-system", kbUsesSystem());
   el.style.bottom = (nativeKeyboard ? keyboardHeight : 0) + "px";
   const dockHeight = el.offsetHeight || 0;
   if (nativeKeyboard) {
@@ -1526,7 +1531,7 @@ function closeKb(){
 }
 function renderKb(){
   const el = kbEl();
-  const sys = kbLang === "sys";
+  const sys = kbUsesSystem();
   const lang = sys ? "en" : kbLang;
   const rows = KB_LAYOUTS[lang] || KB_LAYOUTS.en;
   const up = c => kbShift ? c.toUpperCase() : c;
@@ -1551,13 +1556,18 @@ function renderKb(){
       </div>
     </div>`}`;
   kbUpdatePreview();
-  el.querySelectorAll("[data-kl]").forEach(b=>b.addEventListener("click",()=>{
+  el.querySelectorAll("[data-kl]").forEach(b=>b.addEventListener("click",(ev)=>{
+    ev.preventDefault(); ev.stopPropagation();
+    const keepScroll = el.scrollTop;
     kbLang=b.dataset.kl;
     kbSetTargetMode();
     renderKb();
-    if(kbLang==="sys" && kbTarget){
+    const fresh = document.getElementById("kbFloating");
+    if (fresh) fresh.scrollTop = keepScroll;
+    if(kbUsesSystem() && kbTarget){
       try{kbTarget.focus({preventScroll:true});}catch(e){try{kbTarget.focus();}catch(e2){}}
       setTimeout(()=>{kbLayout();kbEnsureVisible();},100);
+      setTimeout(()=>{kbLayout();kbEnsureVisible();},300);
     } else if(kbTarget){try{kbTarget.blur();}catch(e){}}
   }));
   el.querySelector("#kbClose")?.addEventListener("click",closeKb);
@@ -1601,7 +1611,7 @@ document.addEventListener("click", (e)=>{
   const input = btn._kbTarget || (wrap ? wrap.querySelector("input, textarea") : null);
   if (!input) return;
   const id = btn.dataset.kb;
-  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) ? "sys" : LANG;
+  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) ? "sys" : (LANG === "pt" ? "pt" : LANG);
   else kbLang = kbLang || "fr";
   openKb(input);
 });
