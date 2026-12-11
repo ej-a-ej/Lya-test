@@ -664,6 +664,12 @@ function cardEsc(v){
 
 const FOLDER_COLORS = ["", "#e5484d", "#e08700", "#2e7d32", "#1976d2", "#8e24aa", "#00838f"];
 let mtColorPick = null; /* dossier dont la palette de couleurs est ouverte */
+/* Repère de couleur aux 4 coins du dossier (plus visible qu'un simple liseré) */
+function folderColorStyle(f){
+  if (!f.color) return "";
+  const g = `linear-gradient(${f.color},${f.color})`;
+  return ` style="background-image:${g},${g},${g},${g};background-size:16px 16px;background-position:top left,top right,bottom left,bottom right;background-repeat:no-repeat"`;
+}
 
 function renderFolders(){
   const box = document.getElementById("folders");
@@ -699,7 +705,7 @@ function renderFolders(){
           <button type="button" class="big wa" data-a="wa" data-i="${i}">🟢 WhatsApp — ${lbl}</button>
         </div>`;
       }).join("");
-      return `<div class="folder simple" data-id="${f.id}"${f.color ? ` style="border-left:6px solid ${f.color}"` : ""}>
+      return `<div class="folder simple" data-id="${f.id}"${folderColorStyle(f)}>
         <div class="t">${cardEsc(typeLbl)}</div>
         <div class="n">${cardEsc(name)}</div>
         ${f.notes ? `<div class="folder-notes">${cardEsc(f.notes)}</div>` : ""}
@@ -738,7 +744,7 @@ function renderFolders(){
       </div>`;
     }).join("");
     return `
-    <div class="folder ${f.pin?"pinned":""}" data-id="${f.id}"${f.color ? ` style="border-left:6px solid ${f.color}"` : ""}>
+    <div class="folder ${f.pin?"pinned":""}" data-id="${f.id}"${folderColorStyle(f)}>
       <div class="folder-top">
         <select data-f="type" ${dis}>${typeOpts}</select>
         <div class="kb-input" style="flex:1">
@@ -1061,7 +1067,7 @@ fr:{
  "cadre.title":"Cadre d'analyse Medical Traveler — Herboristerie et acupuncture internationales v1.1","cadre.locked":"Contenu réservé au pack 5 €.","cadre.unlock":"Débloquer le cadre (5 €)",
  "help.eyebrow":"Accès aux soins","help.title":"Trouver le bon interlocuteur","help.notice":"La géolocalisation est optionnelle et nécessite votre autorisation. Les horaires proviennent d'OpenStreetMap et peuvent être incomplets.",
  "help.locate":"Me localiser","help.pharm":"Pharmacies proches","help.doctor":"Médecins proches","help.hospital":"Hôpitaux / urgences","help.service":"Recherche par ville ou adresse",
- "help.pharm1":"Pharmacie","help.doctor1":"Médecin / centre de santé","help.hospital1":"Hôpital / urgences","help.search":"Rechercher sur la carte","help.emergency":"Numéros d'urgence","help.country":"Pays",
+ "help.pharm1":"Pharmacie","help.doctor1":"Médecin / centre de santé","help.hospital1":"Hôpital / urgences","help.search":"🔎 Rechercher (près de moi ou ville)","help.emergency":"Numéros d'urgence","help.country":"Pays",
  "help.placePlaceholder":"Ex. Saint-Étienne",
  "footer.legal":"Prototype éducatif. Medical Traveler n'est pas un dispositif médical. Les contenus doivent être vérifiés et les traductions relues avant toute diffusion.",
  "sec.douleur":"Douleur","sec.fievre":"Fièvre et infection","sec.digestion":"Digestion","sec.respiration":"Respiration","sec.coeur":"Cœur et circulation","sec.neuro":"Neurologie","sec.grossesse":"Grossesse et gynécologie","sec.antecedents":"Antécédents","sec.allergies":"Allergies","sec.medicaments":"Médicaments","sec.mode":"Mode de vie","sec.urgences":"Urgences et sécurité",
@@ -1081,7 +1087,7 @@ fr:{
 en:{
  tagline:"Health & wellbeing, in your language",
  "tab.carte":"My card","tab.phrase":"Doctor phrase","tab.mtc":"TCM","tab.help":"Help & emergency",
- "carte.eyebrow":"My traveller card","carte.title":"My card",
+ "carte.eyebrow":"My traveler card","carte.title":"My card",
  "carte.notice":"Create one folder per place or need: hotel, address, shop, meeting point, group… Save the GPS position, add notes, share it via WhatsApp/SMS, or print it as PDF.",
  "carte.offline":"🔒 Saved on this phone only. Works offline. Only location sharing needs sending (WhatsApp/SMS).",
  "carte.add":"＋ Add a folder","carte.pdf":"📄 Download my card PDF",
@@ -1114,7 +1120,7 @@ en:{
  "cadre.title":"Medical Traveler analysis frame — International herbalism and acupuncture v1.1","cadre.locked":"Content reserved for the €5 pack.","cadre.unlock":"Unlock the frame (€5)",
  "help.eyebrow":"Access to care","help.title":"Find the right contact","help.notice":"Geolocation is optional and requires your permission. Opening hours come from OpenStreetMap and may be incomplete.",
  "help.locate":"Locate me","help.pharm":"Nearby pharmacies","help.doctor":"Nearby doctors","help.hospital":"Hospitals / emergency","help.service":"Search by city or address",
- "help.pharm1":"Pharmacy","help.doctor1":"Doctor / health centre","help.hospital1":"Hospital / emergency","help.search":"Search on the map","help.emergency":"Emergency numbers","help.country":"Country",
+ "help.pharm1":"Pharmacy","help.doctor1":"Doctor / health centre","help.hospital1":"Hospital / emergency","help.search":"🔎 Search (near me or typed city)","help.emergency":"Emergency numbers","help.country":"Country",
  "help.placePlaceholder":"E.g. Saint-Étienne",
  "footer.legal":"Educational prototype. Medical Traveler is not a medical device. Content must be verified and translations proofread before distribution.",
  "sec.douleur":"Pain","sec.fievre":"Fever and infection","sec.digestion":"Digestion","sec.respiration":"Breathing","sec.coeur":"Heart and circulation","sec.neuro":"Neurology","sec.grossesse":"Pregnancy and gynaecology","sec.antecedents":"Medical history","sec.allergies":"Allergies","sec.medicaments":"Medications","sec.mode":"Lifestyle","sec.urgences":"Emergency and safety",
@@ -1167,7 +1173,7 @@ es:{
  "cadre.title":"Marco de análisis Medical Traveler — Herboristería y acupuntura internacionales v1.1","cadre.locked":"Contenido reservado al pack 5 €.","cadre.unlock":"Desbloquear el marco (5 €)",
  "help.eyebrow":"Acceso a la atención","help.title":"Encontrar al interlocutor adecuado","help.notice":"La geolocalización es opcional y requiere su permiso. Los horarios provienen de OpenStreetMap y pueden estar incompletos.",
  "help.locate":"Localizarme","help.pharm":"Farmacias cercanas","help.doctor":"Médicos cercanos","help.hospital":"Hospitales / urgencias","help.service":"Buscar por ciudad o dirección",
- "help.pharm1":"Farmacia","help.doctor1":"Médico / centro de salud","help.hospital1":"Hospital / urgencias","help.search":"Buscar en el mapa","help.emergency":"Números de emergencia","help.country":"País",
+ "help.pharm1":"Farmacia","help.doctor1":"Médico / centro de salud","help.hospital1":"Hospital / urgencias","help.search":"🔎 Buscar (cerca de mí o ciudad)","help.emergency":"Números de emergencia","help.country":"País",
  "help.placePlaceholder":"Ej. Saint-Étienne",
  "footer.legal":"Prototipo educativo. Medical Traveler no es un dispositivo médico. Los contenidos deben verificarse y las traducciones revisarse antes de su difusión.",
  "sec.douleur":"Dolor","sec.fievre":"Fiebre e infección","sec.digestion":"Digestión","sec.respiration":"Respiración","sec.coeur":"Corazón y circulación","sec.neuro":"Neurología","sec.grossesse":"Embarazo y ginecología","sec.antecedents":"Antecedentes","sec.allergies":"Alergias","sec.medicaments":"Medicamentos","sec.mode":"Estilo de vida","sec.urgences":"Urgencias y seguridad",
@@ -1220,7 +1226,7 @@ ar:{
  "cadre.title":"إطار تحليل ليا — الأعشاب والوخز بالإبر الدوليان v1.1","cadre.locked":"محتوى محجوز لحزمة 5 €.","cadre.unlock":"افتح الإطار (5 €)",
  "help.eyebrow":"الوصول إلى الرعاية","help.title":"اعثر على الجهة المناسبة","help.notice":"تحديد الموقع اختياري ويتطلب إذنك. تأتي المواعيد من OpenStreetMap وقد تكون غير مكتملة.",
  "help.locate":"حدد موقعي","help.pharm":"صيدليات قريبة","help.doctor":"أطباء قريبون","help.hospital":"مستشفيات / طوارئ","help.service":"البحث بالمدينة أو العنوان",
- "help.pharm1":"صيدلية","help.doctor1":"طبيب / مركز صحي","help.hospital1":"مستشفى / طوارئ","help.search":"البحث على الخريطة","help.emergency":"أرقام الطوارئ","help.country":"البلد",
+ "help.pharm1":"صيدلية","help.doctor1":"طبيب / مركز صحي","help.hospital1":"مستشفى / طوارئ","help.search":"🔎 ابحث (بالقرب مني أو المدينة)","help.emergency":"أرقام الطوارئ","help.country":"البلد",
  "help.placePlaceholder":"مثال: سان إتيان",
  "footer.legal":"نموذج تعليمي. ليا ليست جهازًا طبيًا. يجب التحقق من المحتويات ومراجعة الترجمات قبل أي نشر.",
  "sec.douleur":"الألم","sec.fievre":"الحمى والعدوى","sec.digestion":"الهضم","sec.respiration":"التنفس","sec.coeur":"القلب والدورة الدموية","sec.neuro":"الأعصاب","sec.grossesse":"الحمل وأمراض النساء","sec.antecedents":"التاريخ الطبي","sec.allergies":"الحساسية","sec.medicaments":"الأدوية","sec.mode":"نمط الحياة","sec.urgences":"الطوارئ والسلامة",
@@ -1273,7 +1279,7 @@ zh:{
  "cadre.title":"Medical Traveler 分析框架 — 国际草药与针灸 v1.1","cadre.locked":"内容仅限 5 € 套餐。","cadre.unlock":"解锁框架(5 €)",
  "help.eyebrow":"获得医疗服务","help.title":"找到合适的求助对象","help.notice":"定位是可选的,需要您的许可。营业时间来自 OpenStreetMap,可能不完整。",
  "help.locate":"定位我","help.pharm":"附近药房","help.doctor":"附近医生","help.hospital":"医院/急诊","help.service":"按城市或地址搜索",
- "help.pharm1":"药房","help.doctor1":"医生/健康中心","help.hospital1":"医院/急诊","help.search":"在地图上搜索","help.emergency":"紧急电话","help.country":"国家",
+ "help.pharm1":"药房","help.doctor1":"医生/健康中心","help.hospital1":"医院/急诊","help.search":"🔎 搜索（我附近或输入的城市）","help.emergency":"紧急电话","help.country":"国家",
  "help.placePlaceholder":"例如：圣艾蒂安",
  "footer.legal":"教育原型。Medical Traveler 不是医疗器械。内容须经核实,翻译须经校对后方可发布。",
  "sec.douleur":"疼痛","sec.fievre":"发热与感染","sec.digestion":"消化","sec.respiration":"呼吸","sec.coeur":"心脏与循环","sec.neuro":"神经","sec.grossesse":"妊娠与妇科","sec.antecedents":"病史","sec.allergies":"过敏","sec.medicaments":"药物","sec.mode":"生活方式","sec.urgences":"急诊与安全",
@@ -1326,7 +1332,7 @@ tr:{
  "cadre.title":"Medical Traveler analiz çerçevesi — Uluslararası bitkisel ve akupunktur v1.1","cadre.locked":"İçerik 5 € paketine ayrılmıştır.","cadre.unlock":"Çerçeveyi aç (5 €)",
  "help.eyebrow":"Sağlığa erişim","help.title":"Doğru kişiyi bul","help.notice":"Konum isteğe bağlıdır ve izninizi gerektirir. Çalışma saatleri OpenStreetMap'ten gelir ve eksik olabilir.",
  "help.locate":"Beni konumlandır","help.pharm":"Yakındaki eczaneler","help.doctor":"Yakındaki doktorlar","help.hospital":"Hastaneler / acil","help.service":"Şehir veya adrese göre ara",
- "help.pharm1":"Eczane","help.doctor1":"Doktor / sağlık merkezi","help.hospital1":"Hastane / acil","help.search":"Haritada ara","help.emergency":"Acil numaralar","help.country":"Ülke",
+ "help.pharm1":"Eczane","help.doctor1":"Doktor / sağlık merkezi","help.hospital1":"Hastane / acil","help.search":"🔎 Ara (yakınımda veya şehir)","help.emergency":"Acil numaralar","help.country":"Ülke",
  "help.placePlaceholder":"Örn. Saint-Étienne",
  "footer.legal":"Eğitim amaçlı prototip. Medical Traveler tıbbi bir cihaz değildir. İçerik doğrulanmalı ve çeviriler yayından önce gözden geçirilmelidir.",
  "sec.douleur":"Ağrı","sec.fievre":"Ateş ve enfeksiyon","sec.digestion":"Sindirim","sec.respiration":"Solunum","sec.coeur":"Kalp ve dolaşım","sec.neuro":"Nöroloji","sec.grossesse":"Hamilelik ve jinekoloji","sec.antecedents":"Tıbbi geçmiş","sec.allergies":"Alerjiler","sec.medicaments":"İlaçlar","sec.mode":"Yaşam tarzı","sec.urgences":"Acil ve güvenlik",
@@ -1674,7 +1680,6 @@ async function renderRadar(top){
   const svg = document.getElementById("radar");
   if (!svg || !MTC_ELEMENTS) return;
   const elements = await Promise.all(MTC_ELEMENTS.map(e=>uiTr(e)));
-  if (mtcRenderVersion !== 0) {} /* pas de blocage : le radar suit la langue */
   const mapping = {Bois:"stagQi", Feu:"chaleur", Terre:"qi", "Métal":"videSang", Eau:"yin"};
   const vals = MTC_ELEMENTS.map(e=>{
     const k = mapping[e];
@@ -1768,18 +1773,83 @@ document.getElementById("btnAnalyse")?.addEventListener("click", ()=>{
 /* ============================================================
    AIDE & URGENCES
    ============================================================ */
+/* ===== Recherche mondiale : Nominatim (géocodage) + Overpass (POI) ===== */
+let lastPos = null;
+async function geocode(q){
+  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q), {headers:{"Accept-Language":LANG}});
+  const d = await r.json();
+  return d[0] ? {lat:+d[0].lat, lon:+d[0].lon, name:d[0].display_name} : null;
+}
+async function findPOI(type, lat, lon){
+  const tags = {pharmacy:"amenity=pharmacy", doctor:"amenity=doctors", hospital:"amenity=hospital"};
+  const q = `[out:json][timeout:25];nwr[${tags[type]}](around:3000,${lat},${lon});out center 30;`;
+  const r = await fetch("https://overpass-api.de/api/interpreter", {method:"POST", body:"data="+encodeURIComponent(q)});
+  const d = await r.json();
+  return (d.elements||[]).map(e=>{
+    const la = e.lat ?? (e.center && e.center.lat), lo = e.lon ?? (e.center && e.center.lon);
+    const name = (e.tags && (e.tags.name || e.tags["name:en"])) || (LANG==="fr" ? "(sans nom)" : "(no name)");
+    const addr = [e.tags && e.tags["addr:housenumber"], e.tags && e.tags["addr:street"], e.tags && e.tags["addr:city"]].filter(Boolean).join(" ");
+    const phone = (e.tags && (e.tags.phone || e.tags["contact:phone"] || e.tags["emergency:phone"])) || "";
+    return {name, addr, phone, la, lo};
+  }).filter(x=>x.la);
+}
+function poiDist(lat1,lon1,lat2,lon2){
+  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function renderPOI(list, lat, lon){
+  const box = document.getElementById("geoResults"); if (!box) return;
+  if (!list.length){ box.innerHTML = `<p class="notice">—</p>`; return; }
+  box.innerHTML = list.slice(0,12).map(p=>{
+    const km = poiDist(lat,lon,p.la,p.lo);
+    return `<div class="card" style="padding:12px">
+      <strong>${esc(p.name)}</strong> <span class="tag">${km.toFixed(1)} km</span>
+      ${p.addr?`<div class="notice">${esc(p.addr)}</div>`:""}
+      ${p.phone?`<div class="notice">☎ ${esc(p.phone)}</div>`:""}
+      <a class="secondary" style="display:inline-block;margin-top:6px;text-decoration:none;padding:8px 12px;border-radius:10px"
+         target="_blank" rel="noopener"
+         href="https://www.openstreetmap.org/directions?from=${lat},${lon}&to=${p.la},${p.lo}">
+         🧭 ${LANG==="fr"?"Itinéraire":"Directions"}</a>
+    </div>`;
+  }).join("");
+}
+async function places(){
+  const st = document.getElementById("geoStatus"), er = document.getElementById("geoError");
+  const type = (document.getElementById("service")||{}).value || "pharmacy";
+  if (er) er.textContent = "";
+  try {
+    let pos = lastPos;
+    if (!pos){
+      const place = ((document.getElementById("place")||{}).value || "").trim();
+      if (!place){
+        if (er) er.textContent = LANG==="fr" ? "📍 Autorisez la géolocalisation (bouton « Me localiser ») ou saisissez une ville." : "📍 Allow geolocation (the “Locate me” button) or type a city.";
+        return;
+      }
+      pos = await geocode(place);
+      if (!pos){ if (er) er.textContent = LANG==="fr" ? "⚠️ Adresse introuvable." : "⚠️ Address not found."; return; }
+    }
+    if (st) st.textContent = LANG==="fr" ? "⏳ Recherche en cours… cela peut prendre de quelques secondes à 2-3 minutes." : "⏳ Searching… this can take from a few seconds to 2-3 minutes.";
+    const list = await findPOI(type, pos.lat, pos.lon);
+    renderPOI(list, pos.lat, pos.lon);
+    if (st) st.textContent = "";
+  } catch(e){
+    if (st) st.textContent = "";
+    if (er) er.textContent = LANG==="fr" ? "⚠️ Recherche en ligne indisponible. Vérifiez votre connexion." : "⚠️ Online search unavailable. Check your connection.";
+  }
+}
 document.getElementById("btnLocate")?.addEventListener("click", ()=>{
   const status = document.getElementById("geoStatus"), error = document.getElementById("geoError"), results = document.getElementById("geoResults");
-  if (!navigator.geolocation){ if (error) error.textContent = "Géolocalisation non supportée."; return; }
+  if (!navigator.geolocation){ if (error) error.textContent = LANG==="fr" ? "Géolocalisation non supportée." : "Geolocation not supported."; return; }
   if (status) status.textContent = LANG==="fr" ? "Localisation en cours…" : "Locating…";
   navigator.geolocation.getCurrentPosition(pos=>{
-    if (status) status.textContent = LANG==="fr" ? "Position trouvée !" : "Position found!";
-    const { latitude:lat, longitude:lon } = pos.coords;
-    if (results) results.innerHTML = `<p class="notice">Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)} — <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}" target="_blank">OpenStreetMap</a></p>`;
+    lastPos = {lat: pos.coords.latitude, lon: pos.coords.longitude};
+    if (status) status.textContent = LANG==="fr" ? "Position trouvée ! Choisissez Pharmacie / Médecin / Hôpital puis « Rechercher »." : "Position found! Choose Pharmacy / Doctor / Hospital then “Search”.";
+    if (results) results.innerHTML = `<p class="notice">📍 ${lastPos.lat.toFixed(4)}, ${lastPos.lon.toFixed(4)} — <a href="https://www.openstreetmap.org/?mlat=${lastPos.lat}&mlon=${lastPos.lon}#map=16/${lastPos.lat}/${lastPos.lon}" target="_blank" rel="noopener">OpenStreetMap</a></p>`;
   }, err=>{
     if (status) status.textContent = "";
     if (error) error.textContent = err.message;
-  });
+  }, {enableHighAccuracy:true, timeout:15000});
 });
 
 const EMERGENCY = {
@@ -1803,12 +1873,7 @@ function renderEmergency(){
 }
 document.getElementById("country")?.addEventListener("change", renderEmergency);
 
-document.getElementById("searchPlace")?.addEventListener("click", ()=>{
-  const place = document.getElementById("place")?.value.trim();
-  if (!place) return;
-  const url = `https://www.openstreetmap.org/search?query=${encodeURIComponent(place)}`;
-  window.open(url, "_blank");
-});
+document.getElementById("searchPlace")?.addEventListener("click", places);
 
 /* ============================================================
    CLAVIER VIRTUEL
@@ -1974,8 +2039,10 @@ document.addEventListener("click", (e)=>{
   const input = btn._kbTarget || (wrap ? wrap.querySelector("input, textarea") : null);
   if (!input) return;
   const id = btn.dataset.kb;
-  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG)) ? "sys" : LANG;
-  else kbLang = kbLang || "fr";
+  if (!kbLangManual){
+    if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG)) ? "sys" : LANG;
+    else kbLang = kbLang || "fr";
+  }
   openKb(input);
 });
 
@@ -2054,7 +2121,7 @@ window.APP_VERSION = window.APP_VERSION || "1.0.0";
    "help.notice":"位置情報は任意で、許可が必要です。営業時間はOpenStreetMap由来で不完全な場合があります。",
    "help.locate":"現在地を取得","help.service":"都市または住所で検索",
    "help.pharm1":"薬局","help.doctor1":"医師／保健センター","help.hospital1":"病院／救急",
-   "help.search":"地図で検索","help.emergency":"緊急番号","help.country":"国","help.placePlaceholder":"例：サンテティエンヌ",
+   "help.search":"🔎 検索（現在地または入力した都市）","help.emergency":"緊急番号","help.country":"国","help.placePlaceholder":"例：サンテティエンヌ",
    "footer.legal":"教育用プロトタイプ。Medical Travelerは医療機器ではありません。内容の確認と翻訳の校閲が必要です。",
    "sec.douleur":"痛み","sec.fievre":"発熱と感染","sec.digestion":"消化","sec.respiration":"呼吸","sec.coeur":"心臓と循環","sec.neuro":"神経","sec.grossesse":"妊娠・婦人科","sec.antecedents":"既往歴","sec.allergies":"アレルギー","sec.medicaments":"薬","sec.mode":"生活習慣","sec.urgences":"緊急と安全",
    "q.douleur.zone":"どこが痛みますか？","q.douleur.duree":"いつからですか？","q.douleur.intensite":"痛みの強さ（0〜10）","q.douleur.type":"痛みの種類","q.douleur.irradiation":"痛みは広がりますか？","q.douleur.aggrave":"何で悪化しますか？","q.douleur.soulage":"何で楽になりますか？","q.douleur.evol":"経過",
@@ -2080,6 +2147,12 @@ window.APP_VERSION = window.APP_VERSION || "1.0.0";
 const MTX_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 System (中文 日本語 한국어…)"};
 function kbPick(l){ return (typeof KB_LAYOUTS !== "undefined" && KB_LAYOUTS[l]) ? l : "sys"; }
 kbLang = kbPick(LANG);
+/* Choix manuel de langue du clavier : mémorisé ( champ et ouverture suivantes ) */
+let kbLangManual = false;
+try {
+  const savedKbLang = localStorage.getItem("mt-kb-lang");
+  if (savedKbLang){ kbLang = kbPick(savedKbLang); kbLangManual = true; }
+} catch(e){}
 
 function kbSetMode(el){
   try {
@@ -2159,11 +2232,13 @@ document.addEventListener("input", e=>{ if (kbVisible && e.target === kbTarget) 
 
 function openKb(input){
   if (kbTarget && kbTarget !== input) kbRelease(kbTarget);
-  /* Phrase médecin : clavier = langue du patient */
-  if (input.id === "phraseFree" || (input.dataset && input.dataset.q)){
-    const pl = document.getElementById("phrasePatientLang");
-    kbLang = kbPick((pl && pl.value) || LANG);
-  } else if (!MTX_NAMES[kbLang]) kbLang = kbPick(LANG);
+  /* Phrase médecin : clavier = langue du patient — sauf si l'utilisateur a choisi sa langue */
+  if (!kbLangManual){
+    if (input.id === "phraseFree" || (input.dataset && input.dataset.q)){
+      const pl = document.getElementById("phrasePatientLang");
+      kbLang = kbPick((pl && pl.value) || LANG);
+    } else if (!MTX_NAMES[kbLang]) kbLang = kbPick(LANG);
+  }
   kbTarget = input; kbVisible = true; kbSel = kbSelFor(input);
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
   input.classList.add("kb-active");
@@ -2215,6 +2290,8 @@ function kbPanelClick(e){
   if (b.id === "kbClose"){ closeKb(); return; }
   if (b.dataset.kl){
     kbLang = b.dataset.kl;
+    kbLangManual = true;
+    try { localStorage.setItem("mt-kb-lang", kbLang); } catch(_){}
     if (kbTarget){ kbSetMode(kbTarget); if (kbLang === "sys"){ try { kbTarget.focus({preventScroll:true}); } catch(_){} } }
     renderKb(); return;
   }
@@ -2311,7 +2388,7 @@ const NOTICE = {
 fr:{title:"Notice d'utilisation et confidentialité",
  sections:[
  ["1. À quoi sert Medical Traveler",
-  "<p>Medical Traveler vous aide à décrire une situation de santé, à préparer une phrase à montrer à un professionnel de santé dans sa langue, à explorer des repères culturels de médecine traditionnelle chinoise (MTC), à trouver des lieux de soins et, dans des situations délicates hors réseau, à communiquer un minimum avec les habitants : quelques mots suffisent souvent pour créer un lien et se faire comprendre, ce qui rassure les deux interlocuteurs.</p><p><strong>Ce n'est pas un dispositif médical.</strong> L'application ne pose aucun diagnostic, ne prescrit aucun traitement, ne donne aucune posologie et ne remplace ni un médecin, ni un pharmacien, ni les services d'urgence. Les contenus MTC, plantes et points sont éducatifs : un usage traditionnel n'est pas une preuve d'efficacité clinique, et une plante « naturelle » n'est pas forcément sûre. L'application ne donne aucune consigne de puncture.</p><p>Les traductions automatiques peuvent contenir des erreurs, notamment sur les termes médicaux : faites-les vérifier, surtout pour une décision importante.</p>"],
+  "<p>Medical Traveler vous aide à décrire une situation de santé, à préparer une phrase à montrer à un professionnel de santé dans sa langue, à explorer des repères culturels de médecine traditionnelle chinoise (MTC), à trouver des lieux de soins et, dans des situations délicates hors réseau, à communiquer un minimum avec les habitants : quelques mots suffisent souvent pour créer un lien et se faire comprendre, ce qui rassure les deux interlocuteurs.</p><p><strong>Ce n'est pas un dispositif médical.</strong> L'application ne pose aucun diagnostic, ne prescrit aucun traitement, ne donne aucune posologie et ne remplace ni un médecin, ni un pharmacien, ni les services d'urgence. Les contenus MTC, plantes et points sont éducatifs : un usage traditionnel n'est pas une preuve d'efficacité clinique, et une plante « naturelle » n'est pas forcément sûre. L'application ne donne aucune consigne de poncture.</p><p>Les traductions automatiques peuvent contenir des erreurs, notamment sur les termes médicaux : faites-les vérifier, surtout pour une décision importante.</p>"],
  ["2. Urgences",
   "<p>En cas de douleur thoracique, difficulté à respirer, perte de connaissance, convulsions, saignement abondant, confusion soudaine, faiblesse d'un côté du corps, trouble de la parole ou idées suicidaires, <strong>appelez immédiatement les urgences</strong> (onglet « Aide &amp; urgences » pour le numéro du pays). N'attendez pas une réponse de l'application.</p>"],
  ["3. Vos données : ce qui reste sur votre téléphone",
