@@ -8,7 +8,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1f6545">
 <title>Medical Traveler — Health & wellbeing in your language</title>
 <link rel="manifest" href="manifest.json">
@@ -149,7 +149,39 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .mt-box.mt-yellow{border-left:5px solid #f9a825;background:#fff8e1}
 .mt-box.mt-orange{border-left:5px solid #c77b1f;background:#fff3e0}
 [data-theme="dark"] .mt-box.mt-yellow{background:#2c2410}
+
 [data-theme="dark"] .mt-box.mt-orange{background:#2c1f10}
+
+/* Clavier mobile : le champ et son aperçu restent au-dessus du clavier natif */
+html{scroll-padding-bottom:35vh}
+body{--kb-safe-bottom:env(safe-area-inset-bottom,0px)}
+.kb-input input,.kb-input textarea,.folder-num input{scroll-margin-top:90px;scroll-margin-bottom:180px}
+#kbFloating{
+  position:fixed!important;left:8px!important;right:8px!important;
+  bottom:0;z-index:1000!important;margin:0!important;
+  padding:10px!important;border-radius:16px 16px 0 0!important;
+  max-height:min(56vh,480px);overflow:auto;
+  overscroll-behavior:contain;background:var(--card);
+  box-shadow:0 -8px 30px #0004!important;
+}
+#kbFloating .kb-preview{
+  min-height:38px;max-height:76px;overflow:auto;
+  padding:7px 10px;margin:6px 0;
+  border:2px solid var(--green);border-radius:10px;
+  background:var(--bg);font-size:16px;line-height:1.35;
+  white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;
+}
+#kbFloating .kb-preview:empty:before{content:attr(data-placeholder);color:var(--muted)}
+#kbFloating.kb-system{
+  max-height:26vh;overflow:auto;padding:8px 10px!important;
+}
+#kbFloating.kb-system .kb-chips{display:none}
+#kbFloating .kb-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#kbFloating .kb-head button{flex:0 0 auto}
+@media(max-width:620px){
+  #kbFloating{left:4px!important;right:4px!important;padding:8px!important}
+  #kbFloating.kb-system{max-height:22vh}
+}
 </style>
 </head>
 <body>
@@ -1375,49 +1407,138 @@ function kbEl(){
   el = document.createElement("div");
   el.id = "kbFloating";
   el.className = "kb-wrap card";
-  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;max-height:55vh;overflow:auto;box-shadow:0 -8px 30px #0003";
+  el.setAttribute("role","region");
+  el.setAttribute("aria-label","Clavier et aperçu de saisie");
   document.body.appendChild(el);
   return el;
 }
+function kbFieldLabel(){
+  if (!kbTarget) return "";
+  try {
+    if (kbTarget.id){
+      const l = document.querySelector('label[for="'+CSS.escape(kbTarget.id)+'"]');
+      if (l) return l.textContent.trim();
+    }
+  } catch(e){}
+  return (kbTarget.getAttribute("aria-label") || kbTarget.placeholder || "").trim();
+}
+function kbUpdatePreview(){
+  const p = document.getElementById("kbPreview");
+  if (!p || !kbTarget) return;
+  const value = kbTarget.value || "";
+  p.textContent = value || "";
+  p.dataset.placeholder = value ? "" : (kbTarget.placeholder || (LANG==="fr" ? "Votre texte apparaîtra ici…" : "Your text will appear here…"));
+  p.dir = "auto";
+}
+function kbSetTargetMode(){
+  if (!kbTarget) return;
+  try {
+    if (kbLang === "sys"){
+      kbTarget.removeAttribute("readonly");
+      kbTarget.removeAttribute("inputmode");
+      kbTarget.setAttribute("autocomplete","off");
+    } else {
+      kbTarget.setAttribute("readonly","readonly");
+      kbTarget.setAttribute("inputmode","none");
+    }
+  } catch(e){}
+}
+function kbLayout(){
+  const el = document.getElementById("kbFloating");
+  if (!el) return;
+  const vv = window.visualViewport;
+  const keyboardHeight = vv
+    ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+    : 0;
+  const nativeKeyboard = kbLang === "sys" && keyboardHeight > 80;
+  el.classList.toggle("kb-system", kbLang === "sys");
+  el.style.bottom = (nativeKeyboard ? keyboardHeight : 0) + "px";
+  const dockHeight = el.offsetHeight || 0;
+  if (nativeKeyboard) {
+    const visibleBottom = (vv.offsetTop + vv.height) - dockHeight - 10;
+    if (kbTarget) {
+      const r = kbTarget.getBoundingClientRect();
+      if (r.bottom > visibleBottom) window.scrollBy({top:r.bottom-visibleBottom+14,behavior:"auto"});
+      else if (r.top < vv.offsetTop + 8) window.scrollBy({top:r.top-vv.offsetTop-12,behavior:"auto"});
+    }
+    document.body.style.paddingBottom = "";
+  } else {
+    document.body.style.paddingBottom = (dockHeight + 18) + "px";
+    if (kbTarget) {
+      const r = kbTarget.getBoundingClientRect();
+      const visibleBottom = window.innerHeight - dockHeight - 12;
+      if (r.bottom > visibleBottom) window.scrollBy({top:r.bottom-visibleBottom+12,behavior:"auto"});
+    }
+  }
+}
+function kbEnsureVisible(){
+  if (!kbTarget) return;
+  const vv = window.visualViewport;
+  const dock = document.getElementById("kbFloating");
+  const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  const dockHeight = dock ? dock.offsetHeight : 0;
+  const limit = bottom - dockHeight - 12;
+  const r = kbTarget.getBoundingClientRect();
+  if (r.bottom > limit) window.scrollBy({top:r.bottom-limit+16,behavior:"auto"});
+  else if (vv && r.top < vv.offsetTop + 8) window.scrollBy({top:r.top-vv.offsetTop-12,behavior:"auto"});
+}
+window.addEventListener("resize", kbLayout, {passive:true});
+if (window.visualViewport){
+  window.visualViewport.addEventListener("resize", ()=>{kbLayout();setTimeout(kbEnsureVisible,80);},{passive:true});
+  window.visualViewport.addEventListener("scroll", kbLayout, {passive:true});
+}
+document.addEventListener("selectionchange", ()=>{if(kbVisible)kbUpdatePreview();});
+document.addEventListener("input", e=>{if(kbVisible && e.target===kbTarget)kbUpdatePreview();});
 
 function openKb(input){
+  if (!input) return;
+  if (kbTarget && kbTarget !== input){
+    try{kbTarget.removeAttribute("readonly");kbTarget.removeAttribute("inputmode");}catch(e){}
+  }
   kbTarget = input;
   kbVisible = true;
   kbSel = kbSelFor(input);
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
   input.classList.add("kb-active");
-  /* Bloque le clavier système tant que le clavier virtuel est ouvert */
-  try { input.setAttribute("inputmode","none"); input.setAttribute("readonly","readonly"); } catch(e){}
+  kbSetTargetMode();
   renderKb();
-  setTimeout(()=>{
-    try { input.focus({preventScroll:true}); } catch(e){ try { input.focus(); } catch(e2){} }
-    /* Garde le champ visible au-dessus du clavier virtuel, même après scroll */
-    try { input.scrollIntoView({block:"center", behavior:"smooth"}); } catch(e){}
-  }, 50);
+  if (kbLang === "sys"){
+    /* Laisser le clavier natif s'ouvrir, puis remonter le champ au-dessus */
+    try{input.focus({preventScroll:true});}catch(e){try{input.focus();}catch(e2){}}
+    setTimeout(()=>{kbLayout();kbEnsureVisible();},100);
+    setTimeout(()=>{kbLayout();kbEnsureVisible();},350);
+  } else {
+    try{input.blur();}catch(e){}
+    setTimeout(()=>{kbLayout();kbEnsureVisible();},60);
+  }
 }
-
 function closeKb(){
   kbVisible = false;
   kbSel = null;
-  if (kbTarget){ try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); } catch(e){} }
+  if (kbTarget){
+    try{kbTarget.removeAttribute("readonly");kbTarget.removeAttribute("inputmode");}catch(e){}
+  }
   kbTarget = null;
   const el = document.getElementById("kbFloating");
   if (el) el.remove();
+  document.body.style.paddingBottom = "";
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
 }
-
 function renderKb(){
   const el = kbEl();
-  const lang = kbLang === "sys" ? "en" : kbLang;
+  const sys = kbLang === "sys";
+  const lang = sys ? "en" : kbLang;
   const rows = KB_LAYOUTS[lang] || KB_LAYOUTS.en;
   const up = c => kbShift ? c.toUpperCase() : c;
   el.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <div class="kb-head">
       <strong style="font-size:14px">⌨ ${esc(KB_NAMES[kbLang]||kbLang)}</strong>
-      <button type="button" id="kbClose" class="secondary" style="padding:4px 10px;font-size:13px">✕</button>
+      <button type="button" id="kbClose" class="secondary" style="padding:4px 10px">✕</button>
     </div>
+    <div class="kb-label">${esc(kbFieldLabel())}</div>
+    <div id="kbPreview" class="kb-preview" dir="auto"></div>
     <div class="kb-chips">${Object.keys(KB_NAMES).map(k=>`<button type="button" data-kl="${k}" class="${kbLang===k?"on":""}">${esc(KB_NAMES[k])}</button>`).join("")}</div>
-    ${kbLang==="sys" ? `<p class="notice" style="margin:8px 0">${LANG==="fr"?"Utilisez le clavier de votre téléphone.":"Use your phone keyboard."}</p>` : `
+    ${sys ? `<p class="notice" style="margin:4px 0">${LANG==="fr"?"Saisissez avec le clavier de votre téléphone. Le champ reste visible au-dessus du clavier.":"Type with your phone keyboard. The input stays visible above it."}</p>` : `
     <div class="kb-rows">
       <div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
       ${rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}">${esc(up(k))}</button>`).join("")}</div>`).join("")}
@@ -1428,44 +1549,49 @@ function renderKb(){
         <button type="button" data-a="nl">↵</button>
         <button type="button" data-a="bs">⌫</button>
       </div>
-    </div>`}
-  `;
-  el.querySelectorAll("[data-kl]").forEach(b=>{
-    b.addEventListener("click", ()=>{
-      kbLang = b.dataset.kl;
-      if (kbLang === "sys" && kbTarget){
-        /* Rend le champ saisissable au clavier du téléphone */
-        try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); kbTarget.focus({preventScroll:true}); } catch(e){ try { kbTarget.focus(); } catch(e2){} }
-      }
-      renderKb();
-    });
+    </div>`}`;
+  kbUpdatePreview();
+  el.querySelectorAll("[data-kl]").forEach(b=>b.addEventListener("click",()=>{
+    kbLang=b.dataset.kl;
+    kbSetTargetMode();
+    renderKb();
+    if(kbLang==="sys" && kbTarget){
+      try{kbTarget.focus({preventScroll:true});}catch(e){try{kbTarget.focus();}catch(e2){}}
+      setTimeout(()=>{kbLayout();kbEnsureVisible();},100);
+    } else if(kbTarget){try{kbTarget.blur();}catch(e){}}
+  }));
+  el.querySelector("#kbClose")?.addEventListener("click",closeKb);
+  el.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{
+    if(!kbTarget)return;
+    const k=b.dataset.k;
+    const start=kbTarget.selectionStart ?? kbTarget.value.length;
+    const end=kbTarget.selectionEnd ?? kbTarget.value.length;
+    kbTarget.value=kbTarget.value.slice(0,start)+k+kbTarget.value.slice(end);
+    try{kbTarget.setSelectionRange(start+k.length,start+k.length);}catch(e){}
+    kbTarget.dispatchEvent(new Event("input",{bubbles:true}));
+    kbUpdatePreview();
+    kbLayout();
+  }));
+  el.querySelector('[data-a="shift"]')?.addEventListener("click",()=>{kbShift=!kbShift;renderKb();});
+  el.querySelector('[data-a="nl"]')?.addEventListener("click",()=>{
+    if(!kbTarget)return;
+    const start=kbTarget.selectionStart ?? kbTarget.value.length;
+    const end=kbTarget.selectionEnd ?? kbTarget.value.length;
+    const k=kbTarget.tagName==="TEXTAREA"?"\n":" ";
+    kbTarget.value=kbTarget.value.slice(0,start)+k+kbTarget.value.slice(end);
+    try{kbTarget.setSelectionRange(start+k.length,start+k.length);}catch(e){}
+    kbTarget.dispatchEvent(new Event("input",{bubbles:true}));kbUpdatePreview();kbLayout();
   });
-  el.querySelector("#kbClose")?.addEventListener("click", closeKb);
-  el.querySelectorAll("[data-k]").forEach(b=>{
-    b.addEventListener("click", ()=>{
-      if (!kbTarget) return;
-      const k = b.dataset.k;
-      const start = kbTarget.selectionStart ?? kbTarget.value.length;
-      const end = kbTarget.selectionEnd ?? kbTarget.value.length;
-      kbTarget.value = kbTarget.value.slice(0,start) + k + kbTarget.value.slice(end);
-      kbTarget.selectionStart = kbTarget.selectionEnd = start + k.length;
-      kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
-      kbTarget.focus();
-    });
+  el.querySelector('[data-a="bs"]')?.addEventListener("click",()=>{
+    if(!kbTarget)return;
+    let start=kbTarget.selectionStart ?? kbTarget.value.length;
+    let end=kbTarget.selectionEnd ?? kbTarget.value.length;
+    if(start===end && start>0)start--;
+    kbTarget.value=kbTarget.value.slice(0,start)+kbTarget.value.slice(end);
+    try{kbTarget.setSelectionRange(start,start);}catch(e){}
+    kbTarget.dispatchEvent(new Event("input",{bubbles:true}));kbUpdatePreview();kbLayout();
   });
-  el.querySelector('[data-a="shift"]')?.addEventListener("click", ()=>{ kbShift = !kbShift; renderKb(); });
-  el.querySelector('[data-a="nl"]')?.addEventListener("click", ()=>{
-    if (!kbTarget) return;
-    kbTarget.value += "\n";
-    kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
-    kbTarget.focus();
-  });
-  el.querySelector('[data-a="bs"]')?.addEventListener("click", ()=>{
-    if (!kbTarget) return;
-    kbTarget.value = kbTarget.value.slice(0,-1);
-    kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
-    kbTarget.focus();
-  });
+  kbLayout();
 }
 
 document.addEventListener("click", (e)=>{
@@ -1475,7 +1601,7 @@ document.addEventListener("click", (e)=>{
   const input = btn._kbTarget || (wrap ? wrap.querySelector("input, textarea") : null);
   if (!input) return;
   const id = btn.dataset.kb;
-  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG)) ? "sys" : LANG;
+  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) ? "sys" : LANG;
   else kbLang = kbLang || "fr";
   openKb(input);
 });
