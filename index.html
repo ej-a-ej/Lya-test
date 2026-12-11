@@ -1,697 +1,1867 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<!-- ================================================================
+     Medical Traveler — Santé et bien-être dans votre langue
+     Copyright © 2026 E.J.A. Tous droits réservés.
+     Usage personnel et éducatif autorisé. Revente, republication et
+     utilisation commerciale interdites sans autorisation écrite.
+     ================================================================ -->
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f6545">
-<title>Medical Traveler</title>
-<!-- Medical Traveler - Copyright 2026 E.J.A. Usage personnel et éducatif autorisé. -->
+<title>Medical Traveler — Health & wellbeing in your language</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f6545'/%3E%3Cpath d='M13 18h10l9 15 9-15h10v29H41V33l-9 14-9-14v14H13z' fill='white'/%3E%3C/svg%3E">
+<script>
+try{
+  var _mtl = localStorage.getItem("medical-traveler-language");
+  if (_mtl){
+    document.documentElement.lang = _mtl;
+    document.documentElement.dir = (_mtl === "ar" || _mtl === "ur" || _mtl === "fa") ? "rtl" : "ltr";
+    document.documentElement.setAttribute("data-mtpre","1");
+    setTimeout(function(){ try{ document.documentElement.removeAttribute("data-mtpre"); }catch(e){} }, 2500);
+  }
+}catch(e){}
+</script>
 <style>
+html[data-mtpre] body{visibility:hidden}
 :root{--bg:#f4f7f4;--ink:#17251e;--muted:#66766d;--green:#246b49;--soft:#e7f2eb;--line:#dce6df;--card:#fff;--red:#a93232;--shadow:0 10px 30px #173a2410}
-[data-theme=dark]{--bg:#0f1712;--ink:#e0e8e2;--muted:#8a9a90;--green:#4a9e6e;--soft:#1a2e22;--line:#2a3e30;--card:#1a241e;--red:#d45a5a;--shadow:0 10px 30px #00000040}
+[data-theme="dark"]{--bg:#0f1712;--ink:#e0e8e2;--muted:#8a9a90;--green:#4a9e6e;--soft:#1a2e22;--line:#2a3e30;--card:#1a241e;--red:#d45a5a;--shadow:0 10px 30px #00000040}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .shell{max-width:960px;margin:auto;padding:18px 16px 90px}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0 14px}
-.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#174f38,#2d8a60);color:#fff;display:grid;place-items:center;font-weight:900}
-.brand{flex:1;min-width:150px}.brand strong{display:block;font-size:20px}.brand small{color:var(--muted)}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0 18px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#174f38,#2d8a60);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:-.8px;box-shadow:0 5px 14px #174f3830;border:1px solid #ffffff35}
+.brand{flex:1;min-width:150px}
+.brand strong{display:block;font-size:20px}
+.brand small{color:var(--muted)}
 select,input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
-header select{width:auto;max-width:170px}
+header select{width:auto;max-width:190px}
 .icon-btn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-h1{font-size:clamp(22px,5vw,32px);margin:0 0 8px}h2{font-size:19px;margin:0 0 8px}
-.hero{padding:20px;border-radius:22px;background:var(--soft);border:1px solid var(--line);margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin:12px 0}
+h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+h3{font-size:16px;margin:16px 0 6px}
+.hero{padding:22px;border-radius:22px;background:var(--soft);border:1px solid var(--line);margin-bottom:14px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:var(--green);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:12px 0}
 .card.emergency{border-left:5px solid var(--red)}
-.notice{font-size:13px;color:var(--muted)}.error{color:var(--red)}
+.notice{font-size:13px;color:var(--muted);line-height:1.5}
+.error{color:var(--red)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.shell{padding:12px 10px 80px}}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:15px;text-align:left;min-height:110px}
+.tile:hover{border-color:var(--green)}
+.tile .ico{font-size:22px;display:block;margin-bottom:7px}
+.tile small{display:block;color:var(--muted);margin-top:4px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;position:sticky;top:0;background:var(--bg);z-index:5}
-.tab{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;white-space:nowrap}
-.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
-.panel{display:none}.panel.active{display:block}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 13px;white-space:nowrap}
+.tab.active{background:#1f6545;color:#fff;border-color:#1f6545}
+.panel{display:none}
+.panel.active{display:block}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
-.primary{background:var(--green);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:700;text-align:center;display:block;text-decoration:none;width:100%}
-.secondary{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:700}
-.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;border-radius:14px;padding:14px;width:100%;text-align:left;font-weight:700}
-[data-theme=dark] .danger{background:#2c1a1a}
-.sec-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin:20px 0 2px}
-.q{margin:10px 0}.q>span{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
-.row-kb{display:flex;gap:6px;align-items:stretch}.row-kb>*:first-child{flex:1}
-.kbbtn{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:18px}
-.res{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:var(--bg)}
-.res p{margin:8px 0}.res .src{color:var(--muted);font-size:14px}
-.blk{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
-.blk .top{display:flex;gap:6px;margin-bottom:6px}
+button.primary,a.primary{background:#216846;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:700;text-align:center;display:block;text-decoration:none}
+button.secondary{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:700}
+button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;border-radius:14px;padding:14px;width:100%;text-align:left}
+.full{width:100%;margin-top:12px}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.choice{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px;font-size:14px;font-weight:400}
+.choice input{width:auto;accent-color:var(--green)}
+.result-box{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:var(--bg)}
+.result-rouge{border-color:var(--red);background:#fff1f0}
+.result-orange{border-color:#c77b1f}
+.result-vert{border-color:var(--green)}
+[data-theme="dark"] .result-rouge,[data-theme="dark"] button.danger{background:#2c1a1a}
+.lvl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin:20px 0 2px}
+.tag{display:inline-block;background:var(--soft);color:var(--green);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.result-box ul{margin:4px 0 4px 18px;padding:0}
+.footer{font-size:12px;color:var(--muted);line-height:1.5;padding:14px 4px}
+.compare{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.compare th,.compare td{border:1px solid var(--line);padding:8px;text-align:left}
+.compare th{background:var(--soft)}
+.yy-bar{height:22px;border-radius:99px;background:#ddd;overflow:hidden;border:1px solid var(--line)}
+.yy-bar>div{height:100%;background:linear-gradient(90deg,#1f6545,#4a9e6e);width:50%}
+[dir="rtl"] .shell{text-align:right}
+[dir="rtl"] .emergency{border-left:0;border-right:5px solid var(--red)}
+@media(max-width:620px){.shell{padding:12px 10px 80px}.grid,.choice-grid{grid-template-columns:1fr}.card{padding:15px}.hero{padding:18px}}
 .hide{display:none!important}
-.gate{position:fixed;inset:0;background:var(--bg);z-index:100;overflow:auto;padding:24px 16px;text-align:center}
-.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:16px auto}
-.gate-grid button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px 10px;font-size:18px;font-weight:700}
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:90;overflow:auto;padding:18px}
-.big{font-size:24px;line-height:1.45}.big small{display:block;font-size:15px;color:var(--muted);margin-bottom:14px}
-.alert{background:#fff1f0;border:2px solid var(--red);border-radius:12px;padding:12px;margin:10px 0;font-weight:700;color:#a93232}
-.banner{background:#fff3e0;border:2px solid #ef6c00;border-radius:12px;padding:10px;margin:8px 0;font-weight:700;color:#7a3b00}
-.poi{padding:12px}.poi a{display:inline-block;margin-top:6px;text-decoration:none;padding:8px 12px}
-/* Clavier virtuel + aperçu */
-#kbFloating{position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;margin:0;box-shadow:0 -8px 30px #0003;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
-.kb-head{display:flex;justify-content:space-between;align-items:center}
-.kb-label{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800;margin-top:4px}
-.kb-preview{min-height:44px;max-height:96px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:18px;padding:8px 10px;border:2px solid var(--green);border-radius:12px;background:var(--bg);margin:4px 0}
-.kb-preview .ph{color:var(--muted)}
-.kb-caret{display:inline-block;width:2px;height:1.1em;background:var(--green);vertical-align:text-bottom;animation:kbb 1s steps(1) infinite}
-@keyframes kbb{50%{opacity:0}}
-.kb-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
-.kb-chips button{white-space:nowrap;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px}
-.kb-chips button.on{background:var(--green);color:#fff}
-.kb-rows .row{display:flex;gap:4px;margin:4px 0;direction:ltr}
-.kb-rows .row button{flex:1;min-width:0;padding:11px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:16px}
-.kb-rows .row .wide{flex:4}.kb-rows .row button.on{background:var(--green);color:#fff}
-.kb-active{outline:3px solid var(--green)}
-[dir=rtl] .shell{text-align:right}
-@media print{body>*:not(#docView){display:none!important}#docView{position:static;overflow:visible}#docView button{display:none}}
+.big{font-size:24px;line-height:1.45}
+.big small{display:block;font-size:15px;color:var(--muted);margin-bottom:14px}
+.alert{background:var(--redbg,#fff1f0);border:2px solid var(--red,#a93232);border-radius:12px;padding:12px;margin:10px 0}
+.choice{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px;margin:6px 0;font-weight:400}
+.choice input{width:auto}
+
+/* ===== Ma carte (dossiers) ===== */
+.folder{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.folder.on{border-color:var(--green);box-shadow:0 0 0 2px var(--soft)}
+.folder-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.folder-top select{width:auto;padding:8px}
+.folder-top .name{flex:1;min-width:120px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.folder-notes{margin-top:8px;min-height:44px;padding:10px;border:1px dashed var(--line);border-radius:10px;white-space:pre-wrap;word-break:break-word;font-size:15px;background:var(--bg)}
+.folder-pos{margin-top:8px;font-size:13px;color:var(--muted)}
+.folder-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.folder-actions button{flex:1;min-width:120px}
+.folder-actions .gps{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-weight:700}
+.folder-actions .share{background:#216846;color:#fff;border:0;border-radius:10px;padding:9px 10px;font-weight:700}
+.folder-actions .pdf{background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-weight:700}
+.folder-actions .del{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;border-radius:10px;padding:9px 10px;font-weight:700;max-width:56px;flex:0 0 auto;min-width:56px}
+.folder-sub{display:flex;gap:6px;margin-top:6px}
+.folder-sub input{flex:1}
+.folder.pinned{border-color:var(--green)}
+.folder-nums{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.folder-num{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.folder-num select{width:auto;max-width:110px;padding:8px}
+.folder-num button{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card);font-weight:700}
+.folder-num button.sms{color:#17251e}
+.folder-num button.wa{color:#128C7E}
+.folder-actions .mini{max-width:44px;flex:0 0 auto;min-width:44px;background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-weight:700}
+.folder-actions .mini.on{background:var(--green);color:#fff;border-color:var(--green)}
+.folder.simple .t{font-size:12px;text-transform:uppercase;color:var(--green);font-weight:800;letter-spacing:1px}
+.folder.simple .n{font-size:26px;font-weight:800;margin:2px 0 8px}
+.simple-btns{display:grid;gap:8px;margin-top:10px}
+.simple-btns button.big{border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:800;width:100%;text-align:center}
+.simple-btns button.sms{background:#216846;color:#fff}
+.simple-btns button.wa{background:#128C7E;color:#fff}
+.folder-empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+
+/* Clavier virtuel */
+.kb-wrap{margin-top:8px}
+.kb-wrap .kb-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.kb-wrap .kb-chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;font-size:13px}
+.kb-wrap .kb-chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.kb-wrap .kb-rows .row{display:flex;gap:4px;justify-content:center;margin-top:5px;direction:ltr}
+.kb-wrap .kb-rows .row button{flex:1;min-width:0;max-width:44px;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:17px;padding:0}
+.kb-wrap .kb-rows .row button.wide{max-width:none;flex:2}
+.kb-wrap .kb-rows .row button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.kb-btn{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;margin-left:4px;height:32px;line-height:30px;cursor:pointer}
+.kb-active{border-color:var(--green)!important;box-shadow:0 0 0 2px var(--soft)}
+.kb-input{position:relative;display:flex;gap:4px;align-items:stretch}
+.kb-input input,.kb-input textarea{flex:1}
+.kb-active{border-color:var(--green)!important;box-shadow:0 0 0 3px var(--soft)!important;background:var(--card)!important}
+.kb-wrap .kb-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.kb-wrap .kb-chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;white-space:nowrap;font-size:13px}
+.kb-wrap .kb-chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.mt-doc{line-height:1.6}
+.mt-doc h2{margin-top:18px}
+.mt-box{border-radius:12px;padding:12px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
+.mt-box.mt-yellow{border-left:5px solid #f9a825;background:#fff8e1}
+.mt-box.mt-orange{border-left:5px solid #c77b1f;background:#fff3e0}
+[data-theme="dark"] .mt-box.mt-yellow{background:#2c2410}
+[data-theme="dark"] .mt-box.mt-orange{background:#2c1f10}
 </style>
 </head>
 <body>
-<div id="gate" class="gate hide"><h1>Choose your language</h1><div class="gate-grid" id="gateBtns"></div></div>
-<div id="docView" class="overlay hide"><div class="grid" style="margin-bottom:12px"><button id="docPrint" class="secondary">🖨 PDF</button><button id="docClose" class="secondary">✕</button></div><div id="docBody" class="big"></div></div>
-
+<div id="docView" class="overlay hide">
+  <button id="docClose" class="secondary">✕ Close</button>
+  <div id="docBody" class="big"></div>
+</div>
 <div class="shell">
+
 <header>
-  <div class="logo">MT</div>
-  <div class="brand"><strong>Medical Traveler</strong><small data-i18n="tagline"></small></div>
-  <select id="language" aria-label="Language"></select>
-  <button id="themeToggle" class="icon-btn" aria-label="Theme">🌙</button>
+  <div class="logo" aria-label="Medical Traveler logo">MT</div>
+  <div class="brand"><strong>Medical Traveler</strong><small data-i18n="tagline">Health & wellbeing, in your language</small></div>
+  <select id="language" aria-label="App language">
+    <option value="en" selected>English</option>
+    <option value="fr">Français</option>
+    <option value="es">Español</option>
+    <option value="ar">العربية</option>
+    <option value="ur">اردو (پاکستان)</option>
+    <option value="fa">فارسی</option>
+    <option value="zh">中文</option>
+    <option value="tr">Türkçe</option>
+    <option value="sw">Kiswahili</option>
+    <option value="pt">Português (BR)</option>
+    <option value="de">Deutsch</option>
+    <option value="ja">日本語</option>
+  </select>
+  <button id="themeToggle" class="icon-btn" aria-label="Thème">🌙</button>
 </header>
-<div id="netBanner" class="banner hide"></div>
-<nav class="tabs">
-  <button class="tab active" data-tab="comm" data-i18n="tab.phrase"></button>
-  <button class="tab" data-tab="carte" data-i18n="tab.carte"></button>
-  <button class="tab" data-tab="aide" data-i18n="tab.help"></button>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="carte" data-i18n="tab.carte">Ma carte</button>
+  <button class="tab" data-tab="comm" data-i18n="tab.phrase">Phrase médecin</button>
+  <button class="tab" data-tab="mtc" data-i18n="tab.mtc">MTC</button>
+  <button class="tab" data-tab="aide" data-i18n="tab.help">Aide & urgences</button>
+  <button class="tab" data-tab="notice" data-i18n="tab.notice">Notice</button>
 </nav>
 <main>
-<section id="comm" class="panel active">
-  <div class="hero"><h1 data-i18n="phrase.title"></h1><p class="notice" data-i18n="phrase.notice"></p></div>
-  <div class="card"><div class="grid">
-    <div><label for="phrasePatientLang" data-i18n="phrase.patientLang"></label><select id="phrasePatientLang"></select></div>
-    <div><label for="phraseDoctorLang" data-i18n="phrase.doctorLang"></label><select id="phraseDoctorLang"></select></div>
-  </div><button id="btnSwap" class="secondary" style="margin-top:10px">⇄</button></div>
+
+<!-- ============ MA CARTE ============ -->
+<section id="carte" class="panel active">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="carte.eyebrow">Ma carte voyageur</p>
+    <h1 data-i18n="carte.title">Ma carte</h1>
+    <p class="notice" data-i18n="carte.notice">Créez un dossier par lieu ou par besoin : hôtel, adresse, boutique, point de rendez-vous, groupe… Enregistrez la position GPS, ajoutez des notes, partagez-la par WhatsApp/SMS, ou imprimez-la en PDF.</p>
+    <p class="notice" data-i18n="carte.offline">🔒 Enregistré uniquement sur ce téléphone. Fonctionne hors ligne. Seul le partage de position nécessite un envoi (WhatsApp/SMS).</p>
+  </div>
   <div class="card">
-    <div id="phraseSections"></div>
-    <label for="phraseFree" data-i18n="phrase.free"></label>
-    <div class="row-kb"><textarea id="phraseFree" rows="3" data-i18n-ph="phrase.freePh"></textarea><button type="button" class="kbbtn" data-kb="phraseFree" aria-label="Keyboard">⌨</button></div>
-    <div class="grid" style="margin-top:12px">
-      <button id="btnPhrase" class="primary" data-i18n="phrase.create"></button>
-      <button id="btnDictate" class="secondary hide">🎤</button>
+    <div id="folders"></div>
+    <button type="button" class="secondary full" id="addFolder" data-i18n="carte.add">＋ Ajouter un dossier</button>
+    <button type="button" class="secondary full" id="simpleMode">👶 Mode simple</button>
+    <button type="button" class="primary full" id="pdfCarte" data-i18n="carte.pdf">📄 Télécharger le PDF de ma carte</button>
+    <div id="carteMsg" class="notice"></div>
+  </div>
+</section>
+
+<!-- ============ PHRASE MÉDECIN ============ -->
+<section id="comm" class="panel">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="phrase.eyebrow">Communication</p>
+    <h1 data-i18n="phrase.title">Phrase pour le médecin</h1>
+    <p class="notice" data-i18n="phrase.notice">Répondez aux questions utiles, puis obtenez une phrase claire dans les deux langues, l'une sous l'autre.</p>
+    <p class="notice" data-i18n="phrase.mergedNotice">Les questions sur la douleur, les symptômes, les antécédents, les allergies et les traitements sont regroupées ici. Votre résumé bilingue est prêt à être montré au professionnel de santé.</p>
+  </div>
+  <div class="card">
+    <p class="notice" data-i18n="phrase.languageHint">Choisissez la langue du patient et celle du professionnel de santé.</p>
+    <div class="grid">
+      <div>
+        <label for="phrasePatientLang" data-i18n="phrase.patientLang">Ma langue</label>
+        <select id="phrasePatientLang"></select>
+      </div>
+      <div>
+        <label for="phraseDoctorLang" data-i18n="phrase.doctorLang">Langue du médecin</label>
+        <select id="phraseDoctorLang"></select>
+      </div>
     </div>
-    <div class="grid" style="margin-top:10px">
-      <button id="btnSpeakP" class="secondary">🔊 <span data-i18n="phrase.listenMe"></span></button>
-      <button id="btnSpeakD" class="secondary">🔊 <span data-i18n="phrase.listenDoc"></span></button>
-      <button id="btnShow" class="primary" data-i18n="phrase.show"></button>
-      <button id="btnShare" class="secondary" data-i18n="phrase.share"></button>
+    <button id="btnSwap" class="secondary" style="margin-top:8px"></button>
+  </div>
+  <div class="card">
+    <h2 data-i18n="phrase.title">Phrase for the doctor</h2>
+    <div id="phraseSections"></div>
+    <label for="phraseFree" data-i18n="phrase.free">Question personnelle (facultatif, une par ligne)</label>
+    <div class="kb-input">
+      <textarea id="phraseFree" rows="3" data-i18n-placeholder="phrase.freePlaceholder" placeholder="E.g. How long have you had this cough?"></textarea>
+      <button type="button" class="kb-btn" data-kb="phraseFree" title="⌨">⌨</button>
+    </div>
+    <div class="grid">
+      <button id="btnPhrase" class="primary" data-i18n="phrase.create">Créer ma phrase</button>
+      <button id="phraseSpeakPatient" class="secondary" data-i18n="phrase.speakPatient">🔊 Écouter ma langue</button>
+      <button id="phraseSpeakDoctor" class="secondary" data-i18n="phrase.speakDoctor">🔊 Écouter la traduction</button>
+    </div>
+    <div class="grid">
+      <button id="btnShowDoc" class="primary" data-i18n="phrase.show">👁 Montrer</button>
+      <button id="btnPdfPhrase" class="secondary" data-i18n="phrase.pdf">📄 PDF</button>
     </div>
     <div id="phraseStatus" class="notice"></div>
-    <div id="phraseResult"></div>
+    <div id="phraseResultat"></div>
   </div>
 </section>
 
-<section id="carte" class="panel">
-  <div class="hero"><h1 data-i18n="carte.title"></h1><p class="notice" data-i18n="carte.notice"></p></div>
-  <div id="carteBox"></div>
-  <div class="grid">
-    <button id="cAdd" class="secondary" data-i18n="carte.add"></button>
-    <button id="cImport" class="secondary" data-i18n="carte.import"></button>
-    <button id="cShow" class="primary" data-i18n="phrase.show"></button>
-    <button id="cPdf" class="secondary" data-i18n="carte.pdf"></button>
-  </div>
-  <p id="cMsg" class="notice"></p>
-</section>
-
-<section id="aide" class="panel">
-  <div class="hero"><h1 data-i18n="help.title"></h1><p class="notice" data-i18n="help.notice"></p></div>
-  <div class="card">
-    <button id="btnLocate" class="primary" data-i18n="help.locate"></button>
-    <div id="geoStatus" class="notice"></div><div id="geoError" class="notice error"></div>
-    <div class="grid" style="margin-top:10px">
-      <button class="secondary" data-type="pharmacy" data-i18n="help.pharm"></button>
-      <button class="secondary" data-type="doctor" data-i18n="help.doctor"></button>
-      <button class="secondary" data-type="hospital" data-i18n="help.hospital"></button>
-    </div>
-    <label for="place" data-i18n="help.city"></label>
-    <div class="row-kb"><input id="place" data-i18n-ph="help.cityPh"><button type="button" class="kbbtn" data-kb="place">⌨</button></div>
-    <button id="searchPlace" class="primary" style="margin-top:10px" data-i18n="help.search"></button>
-    <select id="service" style="margin-top:10px"><option value="pharmacy">Pharmacie / Pharmacy</option><option value="doctor">Médecin / Doctor</option><option value="hospital">Hôpital / Hospital</option></select>
-    <div id="geoResults"></div>
+<!-- ============ MTC ============ -->
+<section id="mtc" class="panel">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="mtc.eyebrow">Espace MTC</p>
+    <h1 data-i18n="mtc.title">Exploration interactive de la MTC</h1>
+    <p class="notice" data-i18n="mtc.notice">Ce questionnaire explore des repères traditionnels et culturels. Il ne constitue pas un diagnostic, un traitement ou une recommandation médicale.</p>
   </div>
   <div class="card emergency">
-    <h2 data-i18n="help.emergency"></h2>
-    <label for="country" data-i18n="help.country"></label>
-    <select id="country"><option value="INT">International</option><option value="FR">France</option><option value="SN">Sénégal</option><option value="MA">Maroc</option><option value="ML">Mali</option><option value="CI">Côte d'Ivoire</option><option value="CM">Cameroun</option><option value="TR">Türkiye</option><option value="KE">Kenya</option><option value="TZ">Tanzania</option><option value="DE">Deutschland</option><option value="ES">España</option><option value="BR">Brasil</option><option value="JP">日本</option><option value="CN">中国</option></select>
-    <div id="emergencyNumbers"></div>
+    <strong data-i18n="mtc.before">Avant de continuer</strong>
+    <p class="notice" data-i18n="mtc.beforeText">En cas de douleur thoracique, difficulté à respirer, perte de connaissance, saignement, confusion, pouls irrégulier ou idées suicidaires, consultez sans attendre ou appelez les urgences.</p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="mtc.qTitle">Questionnaire MTC (23 questions)</h2>
+    <div id="questionsMtc"></div>
+    <button id="btnMtc" class="primary full" data-i18n="mtc.btn">Voir mes repères exploratoires</button>
+    <div id="mtcResultat"></div>
+  </div>
+  <div class="card" id="mtcVisual">
+    <h2 data-i18n="mtc.visualTitle">Visualisation</h2>
+    <div class="grid">
+      <div id="radarBox"><svg id="radar" viewBox="0 0 300 300" width="100%" height="300"></svg></div>
+      <div id="yinYangBox">
+        <p class="notice" data-i18n="mtc.yinYang">Équilibre Yin / Yang</p>
+        <div class="yy-bar"><div id="yyFill"></div></div>
+        <p class="notice"><span id="yyYin">Yin 50%</span> · <span id="yyYang">Yang 50%</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="mtc.payTitle">Analyse approfondie & pack 5 €</h2>
+    <p class="notice" data-i18n="mtc.payNotice">L'analyse approfondie structurée (cadre v1.3), les 15 fiches de plantes, les 15 fiches de points, le guide consultation et l'export PDF sont inclus dans le pack 5 €.</p>
+    <button id="btnAnalyse" class="primary full" data-i18n="mtc.analyseBtn">Générer mon analyse approfondie</button>
+    <div id="analyseResult"></div>
+  </div>
+  <div class="card" id="cadreCard">
+    <h2 data-i18n="cadre.title">Cadre d'analyse Medical Traveler — Herboristerie et acupuncture internationales v1.1</h2>
+    <div id="cadreLocked">
+      <p class="notice" data-i18n="cadre.locked">Contenu réservé au pack 5 €.</p>
+      <a class="primary full" href="https://buy.stripe.com/REMPLACER_PAR_VOTRE_LIEN" target="_blank" rel="noopener" data-i18n="cadre.unlock">Débloquer le cadre (5 €)</a>
+    </div>
+    <div id="cadreContent" hidden></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="mtc.refTitle">Repères traditionnels</h2>
+    <p class="notice" data-i18n="mtc.refText">Yin et Yang évoquent des dynamiques complémentaires. Le Qi décrit une notion traditionnelle de vitalité et de circulation. Les méridiens et les Cinq Mouvements sont des modèles symboliques, non des mesures médicales modernes.</p>
+    <p class="notice" data-i18n="mtc.refText2">Ces concepts ne permettent pas de déterminer un état de santé. Ne retardez jamais une consultation, un traitement prescrit ou un recours aux urgences.</p>
   </div>
 </section>
+
+<!-- ============ AIDE & URGENCES ============ -->
+<section id="aide" class="panel">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="help.eyebrow">Accès aux soins</p>
+    <h1 data-i18n="help.title">Trouver le bon interlocuteur</h1>
+    <p class="notice" data-i18n="help.notice">La géolocalisation est optionnelle et nécessite votre autorisation. Les horaires proviennent d'OpenStreetMap et peuvent être incomplets.</p>
+  </div>
+  <div class="card">
+    <button id="btnLocate" class="primary full" data-i18n="help.locate">Me localiser</button>
+    <div id="geoStatus" class="notice"></div>
+    <div id="geoError" class="notice error"></div>
+    <div id="geoResults"></div>
+    <label for="service" data-i18n="help.service">Recherche par ville ou adresse</label>
+    <select id="service">
+      <option value="pharmacy" data-i18n="help.pharm1">Pharmacie</option>
+      <option value="doctor" data-i18n="help.doctor1">Médecin / centre de santé</option>
+      <option value="hospital" data-i18n="help.hospital1">Hôpital / urgences</option>
+    </select>
+    <input id="place" data-i18n-placeholder="help.placePlaceholder" placeholder="E.g. Saint-Étienne">
+    <button id="searchPlace" class="primary full" data-i18n="help.search">Rechercher sur la carte</button>
+  </div>
+  <div class="card emergency">
+    <h2 data-i18n="help.emergency">Numéros d'urgence</h2>
+    <label for="country" data-i18n="help.country">Pays</label>
+    <select id="country">
+      <option value="FR">France</option><option value="SN">Sénégal</option><option value="MA">Maroc</option>
+      <option value="ML">Mali</option><option value="CI">Côte d'Ivoire</option><option value="CM">Cameroun</option>
+      <option value="TR">Turquie</option><option value="KE">Kenya</option><option value="TZ">Tanzanie</option>
+      <option value="INT">Autre international</option>
+    </select>
+    <div id="emergencyNumbers" class="notice"></div>
+  </div>
+</section>
+
+<!-- ============ NOTICE ============ -->
+<section id="notice" class="panel"></section>
+
 </main>
-<p class="notice" data-i18n="footer"></p>
+<p class="footer" data-i18n="footer.legal">Prototype éducatif. Medical Traveler n'est pas un dispositif médical. Les contenus doivent être vérifiés et les traductions relues avant toute diffusion.</p>
 </div>
+
+
+
 
 <script>
 "use strict";
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-const safe=fn=>{try{return fn()}catch(e){console.warn("MT",e)}};
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ============================================================
+   Medical Traveler — Ma carte (dossiers)
+   ============================================================ */
+const MT_CARD_KEY = "mt-card-v2";
 
-const LANGS=["fr","en","es","pt","de","tr","sw","ru","ar","fa","ur","zh","ja"];
-const LANGNAMES={fr:"Français",en:"English",es:"Español",pt:"Português BR",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",zh:"中文",ja:"日本語"};
-const RTL=["ar","ur","fa"];
-const VOICE={fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-BR",de:"de-DE",tr:"tr-TR",sw:"sw-KE",ru:"ru-RU",ar:"ar-SA",fa:"fa-IR",ur:"ur-PK",zh:"zh-CN",ja:"ja-JP"};
-const dirOf=l=>RTL.includes(l)?"rtl":"ltr";
-
-/* ---------- Interface (fr, en, ja natifs ; autres langues traduites en ligne et mises en cache) ---------- */
-const UI={
-fr:{tagline:"Santé et bien-être, dans votre langue","tab.phrase":"Phrase médecin","tab.carte":"Ma carte","tab.help":"Aide / urgences",
-"phrase.title":"Phrase pour le médecin","phrase.notice":"Répondez aux questions utiles, puis obtenez une phrase claire dans les deux langues.","phrase.patientLang":"Ma langue","phrase.doctorLang":"Langue du médecin","phrase.free":"Question personnelle (facultatif, une par ligne)","phrase.freePh":"Ex. Depuis quand avez-vous cette toux ?","phrase.create":"Créer ma phrase","phrase.listenMe":"Ma langue","phrase.listenDoc":"La traduction","phrase.show":"👁 Montrer","phrase.share":"Partager","phrase.copied":"Texte copié.","phrase.empty":"Répondez à au moins une question.","phrase.alert":"Une réponse peut indiquer une urgence. Appelez les secours.","phrase.src":"Phrase source","phrase.dst":"Traduction","phrase.wait":"Traduction en cours…",
-"carte.title":"Ma carte","carte.notice":"Préparez hôtel, adresse, téléphone, position et santé. Enregistré uniquement sur ce téléphone.","carte.add":"＋ Ajouter un dossier","carte.import":"Importer ma phrase santé","carte.pdf":"📄 PDF de la carte","carte.name":"Nom de la ligne","carte.use":"📍 Ma position","carte.empty":"Aucune ligne. Ajoutez-en une.","carte.noPhrase":"Créez d'abord une phrase dans l'onglet Phrase médecin.","carte.lang":"Langue du texte","carte.type":"Type","carte.lost":"Excusez-moi, je suis perdu. Pouvez-vous m'aider ?","carte.see":"Voir sur la carte","carte.call":"Appeler",
-"help.title":"Trouver le bon interlocuteur","help.notice":"La géolocalisation est optionnelle. Les données viennent d'OpenStreetMap et peuvent être incomplètes.","help.locate":"📍 Me localiser","help.pharm":"Pharmacies proches","help.doctor":"Médecins proches","help.hospital":"Hôpitaux / urgences","help.city":"Recherche par ville ou adresse","help.cityPh":"Ex. Saint-Étienne","help.search":"Rechercher","help.emergency":"Numéros d'urgence","help.country":"Pays","help.call":"Appeler les urgences","help.fire":"Pompiers","help.police":"Police","help.verify":"Vérifiez le numéro local avant de voyager.","help.wait":"Recherche en cours (quelques secondes à 2-3 minutes)…","help.gps":"Recherche du signal GPS…","help.needGeo":"Utilisez Me localiser ou saisissez une ville.","help.notFound":"Adresse introuvable.","help.offline":"Recherche en ligne indisponible.","help.none":"Aucun résultat.","help.route":"Itinéraire","help.denied":"Permission refusée.","help.timeout":"Délai dépassé.","help.unavail":"Position indisponible.",
-offline:"Hors ligne : traduction, recherche et dictée indisponibles. Les phrases déjà créées fonctionnent.",footer:"Prototype éducatif. Medical Traveler n'est pas un dispositif médical, ne diagnostique pas et ne remplace pas les urgences.","kb.title":"Clavier","kb.sysHint":"Tapez avec le clavier du téléphone : le texte s'affiche ci-dessus.","kb.sys":"📱 Système (中文 日本語 한국어…)"},
-en:{tagline:"Health and wellbeing, in your language","tab.phrase":"Doctor phrase","tab.carte":"My card","tab.help":"Help / emergency",
-"phrase.title":"Phrase for the doctor","phrase.notice":"Answer the useful questions to get a clear statement in both languages.","phrase.patientLang":"My language","phrase.doctorLang":"Doctor's language","phrase.free":"Personal question (optional, one per line)","phrase.freePh":"E.g. How long have you had this cough?","phrase.create":"Create my phrase","phrase.listenMe":"My language","phrase.listenDoc":"The translation","phrase.show":"👁 Show","phrase.share":"Share","phrase.copied":"Text copied.","phrase.empty":"Answer at least one question.","phrase.alert":"One answer may mean an emergency. Call emergency services.","phrase.src":"Source phrase","phrase.dst":"Translation","phrase.wait":"Translating…",
-"carte.title":"My card","carte.notice":"Prepare hotel, address, phone, location and health. Saved only on this phone.","carte.add":"＋ Add a folder","carte.import":"Import my health phrase","carte.pdf":"📄 Card PDF","carte.name":"Line name","carte.use":"📍 My location","carte.empty":"No lines yet. Add one.","carte.noPhrase":"First create a phrase in the Doctor phrase tab.","carte.lang":"Text language","carte.type":"Type","carte.lost":"Excuse me, I am lost. Can you help me?","carte.see":"View on map","carte.call":"Call",
-"help.title":"Find the right contact","help.notice":"Geolocation is optional. Data comes from OpenStreetMap and may be incomplete.","help.locate":"📍 Locate me","help.pharm":"Nearby pharmacies","help.doctor":"Nearby doctors","help.hospital":"Hospitals / emergency","help.city":"Search by city or address","help.cityPh":"E.g. Lyon","help.search":"Search","help.emergency":"Emergency numbers","help.country":"Country","help.call":"Call emergency","help.fire":"Fire","help.police":"Police","help.verify":"Check the local number before travelling.","help.wait":"Searching (a few seconds to 2-3 minutes)…","help.gps":"Waiting for GPS…","help.needGeo":"Use Locate me or type a city.","help.notFound":"Address not found.","help.offline":"Online search unavailable.","help.none":"No results.","help.route":"Directions","help.denied":"Permission denied.","help.timeout":"Timed out.","help.unavail":"Position unavailable.",
-offline:"Offline: translation, search and dictation unavailable. Phrases already created still work.",footer:"Educational prototype. Medical Traveler is not a medical device, does not diagnose and does not replace emergency services.","kb.title":"Keyboard","kb.sysHint":"Type with your phone keyboard: the text appears above.","kb.sys":"📱 System (中文 日本語 한국어…)"},
-ja:{tagline:"健康とウェルビーイングをあなたの言語で","tab.carte":"マイカード","tab.phrase":"医師への一言","tab.help":"ヘルプ・緊急",
-"carte.title":"マイカード","carte.add":"＋ フォルダを追加","carte.pdf":"📄 カードのPDFをダウンロード",
-"phrase.title":"医師への一言","phrase.patientLang":"私の言語","phrase.doctorLang":"医師の言語","phrase.create":"文を作成","phrase.show":"👁 見せる",
-"help.title":"適切な連絡先を探す","help.locate":"現在地を取得","help.emergency":"緊急番号","help.country":"国","help.search":"地図で検索"}
+const CARD_TYPES = {
+  hotel:  {fr:"Hôtel / lieu", en:"Hotel / place", es:"Hotel / lugar", ar:"فندق / مكان", ur:"ہوٹل / جگہ", fa:"هتل / مکان", zh:"酒店 / 地点", tr:"Otel / yer", sw:"Hoteli / mahali", pt:"Hotel / local", de:"Hotel / Ort", ja:"ホテル / 場所"},
+  addr:   {fr:"Adresse", en:"Address", es:"Dirección", ar:"عنوان", ur:"پتہ", fa:"آدرس", zh:"地址", tr:"Adres", sw:"Anwani", pt:"Endereço", de:"Adresse", ja:"住所"},
+  tel:    {fr:"Téléphone", en:"Phone", es:"Teléfono", ar:"هاتف", ur:"فون", fa:"تلفن", zh:"电话", tr:"Telefon", sw:"Simu", pt:"Telefone", de:"Telefon", ja:"電話"},
+  health: {fr:"Santé", en:"Health", es:"Salud", ar:"صحة", ur:"صحت", fa:"سلامت", zh:"健康", tr:"Sağlık", sw:"Afya", pt:"Saúde", de:"Gesundheit", ja:"健康"},
+  other:  {fr:"Autre", en:"Other", es:"Otro", ar:"أخرى", ur:"دیگر", fa:"دیگر", zh:"其他", tr:"Diğer", sw:"Nyingine", pt:"Outro", de:"Andere", ja:"その他"}
 };
-let LANG=store.get("medical-traveler-language","en");
-if(!LANGS.includes(LANG))LANG="en";
-const tr_cache=store.get("mt-cache-v3",{});
-const saveCache=()=>store.set("mt-cache-v3",tr_cache);
-function t(k){return (UI[LANG]&&UI[LANG][k])??UI.en[k]??UI.fr[k]??k}
 
-/* ---------- Traduction (cache + 2 services + repli local) ---------- */
-const apiCode=c=>({zh:"zh-CN",pt:"pt"}[c]||c);
-async function translate(text,from,to){
-  if(!text||from===to)return text;
-  const key=from+">"+to+":"+text;
-  if(tr_cache[key])return tr_cache[key];
-  let out=null;
-  try{
-    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+apiCode(from)+"&tl="+apiCode(to)+"&dt=t&q="+encodeURIComponent(text));
-    if(r.ok){const d=await r.json();out=Array.isArray(d&&d[0])?d[0].map(x=>x&&x[0]).join(""):null}
-  }catch(e){}
-  if(!out){
-    try{
-      const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+apiCode(from)+"|"+apiCode(to));
-      const d=await r.json();out=d&&d.responseData&&d.responseData.translatedText;
-    }catch(e){}
+let CARD = {folders:[]};
+try {
+  const raw = localStorage.getItem(MT_CARD_KEY);
+  if (raw) {
+    const d = JSON.parse(raw);
+    if (d && Array.isArray(d.folders)) CARD = {folders:d.folders};
   }
-  if(out&&out.trim()&&out!==text){tr_cache[key]=out;saveCache();return out}
-  return text;
-}
-/* Texte fr/en natif, sinon traduction depuis le français */
-async function T(fr,en,lang){if(lang==="fr")return fr;if(lang==="en"&&en)return en;return translate(fr,"fr",lang)}
+} catch(e){}
 
-/* ---------- Application de la langue ---------- */
-async function applyI18n(){
-  document.documentElement.lang=LANG;document.documentElement.dir=dirOf(LANG);
-  const jobs=[];
-  document.querySelectorAll("[data-i18n],[data-i18n-ph]").forEach(el=>{
-    const ph=el.dataset.i18nPh,k=ph||el.dataset.i18n;
-    const own=UI[LANG]&&UI[LANG][k];
-    const base=own??UI.en[k]??k;
-    const set=v=>{if(ph)el.placeholder=v;else el.textContent=v};
-    set(base);
-    if(!own&&LANG!=="en"&&LANG!=="fr"&&UI.en[k])jobs.push(translate(UI.en[k],"en",LANG).then(v=>{if(v&&LANG)set(v)}));
-  });
-  await Promise.all(jobs);
-}
-async function setLang(l){
-  LANG=l;store.set("medical-traveler-language",l);
-  $("language").value=l;
-  const pl=$("phrasePatientLang");if(pl)pl.value=l;
-  kbLang=kbPick(l);
-  await applyI18n();
-  renderPhraseSections();renderCarte();updateEmergency();if(kbVisible)renderKb();
-  netBanner();
+const cardUid = () => Math.random().toString(36).slice(2,9);
+const cardSave = () => { try { localStorage.setItem(MT_CARD_KEY, JSON.stringify(CARD)); } catch(e){} };
+const cardTypeLabel = (type) => {
+  const t = CARD_TYPES[type] || CARD_TYPES.other;
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  return t[lang] || t.en;
+};
+
+if (!CARD.folders.length) {
+  CARD.folders = [
+    {id:cardUid(), type:"hotel",  name:"", custom:"", notes:"", lat:"", lon:""},
+    {id:cardUid(), type:"addr",   name:"", custom:"", notes:"", lat:"", lon:""},
+    {id:cardUid(), type:"tel",    name:"", custom:"", notes:"", lat:"", lon:""},
+    {id:cardUid(), type:"other",  name:"", custom:"", notes:"", lat:"", lon:""}
+  ];
+  cardSave();
 }
 
-/* ---------- Thème / onglets ---------- */
-function initTheme(){
-  let s=store.get("mt-theme",null);
-  if(!s)s=matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-  document.documentElement.dataset.theme=s;$("themeToggle").textContent=s==="dark"?"☀️":"🌙";
-}
-function toggleTheme(){
-  const d=document.documentElement.dataset.theme==="dark"?"light":"dark";
-  document.documentElement.dataset.theme=d;store.set("mt-theme",d);$("themeToggle").textContent=d==="dark"?"☀️":"🌙";
-}
-function initTabs(){
-  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
-    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");$(b.dataset.tab).classList.add("active");
-    if(b.dataset.tab==="carte")renderCarte();
-    closeKb();window.scrollTo({top:0});
-  }));
-}
-function netBanner(){
-  const b=$("netBanner");b.textContent=t("offline");b.classList.toggle("hide",navigator.onLine);
+/* --- Migration : numéros multiples, épinglage, verrouillage --- */
+CARD.folders.forEach(f=>{
+  if (!Array.isArray(f.numbers)) f.numbers = [];
+  if (typeof f.pin !== "boolean") f.pin = false;
+  if (typeof f.locked !== "boolean") f.locked = false;
+});
+cardSave();
+
+const NUMBER_LABELS = { guide:{fr:"Guide",en:"Guide"}, hotel:{fr:"Hôtel",en:"Hotel"}, family:{fr:"Famille",en:"Family"}, other:{fr:"Autre",en:"Other"} };
+const MT_UNLOCK = {}; /* fenêtres de déverrouillage temporaires (non persistées) */
+const LOCK_MS = 30000;
+const isFolderUnlocked = (f) => !f.locked || (MT_UNLOCK[f.id] || 0) > Date.now();
+const refreshUnlock = (f) => { if (f.locked && MT_UNLOCK[f.id]) MT_UNLOCK[f.id] = Date.now() + LOCK_MS; };
+const numLabel = (n, lang) => {
+  const l = NUMBER_LABELS[n.label] || NUMBER_LABELS.other;
+  return (n.label === "other" && n.label2) ? n.label2 : (l[lang] || l.en);
+};
+/* Reverrouillage automatique après 30 s sans utilisation */
+setInterval(()=>{
+  let changed = false;
+  CARD.folders.forEach(f=>{ if (f.locked && MT_UNLOCK[f.id] && MT_UNLOCK[f.id] <= Date.now()){ delete MT_UNLOCK[f.id]; changed = true; } });
+  if (changed) renderFolders();
+}, 5000);
+
+/* --- Envoi de la position au guide (SMS ou WhatsApp prérempli) --- */
+function sendPos(folder, n, mode){
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const num = String(n.num || "").replace(/[^+0-9]/g,"");
+  if (!num){ alert(lang==="fr" ? "Enregistrez d'abord un numéro dans ce dossier." : "Save a number in this folder first."); return; }
+  const build = (lat,lon)=>{
+    let msg = folder.name || folder.custom || cardTypeLabel(folder.type);
+    if (folder.notes) msg += "\n" + folder.notes;
+    if (lat && lon) msg += "\nhttps://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=17/" + lat + "/" + lon;
+    return msg;
+  };
+  const go = (lat,lon)=>{
+    const msg = build(lat,lon);
+    if (mode === "sms"){ try { location.href = "sms:" + num + "?body=" + encodeURIComponent(msg); } catch(e){} }
+    else { window.open("https://wa.me/" + num.replace(/^\+/,"") + "?text=" + encodeURIComponent(msg), "_blank"); }
+  };
+  if (navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      p=>go(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)),
+      ()=>go(folder.lat, folder.lon),
+      {enableHighAccuracy:true, timeout:12000}
+    );
+  } else go(folder.lat, folder.lon);
 }
 
-/* ---------- Questions (fr + en, traduites pour les autres langues) ---------- */
-const YN=[["Non","No"],["Oui","Yes"]];
-const SECTIONS=[
-{id:"douleur",fr:"Douleur",en:"Pain",qs:[
- {k:"zone",fr:"Où avez-vous mal ?",en:"Where does it hurt?",o:[["Tête","Head"],["Cou / nuque","Neck"],["Poitrine","Chest"],["Ventre","Stomach"],["Dos","Back"],["Bras / main","Arm / hand"],["Jambe / pied","Leg / foot"],["Autre","Other"]]},
- {k:"duree",fr:"Depuis quand ?",en:"Since when?",o:[["Quelques minutes","A few minutes"],["Quelques heures","A few hours"],["Depuis hier","Since yesterday"],["Quelques jours","A few days"],["Plusieurs semaines","Several weeks"],["Plusieurs mois","Several months"]]},
- {k:"intensite",fr:"Intensité de 0 à 10",en:"Intensity from 0 to 10",o:[..."0123456789".split("").map(n=>[n,n]),["10","10"]]},
- {k:"type",fr:"Type de douleur",en:"Type of pain",o:[["Brûlure","Burning"],["Piqûre / douleur aiguë","Sharp pain"],["Pulsation","Throbbing"],["Pression / serrement","Pressure / tightness"],["Tiraillement","Pulling"],["Engourdissement","Numbness"],["Autre","Other"]]},
- {k:"irrad",fr:"La douleur irradie-t-elle ?",en:"Does the pain radiate?",o:[["Non","No"],["Oui, vers le bras","Yes, to the arm"],["Oui, vers la jambe","Yes, to the leg"],["Oui, vers le dos","Yes, to the back"]]},
- {k:"aggrave",fr:"Qu'est-ce qui l'aggrave ?",en:"What makes it worse?",o:[["Le mouvement","Movement"],["Le repos","Rest"],["La pression","Pressure"],["La respiration","Breathing"],["Rien","Nothing"]]},
- {k:"soulage",fr:"Qu'est-ce qui la soulage ?",en:"What relieves it?",o:[["Le repos","Rest"],["La chaleur","Heat"],["Le froid","Cold"],["Un médicament","A medicine"],["Rien","Nothing"]]},
- {k:"evol",fr:"Évolution",en:"Evolution",o:[["Stable","Stable"],["S'aggrave","Getting worse"],["S'améliore","Improving"],["Variable","Variable"]]}]},
-{id:"fievre",fr:"Fièvre et infection",en:"Fever and infection",qs:[
- {k:"temp",fr:"Température mesurée (°C)",en:"Measured temperature (°C)",o:[["< 37","< 37"],["37–38","37–38"],["38–39","38–39"],["39–40","39–40"],["> 40","> 40"],["Non mesurée","Not measured"]]},
- {k:"frissons",fr:"Frissons ?",en:"Chills?",o:YN},{k:"toux",fr:"Toux ?",en:"Cough?",o:[["Non","No"],["Sèche","Dry"],["Grasse","Productive"]]},
- {k:"gorge",fr:"Mal de gorge ?",en:"Sore throat?",o:YN},{k:"voyage",fr:"Voyage récent ?",en:"Recent travel?",o:YN}]},
-{id:"digestion",fr:"Digestion",en:"Digestion",qs:[
- {k:"nausee",fr:"Nausées ?",en:"Nausea?",o:[["Non","No"],["Oui, sans vomissement","Yes, without vomiting"],["Oui, avec vomissement","Yes, with vomiting"]]},
- {k:"diarrhee",fr:"Diarrhée ?",en:"Diarrhoea?",o:[["Non","No"],["Légère","Mild"],["Abondante","Severe"],["Sang dans les selles","Blood in stools"]]},
- {k:"constip",fr:"Constipation ?",en:"Constipation?",o:[["Non","No"],["1–2 jours","1–2 days"],["Plus de 3 jours","More than 3 days"]]},
- {k:"douleurv",fr:"Douleur abdominale ?",en:"Abdominal pain?",o:[["Non","No"],["Diffuse","Diffuse"],["Localisée","Localised"]]}]},
-{id:"respiration",fr:"Respiration",en:"Breathing",qs:[
- {k:"essouff",fr:"Essoufflement ?",en:"Shortness of breath?",o:[["Non","No"],["À l'effort","On exertion"],["Au repos","At rest"],["La nuit","At night"]]},
- {k:"sifflement",fr:"Sifflements ?",en:"Wheezing?",o:[["Non","No"],["Parfois","Sometimes"],["Souvent","Often"]]},
- {k:"crachat",fr:"Expectorations ?",en:"Sputum?",o:[["Non","No"],["Claires","Clear"],["Jaunes / vertes","Yellow / green"],["Avec sang","With blood"]]}]},
-{id:"coeur",fr:"Cœur et circulation",en:"Heart and circulation",qs:[
- {k:"douleurc",fr:"Douleur thoracique ?",en:"Chest pain?",o:[["Non","No"],["Oui, à l'effort","Yes, on exertion"],["Oui, au repos","Yes, at rest"],["Oui, irradiante","Yes, radiating"]]},
- {k:"palpit",fr:"Palpitations ?",en:"Palpitations?",o:[["Non","No"],["Parfois","Sometimes"],["Souvent","Often"]]},
- {k:"malaise",fr:"Malaise ?",en:"Fainting?",o:[["Non","No"],["Vertiges","Dizziness"],["Perte de connaissance","Loss of consciousness"]]},
- {k:"jambes",fr:"Jambes gonflées ?",en:"Swollen legs?",o:[["Non","No"],["Légèrement","Slightly"],["Importantes","Significantly"]]}]},
-{id:"neuro",fr:"Neurologie",en:"Neurology",qs:[
- {k:"cephalee",fr:"Maux de tête ?",en:"Headaches?",o:[["Non","No"],["Légers","Mild"],["Intenses","Severe"],["Unilatéraux","One-sided"]]},
- {k:"faiblesse",fr:"Faiblesse d'un côté ?",en:"Weakness on one side?",o:[["Non","No"],["Oui, bras","Yes, arm"],["Oui, jambe","Yes, leg"],["Oui, visage","Yes, face"]]},
- {k:"parole",fr:"Trouble de la parole ?",en:"Speech difficulty?",o:YN},
- {k:"vision",fr:"Troubles visuels ?",en:"Visual changes?",o:[["Non","No"],["Vision floue","Blurred"],["Double vision","Double"],["Perte de vision","Loss of vision"]]},
- {k:"convuls",fr:"Convulsions ?",en:"Seizures?",o:YN}]},
-{id:"grossesse",fr:"Grossesse et gynécologie",en:"Pregnancy and gynaecology",qs:[
- {k:"enceinte",fr:"Êtes-vous enceinte ?",en:"Are you pregnant?",o:[["Non","No"],["Oui","Yes"],["Possible","Possible"],["Ne sait pas","Don't know"]]},
- {k:"allait",fr:"Allaitement ?",en:"Breastfeeding?",o:YN}]},
-{id:"antecedents",fr:"Antécédents",en:"Medical history",qs:[
- {k:"diabete",fr:"Diabète ?",en:"Diabetes?",o:[["Non","No"],["Type 1","Type 1"],["Type 2","Type 2"]]},
- {k:"hta",fr:"Hypertension ?",en:"Hypertension?",o:YN},{k:"asthme",fr:"Asthme ?",en:"Asthma?",o:YN},
- {k:"cardio",fr:"Maladie cardiaque ?",en:"Heart disease?",o:YN},{k:"cancer",fr:"Cancer ?",en:"Cancer?",o:YN}]},
-{id:"allergies",fr:"Allergies",en:"Allergies",qs:[
- {k:"medic",fr:"Allergie médicamenteuse ?",en:"Drug allergy?",o:YN,detail:true},
- {k:"alim",fr:"Allergie alimentaire ?",en:"Food allergy?",o:YN,detail:true},
- {k:"reaction",fr:"Type de réaction",en:"Reaction type",o:[["Aucune","None"],["Urticaire","Hives"],["Œdème","Swelling"],["Anaphylaxie","Anaphylaxis"]]}]},
-{id:"medicaments",fr:"Médicaments",en:"Medications",qs:[
- {k:"actuel",fr:"Médicaments actuels ?",en:"Current medications?",o:YN,detail:true},
- {k:"plantes",fr:"Plantes / compléments ?",en:"Herbs / supplements?",o:YN,detail:true},
- {k:"effet",fr:"Effets indésirables ?",en:"Side effects?",o:YN,detail:true}]},
-{id:"urgences",fr:"Urgences et sécurité",en:"Emergency and safety",qs:[
- {k:"danger",fr:"Êtes-vous en danger immédiat ?",en:"Are you in immediate danger?",o:YN},
- {k:"suicide",fr:"Idées suicidaires ?",en:"Suicidal thoughts?",o:YN},
- {k:"violence",fr:"Violence subie ?",en:"Violence?",o:YN}]}
-];
-const sectionTitle={};
-let lastPhrase=null;
+function cardEsc(v){
+  return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
 
-async function renderPhraseSections(){
-  const box=$("phraseSections");if(!box)return;
-  const keep={};box.querySelectorAll("select[data-k]").forEach(s=>{keep[s.dataset.k]=s.value});
-  const keepD={};box.querySelectorAll("input[data-pk]").forEach(i=>{keepD[i.dataset.pk]=i.value});
-  const lang=LANG;
-  const L=async(fr,en)=>T(fr,en,lang);
-  let h="";
-  for(const s of SECTIONS){
-    h+=`<div class="sec-title">${esc(await L(s.fr,s.en))}</div>`;
-    for(const q of s.qs){
-      const key=s.id+"."+q.k;
-      const opts=await Promise.all(q.o.map((o,i)=>L(o[0],o[1]).then(x=>`<option value="${i}">${esc(x)}</option>`)));
-      h+=`<div class="q"><span>${esc(await L(q.fr,q.en))}</span><select data-k="${key}"><option value="">—</option>${opts.join("")}</select>`
-       +(q.detail?`<div class="row-kb hide" style="margin-top:6px" data-det="${key}"><input class="prec" id="prec_${key.replace(".","_")}" data-pk="${key}" placeholder="…"><button type="button" class="kbbtn" data-kb="prec_${key.replace(".","_")}">⌨</button></div>`:"")+`</div>`;
+function renderFolders(){
+  const box = document.getElementById("folders");
+  if (!box) return;
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const isRtl = ["ar","ur","fa"].includes(lang);
+  const anyPin = CARD.folders.some(f=>f.pin);
+  /* Le mode simple ne s'active QUE par le bouton 👶 (sinon on ne peut plus éditer) */
+  const simple = CARD.simple === true;
+  const sBtn = document.getElementById("simpleMode");
+  if (sBtn) sBtn.textContent = simple
+    ? "👶 " + (lang==="fr" ? "Mode simple : activé (désactiver)" : "Simple mode: on (turn off)")
+    : "👶 " + (lang==="fr" ? "Mode simple" : "Simple mode");
+  if (!CARD.folders.length){
+    box.innerHTML = `<div class="folder-empty">${cardEsc(isRtl ? "لا توجد ملفات بعد. أضف ملفًا للبدء." : (lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start."))}</div>`;
+    return;
+  }
+
+  /* ---- Mode simple : uniquement les dossiers épinglés, gros boutons ---- */
+  if (simple){
+    const pinned = CARD.folders.filter(f=>f.pin);
+    if (!pinned.length){
+      box.innerHTML = `<div class="folder-empty">${cardEsc(lang==="fr" ? "Mode simple : épinglez (📌) au moins un dossier, ou désactivez le mode simple." : "Simple mode: pin (📌) at least one folder, or turn simple mode off.")}</div>`;
+      return;
     }
+    box.innerHTML = pinned.map(f=>{
+      const typeLbl = cardTypeLabel(f.type) + (f.type==="other" && f.custom ? " — " + f.custom : "");
+      const name = f.name || typeLbl;
+      const nums = f.numbers.map((n,i)=>{
+        const lbl = cardEsc(numLabel(n, lang));
+        return `<div class="simple-btns">
+          <button type="button" class="big sms" data-a="sms" data-i="${i}">✉ SMS — ${lbl}</button>
+          <button type="button" class="big wa" data-a="wa" data-i="${i}">🟢 WhatsApp — ${lbl}</button>
+        </div>`;
+      }).join("");
+      return `<div class="folder simple" data-id="${f.id}">
+        <div class="t">${cardEsc(typeLbl)}</div>
+        <div class="n">${cardEsc(name)}</div>
+        ${f.notes ? `<div class="folder-notes">${cardEsc(f.notes)}</div>` : ""}
+        ${nums || `<p class="notice">${cardEsc(lang==="fr" ? "Aucun numéro enregistré dans ce dossier." : "No number saved in this folder.")}</p>`}
+      </div>`;
+    }).join("");
+    return;
   }
-  if(lang!==LANG)return;
-  box.innerHTML=h;
-  box.querySelectorAll("select[data-k]").forEach(sel=>{
-    if(keep[sel.dataset.k]!==undefined)sel.value=keep[sel.dataset.k];
-    sel.addEventListener("change",()=>toggleDetail(sel));toggleDetail(sel);
-  });
-  box.querySelectorAll("input[data-pk]").forEach(i=>{if(keepD[i.dataset.pk])i.value=keepD[i.dataset.pk]});
+
+  /* ---- Vue complète : épinglés en premier ---- */
+  const sorted = [...CARD.folders].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  const hint = (anyPin && CARD.simple === undefined)
+    ? `<div class="mt-box mt-yellow">👶 ${cardEsc(lang==="fr" ? "Un dossier est épinglé : le « Mode simple » (bouton ci-dessous) n'affichera que les dossiers épinglés, en gros, pour la personne qui utilise l'app." : "A folder is pinned: “Simple mode” (button below) will show only pinned folders, large, for the person using the app.")}</div>`
+    : "";
+  box.innerHTML = hint + sorted.map(f=>{
+    const typeOpts = Object.keys(CARD_TYPES).map(k=>{
+      const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
+      return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
+    }).join("");
+    const isOther = f.type === "other";
+    const customVal = f.custom || "";
+    const hasPos = f.lat && f.lon;
+    const posTxt = hasPos ? `📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}` : "";
+    const open = isFolderUnlocked(f);
+    const dis = open ? "" : "disabled";
+    const numHtml = f.numbers.map((n,i)=>{
+      const lblOpts = Object.keys(NUMBER_LABELS).map(k=>`<option value="${k}" ${n.label===k?"selected":""}>${cardEsc(NUMBER_LABELS[k][lang] || NUMBER_LABELS[k].en)}</option>`).join("");
+      return `<div class="folder-num">
+        <select data-f="nlabel" data-i="${i}" ${dis}>${lblOpts}</select>
+        ${n.label==="other" ? `<input data-f="nlabel2" data-i="${i}" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez…":"Specify…")}" value="${cardEsc(n.label2||"")}" style="max-width:120px">` : ""}
+        <input data-f="nnum" data-i="${i}" type="tel" ${dis} placeholder="+33 6 12 34 56 78" value="${cardEsc(n.num||"")}" style="flex:1;min-width:130px">
+        <button type="button" class="kb-btn" data-kb="num" ${dis} title="⌨">⌨</button>
+        <button type="button" class="sms" data-a="sms" data-i="${i}" title="SMS">✉</button>
+        <button type="button" class="wa" data-a="wa" data-i="${i}" title="WhatsApp">🟢</button>
+        <button type="button" class="del" data-a="ndel" data-i="${i}" ${dis}>✕</button>
+      </div>`;
+    }).join("");
+    return `
+    <div class="folder ${f.pin?"pinned":""}" data-id="${f.id}">
+      <div class="folder-top">
+        <select data-f="type" ${dis}>${typeOpts}</select>
+        <div class="kb-input" style="flex:1">
+          <input class="name" data-f="name" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}">
+          <button type="button" class="kb-btn" data-kb="name" ${dis} title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
+        </div>
+      </div>
+      ${isOther ? `<div class="folder-sub kb-input"><input data-f="custom" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"><button type="button" class="kb-btn" data-kb="custom" ${dis} title="⌨">⌨</button></div>` : ""}
+      <div class="kb-input">
+        <textarea class="folder-notes" data-f="notes" rows="3" ${dis} placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</textarea>
+        <button type="button" class="kb-btn" data-kb="notes" ${dis} title="⌨">⌨</button>
+      </div>
+      <div class="folder-nums">
+        ${numHtml}
+        <button type="button" class="secondary" data-a="nadd" ${dis}>＋ ${cardEsc(lang==="fr"?"Numéro (guide, hôtel, famille…)":"Number (guide, hotel, family…)")}</button>
+      </div>
+      ${hasPos ? `<div class="folder-pos">${posTxt}</div>` : ""}
+      <div class="folder-actions">
+        <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Utiliser ma position actuelle":"Use my current location")}</button>
+        <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
+        <button type="button" class="pdf" data-a="pdf-one">📄 ${cardEsc(lang==="fr"?"PDF":"PDF")}</button>
+        <button type="button" class="mini ${f.pin?"on":""}" data-a="pin" title="${cardEsc(lang==="fr"?"Épingler en haut":"Pin to top")}">📌</button>
+        <button type="button" class="mini ${f.locked&&open?"on":""}" data-a="lock" title="${cardEsc(lang==="fr"?"Verrouiller / déverrouiller (reverrouillage auto 30 s)":"Lock / unlock (auto re-lock 30 s)")}">${f.locked ? (open ? "🔓" : "🔒") : "🔒"}</button>
+        <button type="button" class="del" data-a="del" ${dis}>✕</button>
+      </div>
+    </div>`;
+  }).join("");
+  kbBind(box);
   kbReattach();
 }
-function toggleDetail(sel){
-  const d=document.querySelector(`[data-det="${sel.dataset.k}"]`);
-  if(d)d.classList.toggle("hide",sel.value!=="1");
-}
-function findQ(key){const [sid,k]=key.split(".");const s=SECTIONS.find(x=>x.id===sid);return s&&{s,q:s.qs.find(q=>q.k===k)}}
-function collectAnswers(){
-  const out=[];
-  $("phraseSections").querySelectorAll("select[data-k]").forEach(sel=>{
-    if(sel.value==="")return;
-    const f=findQ(sel.dataset.k);if(!f)return;
-    const o=f.q.o[+sel.value];
-    const inp=document.querySelector(`input[data-pk="${sel.dataset.k}"]`);
-    const det=inp&&!inp.closest(".hide")?inp.value.trim():"";
-    out.push({key:sel.dataset.k,q:f.q,idx:+sel.value,fr:o[0],en:o[1],det});
-  });
-  return out;
-}
-function isUrgent(a){
-  return a.some(x=>(x.key==="urgences.danger"&&x.idx===1)||(x.key==="urgences.suicide"&&x.idx===1)||
-    (x.key==="coeur.douleurc"&&x.idx>=2)||(x.key==="respiration.essouff"&&x.idx===2)||
-    (x.key==="coeur.malaise"&&x.idx===2)||(x.key==="neuro.faiblesse"&&x.idx>0)||(x.key==="neuro.parole"&&x.idx===1)||
-    (x.key==="allergies.reaction"&&x.idx===3));
-}
-async function createPhrase(){
-  const answers=collectAnswers();
-  const free=$("phraseFree").value.split("\n").map(s=>s.trim()).filter(Boolean);
-  const st=$("phraseStatus");
-  if(!answers.length&&!free.length){st.textContent=t("phrase.empty");return null}
-  st.textContent=t("phrase.wait");
-  const src=$("phrasePatientLang").value,dst=$("phraseDoctorLang").value;
-  const frLines=answers.map(a=>`${a.q.fr} ${a.fr}${a.det?" ("+a.det+")":""}`);
-  const enLines=answers.map(a=>`${a.q.en} ${a.en}${a.det?" ("+a.det+")":""}`);
-  const mk=async(lang)=>{
-    const base=await Promise.all(answers.map((a,i)=>lang==="fr"?frLines[i]:lang==="en"?enLines[i]:translate(frLines[i],"fr",lang)));
-    const extra=await Promise.all(free.map(f=>translate(f,src,lang)));
-    return base.concat(extra);
-  };
-  const srcLines=await mk(src).then(async b=>{ /* texte libre reste tel quel côté patient */
-    return b.slice(0,answers.length).concat(free)});
-  const dstLines=await mk(dst);
-  lastPhrase={src,dst,srcLines,dstLines,answers};
-  st.textContent="";
-  $("phraseResult").innerHTML=`<div class="res">${isUrgent(answers)?`<div class="alert">${esc(await T(t("phrase.alert"),t("phrase.alert"),LANG))}</div>`:""}
-   <strong>${esc(t("phrase.src"))} (${esc(LANGNAMES[src])})</strong>${srcLines.map(l=>`<p class="src" dir="${dirOf(src)}">${esc(l)}</p>`).join("")}
-   <strong>${esc(t("phrase.dst"))} (${esc(LANGNAMES[dst])})</strong>${dstLines.map(l=>`<p dir="${dirOf(dst)}">${esc(l)}</p>`).join("")}</div>`;
-  return lastPhrase;
-}
-function speak(text,lang){
-  if(!text||!("speechSynthesis" in window))return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=VOICE[lang]||lang;speechSynthesis.speak(u)}catch(e){}
-}
-async function showDoc(){
-  const p=lastPhrase||await createPhrase();if(!p)return;
-  const alertTxt=await translate(UI.en["phrase.alert"],"en",p.dst);
-  $("docBody").innerHTML=(isUrgent(p.answers)?`<div class="alert" dir="${dirOf(p.dst)}">${esc(alertTxt)}</div>`:"")+
-    `<div dir="${dirOf(p.dst)}">${p.dstLines.map((l,i)=>`<p>${esc(l)}${p.dst!==p.src&&p.srcLines[i]?`<small dir="${dirOf(p.src)}">${esc(p.srcLines[i])}</small>`:""}</p>`).join("")}</div>`;
-  $("docView").classList.remove("hide");window.scrollTo({top:0});
-}
-async function sharePhrase(){
-  const p=lastPhrase||await createPhrase();if(!p)return;
-  const txt=p.dstLines.join("\n")+"\n---\n"+p.srcLines.join("\n");
-  try{if(navigator.share){await navigator.share({text:txt});return}
-      await navigator.clipboard.writeText(txt);$("phraseStatus").textContent=t("phrase.copied")}
-  catch(e){$("phraseStatus").textContent=txt}
-}
-function swapLangs(){
-  const a=$("phrasePatientLang"),b=$("phraseDoctorLang");[a.value,b.value]=[b.value,a.value];
-  kbLang=kbPick(a.value);if(lastPhrase)createPhrase();
-}
-function initDictation(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=$("btnDictate");
-  if(!SR)return;btn.classList.remove("hide");let rec=null,on=false;
-  btn.onclick=()=>{
-    if(on){rec.stop();return}
-    rec=new SR();rec.lang=VOICE[$("phrasePatientLang").value]||"en-US";rec.interimResults=true;rec.continuous=true;
-    const ta=$("phraseFree"),base=ta.value?ta.value+" ":"";
-    rec.onstart=()=>{on=true;btn.textContent="⏹"};
-    rec.onresult=e=>{let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){(e.results[i].isFinal?(fin+=e.results[i][0].transcript):(part+=e.results[i][0].transcript))}
-      ta.value=base+fin+part;ta.dispatchEvent(new Event("input",{bubbles:true}))};
-    rec.onend=()=>{on=false;btn.textContent="🎤"};rec.onerror=()=>{on=false;btn.textContent="🎤"};
-    try{rec.start()}catch(e){}
-  };
-}
 
-/* ---------- Ma carte ---------- */
-const CTYPES={hotel:["Hôtel / lieu","Hotel / place"],addr:["Adresse","Address"],tel:["Téléphone","Phone"],pos:["Position GPS","GPS location"],health:["Santé","Health"],other:["Autre","Other"]};
-let CARD=store.get("mt-card",{blocks:[]});if(!CARD.blocks)CARD={blocks:[]};
-const saveCard=()=>store.set("mt-card",CARD);
-const uid=()=>Math.random().toString(36).slice(2,9);
-const fr=()=>LANG==="fr";
-function renderCarte(){
-  const box=$("carteBox");if(!box)return;
-  if(!CARD.blocks.length){box.innerHTML=`<p class="notice">${esc(t("carte.empty"))}</p>`;return}
-  box.innerHTML=CARD.blocks.map(b=>{
-    const id="c_"+b.id;
-    return `<div class="blk" data-id="${b.id}">
-     <div class="top"><select data-f="type" style="flex:1">${Object.keys(CTYPES).map(k=>`<option value="${k}" ${b.type===k?"selected":""}>${esc(fr()?CTYPES[k][0]:CTYPES[k][1])}</option>`).join("")}</select>
-      <select data-f="lang" style="flex:1" aria-label="${esc(t("carte.lang"))}">${LANGS.map(l=>`<option value="${l}" ${b.lang===l?"selected":""}>${LANGNAMES[l]}</option>`).join("")}</select>
-      <button type="button" class="secondary" data-a="del">✕</button></div>
-     ${b.type==="other"?`<input data-f="label" value="${esc(b.label||"")}" placeholder="${esc(t("carte.name"))}" style="margin-bottom:6px">`:""}
-     <div class="row-kb"><textarea id="${id}" data-f="text" rows="2" dir="${dirOf(b.lang)}">${esc(b.text)}</textarea><button type="button" class="kbbtn" data-kb="${id}">⌨</button></div>
-     ${b.type==="pos"?`<button type="button" class="secondary" data-a="geo" style="margin-top:6px">${esc(t("carte.use"))}</button>`:""}
-    </div>`}).join("");
-  kbReattach();
-}
-function cardClick(e){
-  const blk=e.target.closest(".blk"),b=blk&&CARD.blocks.find(x=>x.id===blk.dataset.id);
-  const a=e.target.closest("[data-a]");if(!a||!b)return;
-  if(a.dataset.a==="del"){CARD.blocks=CARD.blocks.filter(x=>x!==b);saveCard();closeKb();renderCarte()}
-  if(a.dataset.a==="geo")navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{b.text=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);saveCard();renderCarte()},()=>{$("cMsg").textContent=t("help.unavail")},{enableHighAccuracy:true,timeout:15000});
-}
-function cardChange(e){
-  const blk=e.target.closest(".blk"),b=blk&&CARD.blocks.find(x=>x.id===blk.dataset.id);
-  if(!b||!e.target.dataset.f)return;
-  if(e.target.dataset.f==="type"){b.type=e.target.value;saveCard();renderCarte()}
-  if(e.target.dataset.f==="lang"){b.lang=e.target.value;saveCard();renderCarte()}
-}
-function cardInput(e){
-  const blk=e.target.closest(".blk"),b=blk&&CARD.blocks.find(x=>x.id===blk.dataset.id);
-  if(!b||!e.target.dataset.f)return;
-  if(e.target.dataset.f==="text")b.text=e.target.value;
-  if(e.target.dataset.f==="label")b.label=e.target.value.slice(0,40);
-  saveCard();
-}
-function addBlock(){CARD.blocks.push({id:uid(),type:"hotel",lang:LANG,text:"",label:""});saveCard();renderCarte()}
-function importHealth(){
-  if(!lastPhrase){$("cMsg").textContent=t("carte.noPhrase");return}
-  CARD.blocks.push({id:uid(),type:"health",lang:lastPhrase.src,text:lastPhrase.srcLines.join("\n"),label:""});saveCard();renderCarte();
-}
-async function cardHtml(){
-  let h=`<p>${esc(await T(UI.fr["carte.lost"],UI.en["carte.lost"],$("phraseDoctorLang").value))}</p>`;
-  for(const b of CARD.blocks){
-    if(!b.text.trim())continue;
-    const label=b.type==="other"?b.label:(fr()?CTYPES[b.type][0]:CTYPES[b.type][1]);
-    let extra="";
-    if(b.type==="tel")extra=`<br><a class="primary" href="tel:${esc(b.text.replace(/[^\d+]/g,""))}">${esc(t("carte.call"))}</a>`;
-    if(b.type==="pos"){const m=b.text.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);if(m)extra=`<br><a class="secondary" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${m[1]}&mlon=${m[2]}#map=17/${m[1]}/${m[2]}">${esc(t("carte.see"))}</a>`}
-    if(b.type==="addr"||b.type==="hotel")extra=`<br><a class="secondary" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(b.text.replace(/\n/g," "))}">${esc(t("carte.see"))}</a>`;
-    h+=`<p><small>${esc(label)}</small><span dir="${dirOf(b.lang)}" lang="${b.lang}">${esc(b.text).replace(/\n/g,"<br>")}</span>${extra}</p>`;
+/* --- Événements carte --- */
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest("#addFolder, #simpleMode, #pdfCarte, .folder-actions button, .folder-nums button, .simple-btns button");
+  if (!btn) return;
+  if (btn.id === "addFolder"){
+    const nb = {id:cardUid(), type:"hotel", name:"", custom:"", notes:"", lat:"", lon:"", numbers:[{label:"guide", label2:"", num:""}], pin:false, locked:false};
+    CARD.folders.push(nb);
+    cardSave(); renderFolders();
+    return;
   }
-  return h;
-}
-async function showCard(print){
-  $("docBody").innerHTML=await cardHtml();$("docView").classList.remove("hide");window.scrollTo({top:0});
-  if(print)setTimeout(()=>window.print(),300);
+  if (btn.id === "simpleMode"){
+    CARD.simple = !(CARD.simple === true);
+    cardSave(); renderFolders();
+    return;
+  }
+  if (btn.id === "pdfCarte"){
+    downloadCartePdf();
+    return;
+  }
+  const folderEl = btn.closest(".folder");
+  if (!folderEl) return;
+  const id = folderEl.dataset.id;
+  const folder = CARD.folders.find(f=>f.id===id);
+  if (!folder) return;
+  refreshUnlock(folder);
+  const action = btn.dataset.a;
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  if (action === "del"){
+    if (!isFolderUnlocked(folder)) return;
+    CARD.folders = CARD.folders.filter(f=>f.id!==id);
+    cardSave(); renderFolders();
+  } else if (action === "gps"){
+    if (!navigator.geolocation){
+      alert(lang==="fr" ? "GPS non supporté." : "GPS not supported.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos=>{
+      folder.lat = pos.coords.latitude.toFixed(6);
+      folder.lon = pos.coords.longitude.toFixed(6);
+      cardSave(); renderFolders();
+    }, err=>{
+      alert((lang==="fr" ? "Position refusée : " : "Position denied: ") + err.message);
+    }, {enableHighAccuracy:true, timeout:15000});
+  } else if (action === "share"){
+    shareFolder(folder);
+  } else if (action === "pdf-one"){
+    downloadCartePdf([folder]);
+  } else if (action === "pin"){
+    folder.pin = !folder.pin;
+    cardSave(); renderFolders();
+  } else if (action === "lock"){
+    if (!folder.locked){
+      folder.locked = true;
+      delete MT_UNLOCK[folder.id];
+      cardSave(); renderFolders();
+    } else if (isFolderUnlocked(folder)){
+      delete MT_UNLOCK[folder.id];
+      cardSave(); renderFolders();
+    } else {
+      const ok = confirm(lang==="fr"
+        ? "Déverrouiller ce dossier ?\nIl se reverrouillera automatiquement après 30 secondes sans utilisation."
+        : "Unlock this folder?\nIt will re-lock automatically after 30 seconds without use.");
+      if (ok){ MT_UNLOCK[folder.id] = Date.now() + LOCK_MS; renderFolders(); }
+    }
+  } else if (action === "nadd"){
+    if (!isFolderUnlocked(folder)) return;
+    folder.numbers.push({label:"guide", label2:"", num:""});
+    cardSave(); renderFolders();
+  } else if (action === "ndel"){
+    if (!isFolderUnlocked(folder)) return;
+    const i = +btn.dataset.i;
+    if (folder.numbers[i]){ folder.numbers.splice(i,1); cardSave(); renderFolders(); }
+  } else if (action === "sms" || action === "wa"){
+    const i = +btn.dataset.i;
+    const n = folder.numbers[i];
+    if (n) sendPos(folder, n, action === "sms" ? "sms" : "wa");
+  }
+});
+
+document.addEventListener("input", (e)=>{
+  const el = e.target;
+  const folderEl = el.closest(".folder");
+  if (!folderEl) return;
+  const id = folderEl.dataset.id;
+  const folder = CARD.folders.find(f=>f.id===id);
+  if (!folder) return;
+  const f = el.dataset.f;
+  if (f === "name") folder.name = el.value;
+  else if (f === "custom") folder.custom = el.value;
+  else if (f === "notes") folder.notes = el.value;
+  else if (f === "nlabel"){ const i = +el.dataset.i; if (folder.numbers[i]){ folder.numbers[i].label = el.value; cardSave(); renderFolders(); } return; }
+  else if (f === "nlabel2"){ const i = +el.dataset.i; if (folder.numbers[i]) folder.numbers[i].label2 = el.value; }
+  else if (f === "nnum"){ const i = +el.dataset.i; if (folder.numbers[i]) folder.numbers[i].num = el.value; }
+  refreshUnlock(folder);
+  cardSave();
+});
+
+document.addEventListener("change", (e)=>{
+  const el = e.target;
+  const folderEl = el.closest(".folder");
+  if (!folderEl) return;
+  const id = folderEl.dataset.id;
+  const folder = CARD.folders.find(f=>f.id===id);
+  if (!folder) return;
+  if (el.dataset.f === "type"){
+    folder.type = el.value;
+    cardSave(); renderFolders();
+  }
+  refreshUnlock(folder);
+});
+
+/* --- Partager un dossier (OSM) --- */
+function shareFolder(folder){
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const name = folder.name || folder.custom || cardTypeLabel(folder.type);
+  let text = name;
+  if (folder.notes) text += "\n" + folder.notes;
+  if (folder.lat && folder.lon){
+    text += `\nhttps://www.openstreetmap.org/?mlat=${folder.lat}&mlon=${folder.lon}#map=17/${folder.lat}/${folder.lon}`;
+  }
+  if (navigator.share){
+    navigator.share({title:name, text}).catch(()=>{});
+  } else {
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+  }
 }
 
-/* ---------- Urgences, géolocalisation, recherche ---------- */
-const NUM={FR:{u:"15 ou 112",p:"18",pol:"17"},SN:{u:"1515 (SOS Médecins)",p:"18",pol:"17"},MA:{u:"15 ou 112",p:"15",pol:"19"},ML:{u:"15 ou 112",p:"18",pol:"17"},CI:{u:"185 (SAMU)",p:"180",pol:"170"},CM:{u:"112 (SAMU)",p:"118",pol:"117"},TR:{u:"112",p:"112",pol:"112"},KE:{u:"999 ou 112",p:"999",pol:"999"},TZ:{u:"112 ou 114",p:"112",pol:"112"},DE:{u:"112",p:"112",pol:"110"},ES:{u:"112",p:"112",pol:"112"},BR:{u:"192 (SAMU)",p:"193",pol:"190"},JP:{u:"119",p:"119",pol:"110"},CN:{u:"120",p:"119",pol:"110"},INT:{u:"112",p:"",pol:""}};
-async function updateEmergency(){
-  const c=$("country");if(!c)return;const n=NUM[c.value]||NUM.INT;
-  const tel=(n.u.match(/\d{2,4}/)||[""])[0];
-  let h=`<div style="font-size:22px;font-weight:800;color:var(--red);margin:6px 0">${esc(n.u)}</div>`;
-  if(tel)h+=`<a class="primary" href="tel:${tel}" style="margin:8px 0">📞 ${esc(t("help.call"))}</a>`;
-  if(n.p)h+=`<div><strong>${esc(t("help.fire"))}:</strong> ${esc(n.p)}</div>`;
-  if(n.pol)h+=`<div><strong>${esc(t("help.police"))}:</strong> ${esc(n.pol)}</div>`;
-  if(c.value==="INT")h+=`<p class="notice">${esc(t("help.verify"))}</p>`;
-  $("emergencyNumbers").innerHTML=h;
+/* --- PDF de la carte (via impression navigateur) --- */
+function downloadCartePdf(folders){
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const list = folders || CARD.folders;
+  const title = lang==="fr" ? "Ma carte — dossiers" : "My card — folders";
+  let html = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${cardEsc(title)}</title>
+  <style>
+    body{font-family:system-ui,sans-serif;padding:24px;color:#17251e;max-width:780px;margin:auto}
+    h1{font-size:22px;margin:0 0 12px}
+    .f{border:1px solid #dce6df;border-radius:10px;padding:12px;margin:10px 0}
+    .t{font-size:12px;text-transform:uppercase;color:#246b49;font-weight:800;letter-spacing:1px}
+    .n{font-size:20px;font-weight:700;margin:2px 0 6px}
+    .notes{white-space:pre-wrap;font-size:14px}
+    .pos{font-size:12px;color:#66766d;margin-top:4px}
+    a{color:#246b49}
+  </style></head><body>
+  <h1>${cardEsc(title)}</h1>`;
+  list.forEach(f=>{
+    const typeLbl = cardTypeLabel(f.type) + (f.type==="other" && f.custom ? " — " + f.custom : "");
+    const name = f.name || typeLbl;
+    html += `<div class="f"><div class="t">${cardEsc(typeLbl)}</div><div class="n">${cardEsc(name)}</div>`;
+    if (f.notes) html += `<div class="notes">${cardEsc(f.notes)}</div>`;
+    if (f.lat && f.lon){
+      html += `<div class="pos">📍 <a href="https://www.openstreetmap.org/?mlat=${f.lat}&mlon=${f.lon}">${cardEsc(f.lat)}, ${cardEsc(f.lon)}</a></div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</body></html>`;
+  const w = window.open("", "_blank");
+  if (!w){ alert((lang==="fr") ? "Autorisez les fenêtres pop-up pour générer le PDF." : "Allow pop-ups to generate the PDF."); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  setTimeout(()=>{ w.focus(); w.print(); }, 300);
 }
-let lastPos=null;
-function locateUser(){
-  const st=$("geoStatus"),er=$("geoError");er.textContent="";
-  if(!navigator.geolocation){er.textContent=t("help.unavail");return}
-  st.textContent=t("help.gps");
-  navigator.geolocation.getCurrentPosition(p=>{lastPos={lat:p.coords.latitude,lon:p.coords.longitude};st.textContent="📍 "+lastPos.lat.toFixed(4)+", "+lastPos.lon.toFixed(4)},
-   e=>{st.textContent="";er.textContent=e.code===1?t("help.denied"):e.code===3?t("help.timeout"):t("help.unavail")},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-}
-async function geocode(q){
-  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q),{headers:{"Accept-Language":LANG}});
-  const d=await r.json();return d[0]?{lat:+d[0].lat,lon:+d[0].lon}:null;
-}
-async function findPOI(type,lat,lon){
-  const tags={pharmacy:"amenity=pharmacy",doctor:'amenity~"doctors|clinic"',hospital:"amenity=hospital"};
-  const q=`[out:json][timeout:25];nwr[${tags[type]}](around:5000,${lat},${lon});out center 30;`;
-  const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)});
-  const d=await r.json();
-  return d.elements.map(e=>{const tg=e.tags||{};return{name:tg.name||tg["name:en"]||"—",addr:[tg["addr:housenumber"],tg["addr:street"],tg["addr:city"]].filter(Boolean).join(" "),phone:tg.phone||tg["contact:phone"]||"",hours:tg.opening_hours||"",la:e.lat??(e.center&&e.center.lat),lo:e.lon??(e.center&&e.center.lon)}}).filter(x=>x.la);
-}
-function renderPOI(list,lat,lon){
-  $("geoResults").innerHTML=list.length?list.slice(0,12).map(p=>`<div class="card poi"><strong>${esc(p.name)}</strong>${p.addr?`<div class="notice">${esc(p.addr)}</div>`:""}${p.phone?`<div class="notice"><a href="tel:${esc(p.phone.replace(/[^\d+]/g,""))}">${esc(p.phone)}</a></div>`:""}${p.hours?`<div class="notice">🕒 ${esc(p.hours)}</div>`:""}
-   <a class="secondary" target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?from=${lat},${lon}&to=${p.la},${p.lo}">${esc(t("help.route"))}</a></div>`).join(""):`<p class="notice">${esc(t("help.none"))}</p>`;
-}
-async function places(type){
-  const st=$("geoStatus"),er=$("geoError");er.textContent="";
-  try{
-    let pos=lastPos;
-    if(!pos){const q=$("place").value.trim();if(!q){er.textContent=t("help.needGeo");return}
-      st.textContent=t("help.wait");pos=await geocode(q);if(!pos){st.textContent="";er.textContent=t("help.notFound");return}}
-    st.textContent=t("help.wait");
-    renderPOI(await findPOI(type,pos.lat,pos.lon),pos.lat,pos.lon);st.textContent="";
-  }catch(e){st.textContent="";er.textContent=t("help.offline")}
-}
+</script>
 
-/* ---------- Clavier virtuel avec aperçu ---------- */
-const KB_LAYOUTS={
-en:["qwertyuiop","asdfghjkl","zxcvbnm"],
-fr:["azertyuiop","qsdfghjklm","wxcvbn","éèàùçêâîôûëï"],
-es:["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóú¿¡"],
-pt:["qwertyuiop","asdfghjkl","zxcvbnm","ãõçáéíóúâêô"],
-de:["qwertzuiopü","asdfghjklöä","yxcvbnmß"],
-tr:["ertyuıopğü","asdfghjklşi","zcvbnmöç","wqx"],
-sw:["qwertyuiop","asdfghjkl","zxcvbnm"],
-ru:["йцукенгшщзхъ","фывапролджэ","ячсмитьбю"],
-ar:["ضصثقفغعهخحج","شسيبلاتنمكط","ئءؤرلاىةوزظ"],
-fa:["ضصثقفغعهخحج","شسیبلاتنمکگ","ظطزرذدپوچژ"],
-ur:["ضصثقفغعہخحج","شسیبلاتنمکگ","ٹڈڑںےزرذدپوچ"]
+
+
+
+
+
+
+
+
+
+
+<script>
+"use strict";
+/* ============================================================
+   Medical Traveler — i18n + MTC + Aide + clavier + init
+   ============================================================ */
+
+const I18N = {
+fr:{
+ tagline:"Santé bien-être, dans votre langue",
+ "tab.carte":"Ma carte","tab.phrase":"Phrase médecin","tab.mtc":"MTC","tab.help":"Aide & urgences",
+ "carte.eyebrow":"Ma carte voyageur","carte.title":"Ma carte",
+ "carte.notice":"Créez un dossier par lieu ou par besoin : hôtel, adresse, boutique, point de rendez-vous, groupe… Enregistrez la position GPS, ajoutez des notes, partagez-la par WhatsApp/SMS, ou imprimez-la en PDF.",
+ "carte.offline":"🔒 Enregistré uniquement sur ce téléphone. Fonctionne hors ligne. Seul le partage de position nécessite un envoi (WhatsApp/SMS).",
+ "carte.add":"＋ Ajouter un dossier","carte.pdf":"📄 Télécharger le PDF de ma carte",
+ "carte.empty":"Aucun dossier pour l'instant. Ajoutez-en un pour commencer.",
+ "carte.namePlaceholder":"Nom du dossier","carte.customPlaceholder":"Précisez (ex. Boutique, Groupe…)",
+ "carte.notesPlaceholder":"Notes, détails…","carte.gps":"📍 Utiliser ma position actuelle",
+ "carte.share":"📤 Partager","carte.pdfOne":"📄 PDF",
+ "help.netOnline":"🌐 Nécessitent une connexion Internet : traduction à la volée, recherche de pharmacies / médecins / hôpitaux, dictée vocale.",
+ "help.netOffline":"✅ Fonctionnent sans Internet : questionnaires, numéros d'urgence, contenu déjà mis en cache.",
+ "help.loadGps":"⏳ La recherche peut prendre de quelques secondes à 2-3 minutes. 📍 Activez le GPS : « Me localiser » puis « Autoriser ».",
+ "help.privacyNotice":"🔒 Vos données : restent sur votre téléphone (réponses, analyse, PDF, achats). Envoyées sur Internet seulement si vous utilisez ces fonctions : texte à traduire, ville ou position (OpenStreetMap), voix (dictée).",
+ "phrase.eyebrow":"Communication","phrase.title":"Phrase pour le médecin",
+ "phrase.notice":"Répondez aux questions utiles, puis obtenez une phrase claire dans les deux langues, l'une sous l'autre.",
+ "phrase.mergedNotice":"Les questions sur la douleur, les symptômes, les antécédents, les allergies et les traitements sont regroupées ici. Votre résumé bilingue est prêt à être montré au professionnel de santé.",
+ "phrase.languageHint":"Choisissez la langue du patient et celle du professionnel de santé.",
+ "phrase.patientLang":"Ma langue","phrase.doctorLang":"Langue du médecin",
+ "phrase.free":"Question personnelle (facultatif, une par ligne)",
+ "phrase.freePlaceholder":"Ex. : Depuis quand avez-vous cette toux ?",
+ "phrase.create":"Créer ma phrase","phrase.speakPatient":"🔊 Écouter ma langue","phrase.speakDoctor":"🔊 Écouter la traduction",
+ "phrase.show":"👁 Montrer","phrase.pdf":"📄 PDF","phrase.source":"Phrase source","phrase.translation":"Traduction",
+ "file.wordsPlaceholder":"Décrivez avec vos propres mots",
+ "mtc.eyebrow":"Espace MTC","mtc.title":"Exploration interactive de la MTC",
+ "mtc.notice":"Ce questionnaire explore des repères traditionnels et culturels. Il ne constitue pas un diagnostic, un traitement ou une recommandation médicale.",
+ "mtc.before":"Avant de continuer","mtc.beforeText":"En cas de douleur thoracique, difficulté à respirer, perte de connaissance, saignement, confusion, pouls irrégulier ou idées suicidaires, consultez sans attendre ou appelez les urgences.",
+ "mtc.qTitle":"Questionnaire MTC (23 questions)","mtc.btn":"Voir mes repères exploratoires","mtc.visualTitle":"Visualisation","mtc.yinYang":"Équilibre Yin / Yang",
+ "mtc.payTitle":"Analyse approfondie & pack 5 €","mtc.payNotice":"L'analyse approfondie structurée (cadre v1.3), les 15 fiches de plantes, les 15 fiches de points, le guide consultation et l'export PDF sont inclus dans le pack 5 €.",
+ "mtc.analyseBtn":"Générer mon analyse approfondie","mtc.refTitle":"Repères traditionnels",
+ "mtc.refText":"Yin et Yang évoquent des dynamiques complémentaires. Le Qi décrit une notion traditionnelle de vitalité et de circulation. Les méridiens et les Cinq Mouvements sont des modèles symboliques, non des mesures médicales modernes.",
+ "mtc.refText2":"Ces concepts ne permettent pas de déterminer un état de santé. Ne retardez jamais une consultation, un traitement prescrit ou un recours aux urgences.",
+ "cadre.title":"Cadre d'analyse Medical Traveler — Herboristerie et acupuncture internationales v1.1","cadre.locked":"Contenu réservé au pack 5 €.","cadre.unlock":"Débloquer le cadre (5 €)",
+ "help.eyebrow":"Accès aux soins","help.title":"Trouver le bon interlocuteur","help.notice":"La géolocalisation est optionnelle et nécessite votre autorisation. Les horaires proviennent d'OpenStreetMap et peuvent être incomplets.",
+ "help.locate":"Me localiser","help.pharm":"Pharmacies proches","help.doctor":"Médecins proches","help.hospital":"Hôpitaux / urgences","help.service":"Recherche par ville ou adresse",
+ "help.pharm1":"Pharmacie","help.doctor1":"Médecin / centre de santé","help.hospital1":"Hôpital / urgences","help.search":"Rechercher sur la carte","help.emergency":"Numéros d'urgence","help.country":"Pays",
+ "help.placePlaceholder":"Ex. Saint-Étienne",
+ "footer.legal":"Prototype éducatif. Medical Traveler n'est pas un dispositif médical. Les contenus doivent être vérifiés et les traductions relues avant toute diffusion.",
+ "sec.douleur":"Douleur","sec.fievre":"Fièvre et infection","sec.digestion":"Digestion","sec.respiration":"Respiration","sec.coeur":"Cœur et circulation","sec.neuro":"Neurologie","sec.grossesse":"Grossesse et gynécologie","sec.antecedents":"Antécédents","sec.allergies":"Allergies","sec.medicaments":"Médicaments","sec.mode":"Mode de vie","sec.urgences":"Urgences et sécurité",
+ "q.douleur.zone":"Où avez-vous mal ?","q.douleur.duree":"Depuis quand ?","q.douleur.intensite":"Intensité de 0 à 10","q.douleur.type":"Type de douleur","q.douleur.irradiation":"La douleur irradie-t-elle ?","q.douleur.aggrave":"Qu'est-ce qui l'aggrave ?","q.douleur.soulage":"Qu'est-ce qui la soulage ?","q.douleur.evol":"Évolution",
+ "q.fievre.temp":"Température mesurée (°C)","q.fievre.duree":"Depuis quand ?","q.fievre.frissons":"Frissons ?","q.fievre.sueurs":"Sueurs ?","q.fievre.toux":"Toux ?","q.fievre.gorge":"Mal de gorge ?","q.fievre.courbatures":"Courbatures ?","q.fievre.voyage":"Voyage récent ?",
+ "q.digestion.nausee":"Nausées ?","q.digestion.vomi":"Vomissements ?","q.digestion.diarrhee":"Diarrhée ?","q.digestion.constip":"Constipation ?","q.digestion.ballon":"Ballonnements ?","q.digestion.douleur":"Douleur abdominale ?","q.digestion.appetit":"Appétit ?","q.digestion.poids":"Perte de poids récente ?","q.digestion.sang":"Sang dans les selles ?",
+ "q.respiration.essouff":"Essoufflement ?","q.respiration.toux":"Toux ?","q.respiration.sifflement":"Sifflements ?","q.respiration.douleur":"Douleur thoracique ?","q.respiration.expectoration":"Expectorations ?","q.respiration.tabac":"Tabac ?","q.respiration.duree":"Depuis quand ?",
+ "q.coeur.douleur":"Douleur thoracique ?","q.coeur.palpitations":"Palpitations ?","q.coeur.malaise":"Malaise ?","q.coeur.jambes":"Jambes gonflées ?","q.coeur.essouff":"Essoufflement à l'effort ?","q.coeur.tension":"Tension artérielle connue ?","q.coeur.antec":"Antécédents cardiaques ?",
+ "q.neuro.cephalee":"Maux de tête ?","q.neuro.vertige":"Vertiges ?","q.neuro.faiblesse":"Faiblesse d'un côté ?","q.neuro.parole":"Trouble de la parole ?","q.neuro.sensib":"Troubles de la sensibilité ?","q.neuro.vision":"Troubles visuels ?","q.neuro.convuls":"Convulsions ?","q.neuro.mem":"Troubles de mémoire / confusion ?",
+ "q.grossesse.enceinte":"Êtes-vous enceinte ?","q.grossesse.allait":"Allaitement ?","q.grossesse.regles":"Règles ?","q.grossesse.douleur":"Douleur pelvienne ?","q.grossesse.perte":"Pertes vaginales ?","q.grossesse.contraception":"Contraception ?","q.grossesse.anteced":"Antécédents gynécologiques ?",
+ "q.antecedents.diabete":"Diabète ?","q.antecedents.hypertension":"Hypertension ?","q.antecedents.asthme":"Asthme ?","q.antecedents.cardio":"Maladie cardiaque ?","q.antecedents.cancer":"Cancer ?","q.antecedents.chirurgie":"Chirurgies ?","q.antecedents.famille":"Maladies familiales ?","q.antecedents.autre":"Autre maladie chronique ?",
+ "q.allergies.medic":"Allergie médicamenteuse ?","q.allergies.alim":"Allergie alimentaire ?","q.allergies.autre":"Autre allergie ?","q.allergies.reaction":"Type de réaction ?",
+ "q.medicaments.actuel":"Médicaments actuels ?","q.medicaments.dose":"Doses ?","q.medicaments.duree":"Depuis quand ?","q.medicaments.automed":"Automédication ?","q.medicaments.plantes":"Plantes / compléments ?","q.medicaments.effet":"Effets indésirables ?","q.medicaments.observance":"Observance ?",
+ "q.mode.tabac":"Tabac ?","q.mode.alcool":"Alcool ?","q.mode.activite":"Activité physique ?","q.mode.sommeil":"Sommeil ?","q.mode.stress":"Stress ?","q.mode.alim":"Alimentation ?",
+ "q.urgences.danger":"Êtes-vous en danger immédiat ?","q.urgences.suicide":"Idées suicidaires ?","q.urgences.violence":"Violence subie ?","q.urgences.isolement":"Isolement ?","q.urgences.logement":"Logement stable ?","q.urgences.aide":"Besoin d'aide sociale ?"
+},
+en:{
+ tagline:"Health & wellbeing, in your language",
+ "tab.carte":"My card","tab.phrase":"Doctor phrase","tab.mtc":"TCM","tab.help":"Help & emergency",
+ "carte.eyebrow":"My traveller card","carte.title":"My card",
+ "carte.notice":"Create one folder per place or need: hotel, address, shop, meeting point, group… Save the GPS position, add notes, share it via WhatsApp/SMS, or print it as PDF.",
+ "carte.offline":"🔒 Saved on this phone only. Works offline. Only location sharing needs sending (WhatsApp/SMS).",
+ "carte.add":"＋ Add a folder","carte.pdf":"📄 Download my card PDF",
+ "carte.empty":"No folder yet. Add one to start.",
+ "carte.namePlaceholder":"Folder name","carte.customPlaceholder":"Specify (e.g. Shop, Group…)",
+ "carte.notesPlaceholder":"Notes, details…","carte.gps":"📍 Use my current location",
+ "carte.share":"📤 Share","carte.pdfOne":"📄 PDF",
+ "help.netOnline":"🌐 Requires Internet: on-the-fly translation, pharmacy/doctor/hospital search, voice dictation.",
+ "help.netOffline":"✅ Works offline: questionnaires, emergency numbers, cached content.",
+ "help.loadGps":"⏳ The search can take from a few seconds to 2-3 minutes. 📍 Turn on GPS: «Locate me» then «Allow».",
+ "help.privacyNotice":"🔒 Your data: stays on your phone (answers, analysis, PDF, purchases). Sent online only when you use those features: text to translate, city or location (OpenStreetMap), voice (dictation).",
+ "phrase.eyebrow":"Communication","phrase.title":"Phrase for the doctor",
+ "phrase.notice":"Answer the questions to prepare a clear statement in both languages.",
+ "phrase.mergedNotice":"Questions about pain, symptoms, medical history, allergies and medicines are all included here. Your bilingual summary is ready to show to a healthcare professional.",
+ "phrase.languageHint":"Choose the patient's language and the healthcare professional's language.",
+ "phrase.patientLang":"My language","phrase.doctorLang":"Doctor's language",
+ "phrase.free":"Personal question (optional, one per line)",
+ "phrase.freePlaceholder":"E.g. How long have you had this cough?",
+ "phrase.create":"Create my phrase","phrase.speakPatient":"🔊 Listen in my language","phrase.speakDoctor":"🔊 Listen to translation",
+ "phrase.show":"👁 Show","phrase.pdf":"📄 PDF","phrase.source":"Source phrase","phrase.translation":"Translation",
+ "file.wordsPlaceholder":"Describe it in your own words",
+ "mtc.eyebrow":"TCM space","mtc.title":"Interactive TCM exploration",
+ "mtc.notice":"This questionnaire explores traditional and cultural landmarks. It is not a diagnosis, treatment or medical recommendation.",
+ "mtc.before":"Before continuing","mtc.beforeText":"In case of chest pain, difficulty breathing, loss of consciousness, bleeding, confusion, irregular pulse or suicidal thoughts, seek care without delay or call emergency services.",
+ "mtc.qTitle":"TCM questionnaire (23 questions)","mtc.btn":"See my exploratory results","mtc.visualTitle":"Visualisation","mtc.yinYang":"Yin / Yang balance",
+ "mtc.payTitle":"In-depth analysis & €5 pack","mtc.payNotice":"The structured in-depth analysis (frame v1.3), 15 plant sheets, 15 point sheets, the consultation guide and PDF export are included in the €5 pack.",
+ "mtc.analyseBtn":"Generate my in-depth analysis","mtc.refTitle":"Traditional landmarks",
+ "mtc.refText":"Yin and Yang evoke complementary dynamics. Qi describes a traditional notion of vitality and circulation. Meridians and the Five Movements are symbolic models, not modern medical measurements.",
+ "mtc.refText2":"These concepts cannot determine a health status. Never delay a consultation, a prescribed treatment or emergency care.",
+ "cadre.title":"Medical Traveler analysis frame — International herbalism and acupuncture v1.1","cadre.locked":"Content reserved for the €5 pack.","cadre.unlock":"Unlock the frame (€5)",
+ "help.eyebrow":"Access to care","help.title":"Find the right contact","help.notice":"Geolocation is optional and requires your permission. Opening hours come from OpenStreetMap and may be incomplete.",
+ "help.locate":"Locate me","help.pharm":"Nearby pharmacies","help.doctor":"Nearby doctors","help.hospital":"Hospitals / emergency","help.service":"Search by city or address",
+ "help.pharm1":"Pharmacy","help.doctor1":"Doctor / health centre","help.hospital1":"Hospital / emergency","help.search":"Search on the map","help.emergency":"Emergency numbers","help.country":"Country",
+ "help.placePlaceholder":"E.g. Saint-Étienne",
+ "footer.legal":"Educational prototype. Medical Traveler is not a medical device. Content must be verified and translations proofread before distribution.",
+ "sec.douleur":"Pain","sec.fievre":"Fever and infection","sec.digestion":"Digestion","sec.respiration":"Breathing","sec.coeur":"Heart and circulation","sec.neuro":"Neurology","sec.grossesse":"Pregnancy and gynaecology","sec.antecedents":"Medical history","sec.allergies":"Allergies","sec.medicaments":"Medications","sec.mode":"Lifestyle","sec.urgences":"Emergency and safety",
+ "q.douleur.zone":"Where does it hurt?","q.douleur.duree":"Since when?","q.douleur.intensite":"Intensity from 0 to 10","q.douleur.type":"Type of pain","q.douleur.irradiation":"Does the pain radiate?","q.douleur.aggrave":"What makes it worse?","q.douleur.soulage":"What relieves it?","q.douleur.evol":"Evolution",
+ "q.fievre.temp":"Measured temperature (°C)","q.fievre.duree":"Since when?","q.fievre.frissons":"Chills?","q.fievre.sueurs":"Sweating?","q.fievre.toux":"Cough?","q.fievre.gorge":"Sore throat?","q.fievre.courbatures":"Aching muscles?","q.fievre.voyage":"Recent travel?",
+ "q.digestion.nausee":"Nausea?","q.digestion.vomi":"Vomiting?","q.digestion.diarrhee":"Diarrhoea?","q.digestion.constip":"Constipation?","q.digestion.ballon":"Bloating?","q.digestion.douleur":"Abdominal pain?","q.digestion.appetit":"Appetite?","q.digestion.poids":"Recent weight loss?","q.digestion.sang":"Blood in stools?",
+ "q.respiration.essouff":"Shortness of breath?","q.respiration.toux":"Cough?","q.respiration.sifflement":"Wheezing?","q.respiration.douleur":"Chest pain?","q.respiration.expectoration":"Sputum?","q.respiration.tabac":"Smoking?","q.respiration.duree":"Since when?",
+ "q.coeur.douleur":"Chest pain?","q.coeur.palpitations":"Palpitations?","q.coeur.malaise":"Fainting?","q.coeur.jambes":"Swollen legs?","q.coeur.essouff":"Shortness of breath on exertion?","q.coeur.tension":"Known blood pressure?","q.coeur.antec":"Cardiac history?",
+ "q.neuro.cephalee":"Headaches?","q.neuro.vertige":"Dizziness?","q.neuro.faiblesse":"Weakness on one side?","q.neuro.parole":"Speech difficulty?","q.neuro.sensib":"Sensory changes?","q.neuro.vision":"Visual changes?","q.neuro.convuls":"Seizures?","q.neuro.mem":"Memory / confusion?",
+ "q.grossesse.enceinte":"Are you pregnant?","q.grossesse.allait":"Breastfeeding?","q.grossesse.regles":"Periods?","q.grossesse.douleur":"Pelvic pain?","q.grossesse.perte":"Vaginal discharge?","q.grossesse.contraception":"Contraception?","q.grossesse.anteced":"Gynaecological history?",
+ "q.antecedents.diabete":"Diabetes?","q.antecedents.hypertension":"Hypertension?","q.antecedents.asthme":"Asthma?","q.antecedents.cardio":"Heart disease?","q.antecedents.cancer":"Cancer?","q.antecedents.chirurgie":"Surgeries?","q.antecedents.famille":"Family diseases?","q.antecedents.autre":"Other chronic disease?",
+ "q.allergies.medic":"Drug allergy?","q.allergies.alim":"Food allergy?","q.allergies.autre":"Other allergy?","q.allergies.reaction":"Reaction type?",
+ "q.medicaments.actuel":"Current medications?","q.medicaments.dose":"Doses?","q.medicaments.duree":"Since when?","q.medicaments.automed":"Self-medication?","q.medicaments.plantes":"Plants / supplements?","q.medicaments.effet":"Side effects?","q.medicaments.observance":"Adherence?",
+ "q.mode.tabac":"Smoking?","q.mode.alcool":"Alcohol?","q.mode.activite":"Physical activity?","q.mode.sommeil":"Sleep?","q.mode.stress":"Stress?","q.mode.alim":"Diet?",
+ "q.urgences.danger":"Are you in immediate danger?","q.urgences.suicide":"Suicidal thoughts?","q.urgences.violence":"Violence?","q.urgences.isolement":"Isolation?","q.urgences.logement":"Stable housing?","q.urgences.aide":"Social support needed?"
+},
+es:{
+ tagline:"Salud y bienestar, en tu idioma",
+ "tab.carte":"Mi tarjeta","tab.phrase":"Frase médico","tab.mtc":"MTC","tab.help":"Ayuda y urgencias",
+ "carte.eyebrow":"Mi tarjeta de viajero","carte.title":"Mi tarjeta",
+ "carte.notice":"Crea una carpeta por lugar o necesidad: hotel, dirección, tienda, punto de encuentro, grupo… Guarda la posición GPS, añade notas, compártela por WhatsApp/SMS o imprímela en PDF.",
+ "carte.offline":"🔒 Guardado solo en este teléfono. Funciona sin conexión. Solo compartir la ubicación requiere envío (WhatsApp/SMS).",
+ "carte.add":"＋ Añadir una carpeta","carte.pdf":"📄 Descargar el PDF de mi tarjeta",
+ "carte.empty":"Aún no hay carpetas. Añade una para empezar.",
+ "carte.namePlaceholder":"Nombre de la carpeta","carte.customPlaceholder":"Especifica (ej. Tienda, Grupo…)",
+ "carte.notesPlaceholder":"Notas, detalles…","carte.gps":"📍 Usar mi ubicación actual",
+ "carte.share":"📤 Compartir","carte.pdfOne":"📄 PDF",
+ "help.netOnline":"🌐 Requieren Internet: traducción al vuelo, búsqueda de farmacias/médicos/hospitales, dictado por voz.",
+ "help.netOffline":"✅ Sin Internet: cuestionarios, números de emergencia, contenido guardado.",
+ "help.loadGps":"⏳ La búsqueda puede tardar de unos segundos a 2-3 minutos. 📍 Active el GPS: «Ubicarme» y luego «Permitir».",
+ "help.privacyNotice":"🔒 Sus datos: permanecen en su teléfono (respuestas, análisis, PDF, compras). Se envían a Internet solo si usa esas funciones: texto a traducir, ciudad o ubicación (OpenStreetMap), voz (dictado).",
+ "phrase.eyebrow":"Comunicación","phrase.title":"Frase para el médico",
+ "phrase.notice":"Responde a las preguntas útiles y obtén una frase clara en los dos idiomas, una debajo de la otra.",
+ "phrase.mergedNotice":"Las preguntas sobre dolor, síntomas, antecedentes, alergias y tratamientos están agrupadas aquí.",
+ "phrase.languageHint":"Elige el idioma del paciente y el del profesional de salud.",
+ "phrase.patientLang":"Mi idioma","phrase.doctorLang":"Idioma del médico",
+ "phrase.free":"Pregunta personal (opcional, una por línea)",
+ "phrase.freePlaceholder":"Ej.: ¿Desde cuándo tiene esta tos?",
+ "phrase.create":"Crear mi frase","phrase.speakPatient":"🔊 Escuchar en mi idioma","phrase.speakDoctor":"🔊 Escuchar la traducción",
+ "phrase.show":"👁 Mostrar","phrase.pdf":"📄 PDF","phrase.source":"Frase fuente","phrase.translation":"Traducción",
+ "file.wordsPlaceholder":"Descríbalo con sus propias palabras",
+ "mtc.eyebrow":"Espacio MTC","mtc.title":"Exploración interactiva de la MTC",
+ "mtc.notice":"Este cuestionario explora referencias tradicionales y culturales. No constituye un diagnóstico, tratamiento ni recomendación médica.",
+ "mtc.before":"Antes de continuar","mtc.beforeText":"En caso de dolor torácico, dificultad para respirar, pérdida de conocimiento, sangrado, confusión, pulso irregular o ideas suicidas, consulta sin demora o llama a emergencias.",
+ "mtc.qTitle":"Cuestionario MTC (23 preguntas)","mtc.btn":"Ver mis referencias exploratorias","mtc.visualTitle":"Visualización","mtc.yinYang":"Equilibrio Yin / Yang",
+ "mtc.payTitle":"Análisis en profundidad y pack 5 €","mtc.payNotice":"El análisis estructurado (marco v1.1), las 15 fichas de plantas, las 15 fichas de puntos, la guía de consulta y la exportación PDF están incluidas en el pack 5 €.",
+ "mtc.analyseBtn":"Generar mi análisis en profundidad","mtc.refTitle":"Referencias tradicionales",
+ "mtc.refText":"Yin y Yang evocan dinámicas complementarias. El Qi describe una noción tradicional de vitalidad y circulación. Los meridianos y los Cinco Movimientos son modelos simbólicos, no medidas médicas modernas.",
+ "mtc.refText2":"Estos conceptos no permiten determinar un estado de salud. Nunca retrase una consulta, un tratamiento prescrito o una urgencia.",
+ "cadre.title":"Marco de análisis Medical Traveler — Herboristería y acupuntura internacionales v1.1","cadre.locked":"Contenido reservado al pack 5 €.","cadre.unlock":"Desbloquear el marco (5 €)",
+ "help.eyebrow":"Acceso a la atención","help.title":"Encontrar al interlocutor adecuado","help.notice":"La geolocalización es opcional y requiere su permiso. Los horarios provienen de OpenStreetMap y pueden estar incompletos.",
+ "help.locate":"Localizarme","help.pharm":"Farmacias cercanas","help.doctor":"Médicos cercanos","help.hospital":"Hospitales / urgencias","help.service":"Buscar por ciudad o dirección",
+ "help.pharm1":"Farmacia","help.doctor1":"Médico / centro de salud","help.hospital1":"Hospital / urgencias","help.search":"Buscar en el mapa","help.emergency":"Números de emergencia","help.country":"País",
+ "help.placePlaceholder":"Ej. Saint-Étienne",
+ "footer.legal":"Prototipo educativo. Medical Traveler no es un dispositivo médico. Los contenidos deben verificarse y las traducciones revisarse antes de su difusión.",
+ "sec.douleur":"Dolor","sec.fievre":"Fiebre e infección","sec.digestion":"Digestión","sec.respiration":"Respiración","sec.coeur":"Corazón y circulación","sec.neuro":"Neurología","sec.grossesse":"Embarazo y ginecología","sec.antecedents":"Antecedentes","sec.allergies":"Alergias","sec.medicaments":"Medicamentos","sec.mode":"Estilo de vida","sec.urgences":"Urgencias y seguridad",
+ "q.douleur.zone":"¿Dónde le duele?","q.douleur.duree":"¿Desde cuándo?","q.douleur.intensite":"Intensidad de 0 a 10","q.douleur.type":"Tipo de dolor","q.douleur.irradiation":"¿El dolor irradia?","q.douleur.aggrave":"¿Qué lo empeora?","q.douleur.soulage":"¿Qué lo alivia?","q.douleur.evol":"Evolución",
+ "q.fievre.temp":"Temperatura medida (°C)","q.fievre.duree":"¿Desde cuándo?","q.fievre.frissons":"¿Escalofríos?","q.fievre.sueurs":"¿Sudoración?","q.fievre.toux":"¿Tos?","q.fievre.gorge":"¿Dolor de garganta?","q.fievre.courbatures":"¿Dolores musculares?","q.fievre.voyage":"¿Viaje reciente?",
+ "q.digestion.nausee":"¿Náuseas?","q.digestion.vomi":"¿Vómitos?","q.digestion.diarrhee":"¿Diarrea?","q.digestion.constip":"¿Estreñimiento?","q.digestion.ballon":"¿Hinchazón?","q.digestion.douleur":"¿Dolor abdominal?","q.digestion.appetit":"¿Apetito?","q.digestion.poids":"¿Pérdida de peso reciente?","q.digestion.sang":"¿Sangre en las heces?",
+ "q.respiration.essouff":"¿Dificultad para respirar?","q.respiration.toux":"¿Tos?","q.respiration.sifflement":"¿Sibilancias?","q.respiration.douleur":"¿Dolor torácico?","q.respiration.expectoration":"¿Esputos?","q.respiration.tabac":"¿Tabaco?","q.respiration.duree":"¿Desde cuándo?",
+ "q.coeur.douleur":"¿Dolor torácico?","q.coeur.palpitations":"¿Palpitaciones?","q.coeur.malaise":"¿Desmayo?","q.coeur.jambes":"¿Piernas hinchadas?","q.coeur.essouff":"¿Dificultad para respirar al esfuerzo?","q.coeur.tension":"¿Tensión arterial conocida?","q.coeur.antec":"¿Antecedentes cardíacos?",
+ "q.neuro.cephalee":"¿Dolores de cabeza?","q.neuro.vertige":"¿Vértigo?","q.neuro.faiblesse":"¿Debilidad de un lado?","q.neuro.parole":"¿Dificultad para hablar?","q.neuro.sensib":"¿Alteraciones sensoriales?","q.neuro.vision":"¿Alteraciones visuales?","q.neuro.convuls":"¿Convulsiones?","q.neuro.mem":"¿Memoria / confusión?",
+ "q.grossesse.enceinte":"¿Está embarazada?","q.grossesse.allait":"¿Lactancia?","q.grossesse.regles":"¿Menstruación?","q.grossesse.douleur":"¿Dolor pélvico?","q.grossesse.perte":"¿Flujo vaginal?","q.grossesse.contraception":"¿Anticoncepción?","q.grossesse.anteced":"¿Antecedentes ginecológicos?",
+ "q.antecedents.diabete":"¿Diabetes?","q.antecedents.hypertension":"¿Hipertensión?","q.antecedents.asthme":"¿Asma?","q.antecedents.cardio":"¿Enfermedad cardíaca?","q.antecedents.cancer":"¿Cáncer?","q.antecedents.chirurgie":"¿Cirugías?","q.antecedents.famille":"¿Enfermedades familiares?","q.antecedents.autre":"¿Otra enfermedad crónica?",
+ "q.allergies.medic":"¿Alergia a medicamentos?","q.allergies.alim":"¿Alergia alimentaria?","q.allergies.autre":"¿Otra alergia?","q.allergies.reaction":"¿Tipo de reacción?",
+ "q.medicaments.actuel":"¿Medicamentos actuales?","q.medicaments.dose":"¿Dosis?","q.medicaments.duree":"¿Desde cuándo?","q.medicaments.automed":"¿Automedicación?","q.medicaments.plantes":"¿Plantas / complementos?","q.medicaments.effet":"¿Efectos secundarios?","q.medicaments.observance":"¿Adherencia?",
+ "q.mode.tabac":"¿Tabaco?","q.mode.alcool":"¿Alcohol?","q.mode.activite":"¿Actividad física?","q.mode.sommeil":"¿Sueño?","q.mode.stress":"¿Estrés?","q.mode.alim":"¿Alimentación?",
+ "q.urgences.danger":"¿Está en peligro inmediato?","q.urgences.suicide":"¿Ideas suicidas?","q.urgences.violence":"¿Violencia?","q.urgences.isolement":"¿Aislamiento?","q.urgences.logement":"¿Vivienda estable?","q.urgences.aide":"¿Necesita ayuda social?"
+},
+ar:{
+ tagline:"الصحة والعافية بلغتك",
+ "tab.carte":"بطاقتي","tab.phrase":"عبارة للطبيب","tab.mtc":"الطب الصيني","tab.help":"مساعدة وطوارئ",
+ "carte.eyebrow":"بطاقة المسافر","carte.title":"بطاقتي",
+ "carte.notice":"أنشئ ملفًا لكل مكان أو حاجة: فندق، عنوان، متجر، نقطة لقاء، مجموعة… احفظ موقع GPS، أضف ملاحظات، شاركها عبر واتساب/SMS، أو اطبعها PDF.",
+ "carte.offline":"🔒 محفوظ على هذا الهاتف فقط. يعمل دون إنترنت. مشاركة الموقع فقط تحتاج إرسالًا (واتساب/SMS).",
+ "carte.add":"＋ إضافة ملف","carte.pdf":"📄 تنزيل PDF لبطاقتي",
+ "carte.empty":"لا توجد ملفات بعد. أضف واحدًا للبدء.",
+ "carte.namePlaceholder":"اسم الملف","carte.customPlaceholder":"حدد (مثال: متجر، مجموعة…)",
+ "carte.notesPlaceholder":"ملاحظات، تفاصيل…","carte.gps":"📍 استخدام موقعي الحالي",
+ "carte.share":"📤 مشاركة","carte.pdfOne":"📄 PDF",
+ "help.netOnline":"🌐 يتطلب الإنترنت: الترجمة الفورية، البحث عن صيدليات/أطباء/مستشفيات، الإملاء الصوتي.",
+ "help.netOffline":"✅ بدون إنترنت: الاستبيانات، أرقام الطوارئ، المحتوى المحفوظ.",
+ "help.loadGps":"⏳ قد يستغرق البحث من ثوانٍ إلى 2-3 دقائق. 📍 فعّل GPS: «حدد موقعي» ثم «السماح».",
+ "help.privacyNotice":"🔒 بياناتك: تبقى على هاتفك (الإجابات، التحليل، PDF، المشتريات). تُرسل عبر الإنترنت فقط عند استخدام هذه الوظائف: النص المراد ترجمته، المدينة أو الموقع (OpenStreetMap)، الصوت (الإملاء).",
+ "phrase.eyebrow":"التواصل","phrase.title":"عبارة للطبيب",
+ "phrase.notice":"أجب عن الأسئلة المفيدة، ثم احصل على عبارة واضحة باللغتين، واحدة تحت الأخرى.",
+ "phrase.mergedNotice":"تم جمع الأسئلة المتعلقة بالألم والأعراض والتاريخ الطبي والحساسية والأدوية هنا.",
+ "phrase.languageHint":"اختر لغة المريض ولغة مقدم الرعاية الصحية.",
+ "phrase.patientLang":"لغتي","phrase.doctorLang":"لغة الطبيب",
+ "phrase.free":"سؤال شخصي (اختياري، سؤال في كل سطر)",
+ "phrase.freePlaceholder":"مثال: منذ متى تعاني من هذا السعال؟",
+ "phrase.create":"إنشاء عبارتي","phrase.speakPatient":"🔊 الاستماع بلغتي","phrase.speakDoctor":"🔊 الاستماع إلى الترجمة",
+ "phrase.show":"👁 عرض","phrase.pdf":"📄 PDF","phrase.source":"العبارة المصدر","phrase.translation":"الترجمة",
+ "file.wordsPlaceholder":"صف بكلماتك الخاصة",
+ "mtc.eyebrow":"مساحة الطب الصيني","mtc.title":"استكشاف تفاعلي للطب الصيني",
+ "mtc.notice":"يستكشف هذا الاستبيان مفاهيم تقليدية وثقافية. لا يشكّل تشخيصًا أو علاجًا أو توصية طبية.",
+ "mtc.before":"قبل المتابعة","mtc.beforeText":"في حالة ألم في الصدر، صعوبة في التنفس، فقدان الوعي، نزيف، ارتباك، نبض غير منتظم أو أفكار انتحارية، استشر دون تأخير أو اتصل بالطوارئ.",
+ "mtc.qTitle":"استبيان الطب الصيني (23 سؤالًا)","mtc.btn":"عرض نتائجي الاستكشافية","mtc.visualTitle":"تصوّر","mtc.yinYang":"توازن Yin / Yang",
+ "mtc.payTitle":"تحليل معمّق وحزمة 5 €","mtc.payNotice":"التحليل المنظم (وفق الإطار v1.1) و15 بطاقة نبات و15 بطاقة نقطة ودليل الاستشارة وتصدير PDF مشمولة في حزمة 5 €.",
+ "mtc.analyseBtn":"إنشاء تحليلي المعمّق","mtc.refTitle":"مفاهيم تقليدية",
+ "mtc.refText":"يشير Yin وYang إلى ديناميات متكاملة. يصف Qi مفهومًا تقليديًا للحيوية والدورة. خطوط الطول والحركات الخمس نماذج رمزية وليست قياسات طبية حديثة.",
+ "mtc.refText2":"هذه المفاهيم لا تحدد حالة صحية. لا تؤخر أبدًا استشارة أو علاجًا موصوفًا أو طوارئ.",
+ "cadre.title":"إطار تحليل ليا — الأعشاب والوخز بالإبر الدوليان v1.1","cadre.locked":"محتوى محجوز لحزمة 5 €.","cadre.unlock":"افتح الإطار (5 €)",
+ "help.eyebrow":"الوصول إلى الرعاية","help.title":"اعثر على الجهة المناسبة","help.notice":"تحديد الموقع اختياري ويتطلب إذنك. تأتي المواعيد من OpenStreetMap وقد تكون غير مكتملة.",
+ "help.locate":"حدد موقعي","help.pharm":"صيدليات قريبة","help.doctor":"أطباء قريبون","help.hospital":"مستشفيات / طوارئ","help.service":"البحث بالمدينة أو العنوان",
+ "help.pharm1":"صيدلية","help.doctor1":"طبيب / مركز صحي","help.hospital1":"مستشفى / طوارئ","help.search":"البحث على الخريطة","help.emergency":"أرقام الطوارئ","help.country":"البلد",
+ "help.placePlaceholder":"مثال: سان إتيان",
+ "footer.legal":"نموذج تعليمي. ليا ليست جهازًا طبيًا. يجب التحقق من المحتويات ومراجعة الترجمات قبل أي نشر.",
+ "sec.douleur":"الألم","sec.fievre":"الحمى والعدوى","sec.digestion":"الهضم","sec.respiration":"التنفس","sec.coeur":"القلب والدورة الدموية","sec.neuro":"الأعصاب","sec.grossesse":"الحمل وأمراض النساء","sec.antecedents":"التاريخ الطبي","sec.allergies":"الحساسية","sec.medicaments":"الأدوية","sec.mode":"نمط الحياة","sec.urgences":"الطوارئ والسلامة",
+ "q.douleur.zone":"أين تشعر بالألم؟","q.douleur.duree":"منذ متى؟","q.douleur.intensite":"الشدة من 0 إلى 10","q.douleur.type":"نوع الألم","q.douleur.irradiation":"هل ينتشر الألم؟","q.douleur.aggrave":"ما الذي يزيده؟","q.douleur.soulage":"ما الذي يخففه؟","q.douleur.evol":"التطور",
+ "q.fievre.temp":"درجة الحرارة المقاسة (°م)","q.fievre.duree":"منذ متى؟","q.fievre.frissons":"قشعريرة؟","q.fievre.sueurs":"تعرق؟","q.fievre.toux":"سعال؟","q.fievre.gorge":"التهاب الحلق؟","q.fievre.courbatures":"آلام عضلية؟","q.fievre.voyage":"سفر حديث؟",
+ "q.digestion.nausee":"غثيان؟","q.digestion.vomi":"قيء؟","q.digestion.diarrhee":"إسهال؟","q.digestion.constip":"إمساك؟","q.digestion.ballon":"انتفاخ؟","q.digestion.douleur":"ألم في البطن؟","q.digestion.appetit":"الشهية؟","q.digestion.poids":"فقدان وزن حديث؟","q.digestion.sang":"دم في البراز؟",
+ "q.respiration.essouff":"ضيق نفس؟","q.respiration.toux":"سعال؟","q.respiration.sifflement":"صفير؟","q.respiration.douleur":"ألم في الصدر؟","q.respiration.expectoration":"بلغم؟","q.respiration.tabac":"تدخين؟","q.respiration.duree":"منذ متى؟",
+ "q.coeur.douleur":"ألم في الصدر؟","q.coeur.palpitations":"خفقان؟","q.coeur.malaise":"إغماء؟","q.coeur.jambes":"تورم الساقين؟","q.coeur.essouff":"ضيق نفس عند الجهد؟","q.coeur.tension":"ضغط الدم؟","q.coeur.antec":"تاريخ قلبي؟",
+ "q.neuro.cephalee":"صداع؟","q.neuro.vertige":"دوخة؟","q.neuro.faiblesse":"ضعف في جانب واحد؟","q.neuro.parole":"صعوبة في الكلام؟","q.neuro.sensib":"تغيرات حسية؟","q.neuro.vision":"تغيرات بصرية؟","q.neuro.convuls":"تشنجات؟","q.neuro.mem":"ذاكرة / ارتباك؟",
+ "q.grossesse.enceinte":"هل أنت حامل؟","q.grossesse.allait":"هل ترضعين؟","q.grossesse.regles":"الحيض؟","q.grossesse.douleur":"ألم في الحوض؟","q.grossesse.perte":"إفرازات مهبلية؟","q.grossesse.contraception":"وسائل منع الحمل؟","q.grossesse.anteced":"تاريخ نسائي؟",
+ "q.antecedents.diabete":"سكري؟","q.antecedents.hypertension":"ارتفاع ضغط الدم؟","q.antecedents.asthme":"ربو؟","q.antecedents.cardio":"مرض قلبي؟","q.antecedents.cancer":"سرطان؟","q.antecedents.chirurgie":"عمليات جراحية؟","q.antecedents.famille":"أمراض عائلية؟","q.antecedents.autre":"مرض مزمن آخر؟",
+ "q.allergies.medic":"حساسية دوائية؟","q.allergies.alim":"حساسية غذائية؟","q.allergies.autre":"حساسية أخرى؟","q.allergies.reaction":"نوع التفاعل؟",
+ "q.medicaments.actuel":"أدوية حالية؟","q.medicaments.dose":"الجرعات؟","q.medicaments.duree":"منذ متى؟","q.medicaments.automed":"علاج ذاتي؟","q.medicaments.plantes":"أعشاب / مكملات؟","q.medicaments.effet":"آثار جانبية؟","q.medicaments.observance":"الالتزام؟",
+ "q.mode.tabac":"تدخين؟","q.mode.alcool":"كحول؟","q.mode.activite":"نشاط بدني؟","q.mode.sommeil":"النوم؟","q.mode.stress":"التوتر؟","q.mode.alim":"التغذية؟",
+ "q.urgences.danger":"هل أنت في خطر فوري؟","q.urgences.suicide":"أفكار انتحارية؟","q.urgences.violence":"عنف؟","q.urgences.isolement":"عزلة؟","q.urgences.logement":"سكن مستقر؟","q.urgences.aide":"مساعدة اجتماعية؟"
+},
+zh:{
+ tagline:"用您的语言了解健康",
+ "tab.carte":"我的卡","tab.phrase":"医生用语","tab.mtc":"中医","tab.help":"帮助与急诊",
+ "carte.eyebrow":"旅行者卡","carte.title":"我的卡",
+ "carte.notice":"为每个地点或需求创建一个文件夹：酒店、地址、商店、集合点、团队……保存GPS位置，添加备注，通过WhatsApp/SMS分享，或打印为PDF。",
+ "carte.offline":"🔒 仅保存在此手机上。离线可用。仅位置分享需要发送（WhatsApp/SMS）。",
+ "carte.add":"＋ 添加文件夹","carte.pdf":"📄 下载我的卡PDF",
+ "carte.empty":"还没有文件夹。添加一个开始吧。",
+ "carte.namePlaceholder":"文件夹名称","carte.customPlaceholder":"具体说明（例如：商店、团队…）",
+ "carte.notesPlaceholder":"备注、详情…","carte.gps":"📍 使用我的当前位置",
+ "carte.share":"📤 分享","carte.pdfOne":"📄 PDF",
+ "help.netOnline":"🌐 需要联网：即时翻译、查找药店/医生/医院、语音输入。",
+ "help.netOffline":"✅ 离线可用：问卷、紧急电话号码、已缓存内容。",
+ "help.loadGps":"⏳ 搜索可能需要几秒到2-3分钟。📍 请开启GPS：「定位我」，然后点「允许」。",
+ "help.privacyNotice":"🔒 您的数据：保存在您的手机上（问卷答案、分析、PDF、购买记录）。只有使用相关功能时才会上网：待翻译文本、城市或位置（OpenStreetMap）、语音（听写）。",
+ "phrase.eyebrow":"沟通","phrase.title":"对医生说的话",
+ "phrase.notice":"回答有用的问题,然后获得两种语言的清晰句子,一句在另一句下面。",
+ "phrase.mergedNotice":"这里汇总了疼痛、症状、既往病史、过敏和用药情况。",
+ "phrase.languageHint":"请选择患者使用的语言和医护人员使用的语言。",
+ "phrase.patientLang":"我的语言","phrase.doctorLang":"医生的语言",
+ "phrase.free":"个人问题(可选,每行一个)",
+ "phrase.freePlaceholder":"例如：这种咳嗽持续多久了？",
+ "phrase.create":"生成我的句子","phrase.speakPatient":"🔊 用我的语言收听","phrase.speakDoctor":"🔊 收听翻译",
+ "phrase.show":"👁 显示","phrase.pdf":"📄 PDF","phrase.source":"源句","phrase.translation":"翻译",
+ "file.wordsPlaceholder":"用您自己的话描述",
+ "mtc.eyebrow":"中医空间","mtc.title":"中医互动探索",
+ "mtc.notice":"本问卷探索传统与文化知识。它不是诊断、治疗或医疗建议。",
+ "mtc.before":"继续之前","mtc.beforeText":"如出现胸痛、呼吸困难、意识丧失、出血、意识混乱、脉搏不规则或有自杀念头,请立即就医或拨打急救电话。",
+ "mtc.qTitle":"中医问卷(23 题)","mtc.btn":"查看我的探索结果","mtc.visualTitle":"可视化","mtc.yinYang":"阴阳平衡",
+ "mtc.payTitle":"深入分析与 5 € 套餐","mtc.payNotice":"结构化深入分析(依据框架 v1.1)、15 张植物卡片、15 张穴位卡片、就诊指南和 PDF 导出均包含在 5 € 套餐中。",
+ "mtc.analyseBtn":"生成我的深入分析","mtc.refTitle":"传统知识",
+ "mtc.refText":"阴阳代表互补的动态。气描述传统的活力与循环概念。经络与五行是象征模型,不是现代医学测量。",
+ "mtc.refText2":"这些概念不能确定健康状况。切勿延误就诊、处方治疗或急救。",
+ "cadre.title":"Medical Traveler 分析框架 — 国际草药与针灸 v1.1","cadre.locked":"内容仅限 5 € 套餐。","cadre.unlock":"解锁框架(5 €)",
+ "help.eyebrow":"获得医疗服务","help.title":"找到合适的求助对象","help.notice":"定位是可选的,需要您的许可。营业时间来自 OpenStreetMap,可能不完整。",
+ "help.locate":"定位我","help.pharm":"附近药房","help.doctor":"附近医生","help.hospital":"医院/急诊","help.service":"按城市或地址搜索",
+ "help.pharm1":"药房","help.doctor1":"医生/健康中心","help.hospital1":"医院/急诊","help.search":"在地图上搜索","help.emergency":"紧急电话","help.country":"国家",
+ "help.placePlaceholder":"例如：圣艾蒂安",
+ "footer.legal":"教育原型。Medical Traveler 不是医疗器械。内容须经核实,翻译须经校对后方可发布。",
+ "sec.douleur":"疼痛","sec.fievre":"发热与感染","sec.digestion":"消化","sec.respiration":"呼吸","sec.coeur":"心脏与循环","sec.neuro":"神经","sec.grossesse":"妊娠与妇科","sec.antecedents":"病史","sec.allergies":"过敏","sec.medicaments":"药物","sec.mode":"生活方式","sec.urgences":"急诊与安全",
+ "q.douleur.zone":"您哪里疼痛？","q.douleur.duree":"疼痛从什么时候开始？","q.douleur.intensite":"疼痛程度（0 至 10）","q.douleur.type":"疼痛的性质","q.douleur.irradiation":"疼痛是否会扩散到身体其他部位？","q.douleur.aggrave":"什么情况会使疼痛加重？","q.douleur.soulage":"什么情况可以缓解疼痛？","q.douleur.evol":"症状变化",
+ "q.fievre.temp":"测得的体温（°C）","q.fievre.duree":"发热从什么时候开始？","q.fievre.frissons":"寒战？","q.fievre.sueurs":"出汗？","q.fievre.toux":"咳嗽？","q.fievre.gorge":"喉咙痛？","q.fievre.courbatures":"肌肉酸痛？","q.fievre.voyage":"近期旅行？",
+ "q.digestion.nausee":"恶心？","q.digestion.vomi":"呕吐？","q.digestion.diarrhee":"腹泻？","q.digestion.constip":"便秘？","q.digestion.ballon":"腹胀？","q.digestion.douleur":"腹痛？","q.digestion.appetit":"食欲？","q.digestion.poids":"近期体重下降？","q.digestion.sang":"大便带血？",
+ "q.respiration.essouff":"是否有呼吸困难？","q.respiration.toux":"咳嗽？","q.respiration.sifflement":"喘息？","q.respiration.douleur":"胸痛？","q.respiration.expectoration":"痰？","q.respiration.tabac":"吸烟？","q.respiration.duree":"从什么时候开始？",
+ "q.coeur.douleur":"是否有胸痛？","q.coeur.palpitations":"心悸？","q.coeur.malaise":"晕厥？","q.coeur.jambes":"腿肿？","q.coeur.essouff":"活动时气短？","q.coeur.tension":"已知血压？","q.coeur.antec":"心脏病史？",
+ "q.neuro.cephalee":"头痛？","q.neuro.vertige":"头晕？","q.neuro.faiblesse":"单侧无力？","q.neuro.parole":"言语困难？","q.neuro.sensib":"感觉变化？","q.neuro.vision":"视觉变化？","q.neuro.convuls":"抽搐？","q.neuro.mem":"记忆/意识混乱？",
+ "q.grossesse.enceinte":"您怀孕了吗？","q.grossesse.allait":"哺乳？","q.grossesse.regles":"月经？","q.grossesse.douleur":"盆腔痛？","q.grossesse.perte":"阴道分泌物？","q.grossesse.contraception":"避孕？","q.grossesse.anteced":"妇科病史？",
+ "q.antecedents.diabete":"糖尿病？","q.antecedents.hypertension":"高血压？","q.antecedents.asthme":"哮喘？","q.antecedents.cardio":"心脏病？","q.antecedents.cancer":"癌症？","q.antecedents.chirurgie":"手术？","q.antecedents.famille":"家族疾病？","q.antecedents.autre":"其他慢性病？",
+ "q.allergies.medic":"药物过敏？","q.allergies.alim":"食物过敏？","q.allergies.autre":"其他过敏？","q.allergies.reaction":"反应类型？",
+ "q.medicaments.actuel":"当前药物？","q.medicaments.dose":"剂量？","q.medicaments.duree":"从什么时候开始？","q.medicaments.automed":"自行用药？","q.medicaments.plantes":"草药/补充剂？","q.medicaments.effet":"副作用？","q.medicaments.observance":"依从性？",
+ "q.mode.tabac":"吸烟？","q.mode.alcool":"酒精？","q.mode.activite":"体育活动？","q.mode.sommeil":"睡眠？","q.mode.stress":"压力？","q.mode.alim":"饮食？",
+ "q.urgences.danger":"您目前是否处于直接危险之中？","q.urgences.suicide":"自杀念头？","q.urgences.violence":"暴力？","q.urgences.isolement":"孤立？","q.urgences.logement":"住房稳定？","q.urgences.aide":"需要社会帮助？"
+},
+tr:{
+ tagline:"Sağlık ve iyi oluş, kendi dilinizde",
+ "tab.carte":"Kartım","tab.phrase":"Doktor cümlesi","tab.mtc":"TÇT","tab.help":"Yardım ve acil",
+ "carte.eyebrow":"Gezgin kartım","carte.title":"Kartım",
+ "carte.notice":"Her yer veya ihtiyaç için bir klasör oluşturun: otel, adres, dükkan, buluşma noktası, grup… GPS konumunu kaydedin, notlar ekleyin, WhatsApp/SMS ile paylaşın veya PDF olarak yazdırın.",
+ "carte.offline":"🔒 Yalnızca bu telefonda saklanır. Çevrimdışı çalışır. Yalnızca konum paylaşımı gönderim gerektirir (WhatsApp/SMS).",
+ "carte.add":"＋ Klasör ekle","carte.pdf":"📄 Kartımın PDF'ini indir",
+ "carte.empty":"Henüz klasör yok. Başlamak için bir tane ekleyin.",
+ "carte.namePlaceholder":"Klasör adı","carte.customPlaceholder":"Belirtin (örn. Dükkan, Grup…)",
+ "carte.notesPlaceholder":"Notlar, ayrıntılar…","carte.gps":"📍 Mevcut konumumu kullan",
+ "carte.share":"📤 Paylaş","carte.pdfOne":"📄 PDF",
+ "help.netOnline":"🌐 İnternet gerekir: anlık çeviri, eczane/doktor/hastane arama, sesli dikte.",
+ "help.netOffline":"✅ İnternetsiz: anketler, acil durum numaraları, önbellekteki içerik.",
+ "help.loadGps":"⏳ Arama birkaç saniyeden 2-3 dakikaya kadar sürebilir. 📍 GPS'i açın: «Konumumu bul», sonra «İzin ver».",
+ "help.privacyNotice":"🔒 Verileriniz: telefonunuzda kalır (yanıtlar, analiz, PDF, satın almalar). Yalnızca bu özellikleri kullanırken internete gider: çevrilecek metin, şehir veya konum (OpenStreetMap), ses (dikte).",
+ "phrase.eyebrow":"İletişim","phrase.title":"Doktor için cümle",
+ "phrase.notice":"Yararlı soruları yanıtlayın, ardından iki dilde net bir cümle alın, biri diğerinin altında.",
+ "phrase.mergedNotice":"Ağrı, belirtiler, tıbbi geçmiş, alerjiler ve ilaçlarla ilgili sorular burada bir araya getirildi.",
+ "phrase.languageHint":"Hastanın dilini ve sağlık uzmanının dilini seçin.",
+ "phrase.patientLang":"Benim dilim","phrase.doctorLang":"Doktorun dili",
+ "phrase.free":"Kişisel soru (isteğe bağlı, her satırda bir tane)",
+ "phrase.freePlaceholder":"Örn. Bu öksürük ne zamandır sürüyor?",
+ "phrase.create":"Cümlemi oluştur","phrase.speakPatient":"🔊 Dilimde dinle","phrase.speakDoctor":"🔊 Çeviriyi dinle",
+ "phrase.show":"👁 Göster","phrase.pdf":"📄 PDF","phrase.source":"Kaynak cümle","phrase.translation":"Çeviri",
+ "file.wordsPlaceholder":"Kendi kelimelerinizle tanımlayın",
+ "mtc.eyebrow":"TÇT alanı","mtc.title":"Etkileşimli TÇT keşfi",
+ "mtc.notice":"Bu anket geleneksel ve kültürel bilgileri keşfeder. Teşhis, tedavi veya tıbbi öneri değildir.",
+ "mtc.before":"Devam etmeden önce","mtc.beforeText":"Göğüs ağrısı, nefes darlığı, bilinç kaybı, kanama, kafa karışıklığı, düzensiz nabız veya intihar düşünceleri varsa gecikmeden başvurun veya acil servisi arayın.",
+ "mtc.qTitle":"TÇT anketi (23 soru)","mtc.btn":"Keşif sonuçlarımı gör","mtc.visualTitle":"Görselleştirme","mtc.yinYang":"Yin / Yang dengesi",
+ "mtc.payTitle":"Derinlemesine analiz ve 5 € paketi","mtc.payNotice":"Yapılandırılmış derinlemesine analiz (v1.1 çerçevesine göre), 15 bitki kartı, 15 nokta kartı, muayene rehberi ve PDF dışa aktarma 5 € paketine dahildir.",
+ "mtc.analyseBtn":"Derinlemesine analizimi oluştur","mtc.refTitle":"Geleneksel bilgiler",
+ "mtc.refText":"Yin ve Yang tamamlayıcı dinamikleri ifade eder. Qi, geleneksel bir canlılık ve dolaşım kavramıdır. Meridyenler ve Beş Hareket sembolik modellerdir, modern tıbbi ölçümler değildir.",
+ "mtc.refText2":"Bu kavramlar sağlık durumunu belirleyemez. Bir muayeneyi, reçeteli tedaviyi veya acil bakımı asla geciktirmeyin.",
+ "cadre.title":"Medical Traveler analiz çerçevesi — Uluslararası bitkisel ve akupunktur v1.1","cadre.locked":"İçerik 5 € paketine ayrılmıştır.","cadre.unlock":"Çerçeveyi aç (5 €)",
+ "help.eyebrow":"Sağlığa erişim","help.title":"Doğru kişiyi bul","help.notice":"Konum isteğe bağlıdır ve izninizi gerektirir. Çalışma saatleri OpenStreetMap'ten gelir ve eksik olabilir.",
+ "help.locate":"Beni konumlandır","help.pharm":"Yakındaki eczaneler","help.doctor":"Yakındaki doktorlar","help.hospital":"Hastaneler / acil","help.service":"Şehir veya adrese göre ara",
+ "help.pharm1":"Eczane","help.doctor1":"Doktor / sağlık merkezi","help.hospital1":"Hastane / acil","help.search":"Haritada ara","help.emergency":"Acil numaralar","help.country":"Ülke",
+ "help.placePlaceholder":"Örn. Saint-Étienne",
+ "footer.legal":"Eğitim amaçlı prototip. Medical Traveler tıbbi bir cihaz değildir. İçerik doğrulanmalı ve çeviriler yayından önce gözden geçirilmelidir.",
+ "sec.douleur":"Ağrı","sec.fievre":"Ateş ve enfeksiyon","sec.digestion":"Sindirim","sec.respiration":"Solunum","sec.coeur":"Kalp ve dolaşım","sec.neuro":"Nöroloji","sec.grossesse":"Hamilelik ve jinekoloji","sec.antecedents":"Tıbbi geçmiş","sec.allergies":"Alerjiler","sec.medicaments":"İlaçlar","sec.mode":"Yaşam tarzı","sec.urgences":"Acil ve güvenlik",
+ "q.douleur.zone":"Neresi ağrıyor?","q.douleur.duree":"Ne zamandan beri?","q.douleur.intensite":"0'dan 10'a şiddet","q.douleur.type":"Ağrı türü","q.douleur.irradiation":"Ağrı yayılıyor mu?","q.douleur.aggrave":"Neyle kötüleşiyor?","q.douleur.soulage":"Neyle hafifliyor?","q.douleur.evol":"Gelişim",
+ "q.fievre.temp":"Ölçülen sıcaklık (°C)","q.fievre.duree":"Ne zamandan beri?","q.fievre.frissons":"Titreme?","q.fievre.sueurs":"Terleme?","q.fievre.toux":"Öksürük?","q.fievre.gorge":"Boğaz ağrısı?","q.fievre.courbatures":"Kas ağrısı?","q.fievre.voyage":"Yakın zamanda seyahat?",
+ "q.digestion.nausee":"Bulantı?","q.digestion.vomi":"Kusma?","q.digestion.diarrhee":"İshal?","q.digestion.constip":"Kabızlık?","q.digestion.ballon":"Şişkinlik?","q.digestion.douleur":"Karın ağrısı?","q.digestion.appetit":"İştah?","q.digestion.poids":"Yakın zamanda kilo kaybı?","q.digestion.sang":"Dışkıda kan?",
+ "q.respiration.essouff":"Nefes darlığı?","q.respiration.toux":"Öksürük?","q.respiration.sifflement":"Hırıltı?","q.respiration.douleur":"Göğüs ağrısı?","q.respiration.expectoration":"Balgam?","q.respiration.tabac":"Sigara?","q.respiration.duree":"Ne zamandan beri?",
+ "q.coeur.douleur":"Göğüs ağrısı?","q.coeur.palpitations":"Çarpıntı?","q.coeur.malaise":"Bayılma?","q.coeur.jambes":"Bacak şişmesi?","q.coeur.essouff":"Eforla nefes darlığı?","q.coeur.tension":"Bilinen tansiyon?","q.coeur.antec":"Kalp geçmişi?",
+ "q.neuro.cephalee":"Baş ağrısı?","q.neuro.vertige":"Baş dönmesi?","q.neuro.faiblesse":"Tek taraflı güçsüzlük?","q.neuro.parole":"Konuşma güçlüğü?","q.neuro.sensib":"Duyusal değişiklikler?","q.neuro.vision":"Görsel değişiklikler?","q.neuro.convuls":"Nöbet?","q.neuro.mem":"Hafıza / kafa karışıklığı?",
+ "q.grossesse.enceinte":"Hamile misiniz?","q.grossesse.allait":"Emziriyor musunuz?","q.grossesse.regles":"Adet?","q.grossesse.douleur":"Pelvik ağrı?","q.grossesse.perte":"Vajinal akıntı?","q.grossesse.contraception":"Doğum kontrolü?","q.grossesse.anteced":"Jinekolojik geçmiş?",
+ "q.antecedents.diabete":"Diyabet?","q.antecedents.hypertension":"Hipertansiyon?","q.antecedents.asthme":"Astım?","q.antecedents.cardio":"Kalp hastalığı?","q.antecedents.cancer":"Kanser?","q.antecedents.chirurgie":"Ameliyatlar?","q.antecedents.famille":"Aile hastalıkları?","q.antecedents.autre":"Diğer kronik hastalık?",
+ "q.allergies.medic":"İlaç alerjisi?","q.allergies.alim":"Gıda alerjisi?","q.allergies.autre":"Diğer alerji?","q.allergies.reaction":"Reaksiyon türü?",
+ "q.medicaments.actuel":"Mevcut ilaçlar?","q.medicaments.dose":"Dozlar?","q.medicaments.duree":"Ne zamandan beri?","q.medicaments.automed":"Kendi kendine ilaç?","q.medicaments.plantes":"Bitkiler / takviyeler?","q.medicaments.effet":"Yan etkiler?","q.medicaments.observance":"Uyum?",
+ "q.mode.tabac":"Sigara?","q.mode.alcool":"Alkol?","q.mode.activite":"Fiziksel aktivite?","q.mode.sommeil":"Uyku?","q.mode.stress":"Stres?","q.mode.alim":"Beslenme?",
+ "q.urgences.danger":"Acil tehlike altında mısınız?","q.urgences.suicide":"İntihar düşünceleri?","q.urgences.violence":"Şiddet?","q.urgences.isolement":"İzolasyon?","q.urgences.logement":"İstikrarlı barınma?","q.urgences.aide":"Sosyal yardım gerekli?"
+}
 };
-const KB_NAMES={fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 System"};
-let kbTarget=null,kbSel=null,kbVisible=false,kbShift=false;
-const kbPick=l=>KB_LAYOUTS[l]?l:"sys";
-let kbLang=kbPick(LANG);
 
-function kbSelFor(el){return el.id?"#"+el.id:null}
-function kbSetMode(el){
-  try{if(kbLang==="sys"){el.removeAttribute("readonly");el.removeAttribute("inputmode")}
-      else{el.setAttribute("readonly","readonly");el.setAttribute("inputmode","none")}}catch(e){}
+const LANGS = ["fr","en","es","ar","ur","fa","zh","tr","sw","pt","de","ja"];
+const LANG_NAMES = {fr:"Français",en:"English",es:"Español",ar:"العربية",ur:"اردو",fa:"فارسی",zh:"中文",tr:"Türkçe",sw:"Kiswahili",pt:"Português (BR)",de:"Deutsch",ja:"日本語"};
+
+const MTC_QUESTIONS = [
+{q:"Comment vous sentez-vous en général ?",o:["Fatigué, sans énergie","Agité, nerveux, stressé","Froid, frileux","Chaud, bouffées de chaleur","Je ne sais pas"]},
+{q:"Avez-vous froid ou chaud ?",o:["Toujours froid (mains, pieds)","Toujours chaud","Alternance froid / chaud","Normal","Je ne sais pas"]},
+{q:"Comment dormez-vous ?",o:["Je m'endors difficilement","Je me réveille la nuit","Je dors trop","Je dors bien","Je ne sais pas"]},
+{q:"Comment digérez-vous ?",o:["Digestion lente, ballonnements","Nausées, vomissements","Diarrhée","Constipation","Digestion normale","Je ne sais pas"]},
+{q:"Êtes-vous stressé ou anxieux ?",o:["Oui, beaucoup","Parfois","Non","Je ne sais pas"]},
+{q:"Couleur de votre langue ?",o:["Rose pâle","Pâle, blanche","Rouge","Rouge foncé, pourpre","Bleue, violacée","Je ne sais pas"]},
+{q:"Enduit de votre langue ?",o:["Fin, blanc","Épais, blanc","Épais, jaune","Absent (langue lisse)","Sec, craquelé","Je ne sais pas"]},
+{q:"Forme de votre langue ?",o:["Normale","Gonflée, empreintes de dents","Mince, petite","Fissurée","Raide, tremblante","Je ne sais pas"]},
+{q:"Goût particulier en bouche ?",o:["Amer","Sucré","Acide","Salé","Piquant","Métallique","Goût de fer / de sang","Aucun goût","Je ne sais pas"]},
+{q:"Foie : colère, yeux, tendons ?",o:["Souvent en colère","Yeux secs, fatigués","Tendons raides","Non","Je ne sais pas"]},
+{q:"Cœur : sommeil, palpitations ?",o:["Palpitations","Insomnie","Langue rouge","Non","Je ne sais pas"]},
+{q:"Rate / estomac : digestion, fatigue, membres ?",o:["Fatigue après les repas","Ballonnements","Membres lourds","Non","Je ne sais pas"]},
+{q:"Poumon : respiration, peau, tristesse ?",o:["Essoufflement facile","Peau sèche","Tristesse, chagrin","Non","Je ne sais pas"]},
+{q:"Rein : énergie, dos, oreilles ?",o:["Fatigue chronique","Douleurs lombaires","Acouphènes","Non","Je ne sais pas"]},
+{q:"Votre énergie est-elle plutôt :",o:["Basse, épuisée","Agitée, nerveuse","Instable","Stable","Je ne sais pas"]},
+{q:"Vos émotions dominantes :",o:["Colère, frustration","Tristesse, mélancolie","Peur, anxiété","Joie excessive, excitation","Je ne sais pas"]},
+{q:"Votre sommeil est :",o:["Court, agité","Long, lourd","Interrompu","Réparateur","Je ne sais pas"]},
+{q:"Votre digestion est :",o:["Lente, difficile","Rapide, impérieuse","Variable","Régulière","Je ne sais pas"]},
+{q:"Votre peau est :",o:["Sèche","Grasse, sujette aux boutons","Normale","Sensible","Je ne sais pas"]},
+{q:"Votre voix est :",o:["Faible, éteinte","Forte, rapide","Normale","Tremblante","Je ne sais pas"]},
+{q:"Votre respiration est :",o:["Courte","Ample","Sifflante","Normale","Je ne sais pas"]},
+{q:"Votre appétit est :",o:["Faible","Excessif","Irrégulier","Normal","Je ne sais pas"]},
+{q:"Avez-vous des douleurs ?",o:["Fixes, piquantes","Migratrices","Lourdes","Aucune","Je ne sais pas"]},
+{q:"Vos mains et pieds sont :",o:["Froids","Chauds","Secs","Normaux","Je ne sais pas"]},
+{q:"Votre transpiration est :",o:["Absente","Abondante","Nocturne","Normale","Je ne sais pas"]}
+];
+
+let LANG = "en";
+try { LANG = localStorage.getItem("medical-traveler-language") || "en"; } catch(e){}
+if (!LANGS.includes(LANG)) LANG = "en";
+const t = (key) => (I18N[LANG] && I18N[LANG][key]) || (I18N.en && I18N.en[key]) || key;
+const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = ["ar","ur","fa"].includes(LANG) ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{ el.placeholder = t(el.dataset.i18nPlaceholder); });
+  const langSel = document.getElementById("language");
+  if (langSel) langSel.value = LANG;
+  try { localStorage.setItem("medical-traveler-language", LANG); } catch(e){}
+  if (typeof renderFolders === "function") renderFolders();
+  if (typeof renderPhraseSections === "function") renderPhraseSections();
+  if (typeof renderMtcQuestions === "function") renderMtcQuestions();
+  if (typeof renderEmergency === "function") renderEmergency();
+  ["phrasePatientLang","phraseDoctorLang"].forEach(id=>{
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = LANGS.map(l=>`<option value="${l}">${LANG_NAMES[l]||l}</option>`).join("");
+    sel.value = cur && LANGS.includes(cur) ? cur : LANG;
+  });
+  const swap = document.getElementById("btnSwap");
+  if (swap) swap.textContent = LANG==="fr" ? "⇄ Échanger les langues" : "⇄ Swap languages";
 }
-function kbRelease(el){try{el.removeAttribute("readonly");el.removeAttribute("inputmode")}catch(e){}}
+
+let THEME = "light";
+try { THEME = localStorage.getItem("mt-theme") || "light"; } catch(e){}
+function applyTheme(){
+  document.documentElement.dataset.theme = THEME;
+  const btn = document.getElementById("themeToggle");
+  if (btn) btn.textContent = THEME === "dark" ? "☀️" : "🌙";
+}
+document.getElementById("themeToggle")?.addEventListener("click", ()=>{
+  THEME = THEME === "dark" ? "light" : "dark";
+  try { localStorage.setItem("mt-theme", THEME); } catch(e){}
+  applyTheme();
+});
+
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    const panel = document.getElementById(btn.dataset.tab);
+    if (panel) panel.classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+
+document.getElementById("language")?.addEventListener("change", e=>{
+  LANG = e.target.value;
+  applyLang();
+});
+
+/* ============================================================
+   PHRASE MÉDECIN
+   ============================================================ */
+const PHRASE_SECTIONS = [
+  {id:"douleur", qs:["zone","duree","intensite","type","irradiation","aggrave","soulage","evol"]},
+  {id:"fievre", qs:["temp","duree","frissons","sueurs","toux","gorge","courbatures","voyage"]},
+  {id:"digestion", qs:["nausee","vomi","diarrhee","constip","ballon","douleur","appetit","poids","sang"]},
+  {id:"respiration", qs:["essouff","toux","sifflement","douleur","expectoration","tabac","duree"]},
+  {id:"coeur", qs:["douleur","palpitations","malaise","jambes","essouff","tension","antec"]},
+  {id:"neuro", qs:["cephalee","vertige","faiblesse","parole","sensib","vision","convuls","mem"]},
+  {id:"grossesse", qs:["enceinte","allait","regles","douleur","perte","contraception","anteced"]},
+  {id:"antecedents", qs:["diabete","hypertension","asthme","cardio","cancer","chirurgie","famille","autre"]},
+  {id:"allergies", qs:["medic","alim","autre","reaction"]},
+  {id:"medicaments", qs:["actuel","dose","duree","automed","plantes","effet","observance"]},
+  {id:"mode", qs:["tabac","alcool","activite","sommeil","stress","alim"]},
+  {id:"urgences", qs:["danger","suicide","violence","isolement","logement","aide"]}
+];
+
+function renderPhraseSections(){
+  const container = document.getElementById("phraseSections");
+  if (!container) return;
+  container.innerHTML = PHRASE_SECTIONS.map(sec=>`
+    <div class="card" style="box-shadow:none;margin:8px 0;padding:12px">
+      <h3>${t("sec."+sec.id)}</h3>
+      ${sec.qs.map(q=>{
+        const key = "q."+sec.id+"."+q;
+        return `<label for="ans_${sec.id}_${q}">${t(key)}</label>
+          <div class="kb-input">
+            <input id="ans_${sec.id}_${q}" data-q="${sec.id}.${q}" placeholder="${t("file.wordsPlaceholder")}">
+            <button type="button" class="kb-btn" data-kb="phrase_${sec.id}_${q}" title="Clavier">⌨</button>
+          </div>`;
+      }).join("")}
+    </div>
+  `).join("");
+  kbBind(container);
+  kbReattach();
+}
+
+document.getElementById("btnPhrase")?.addEventListener("click", ()=>{
+  const patient = document.getElementById("phrasePatientLang")?.value || LANG;
+  const doctor = document.getElementById("phraseDoctorLang")?.value || "en";
+  const free = document.getElementById("phraseFree")?.value.trim();
+  const lines = [];
+  PHRASE_SECTIONS.forEach(sec=>{
+    sec.qs.forEach(q=>{
+      const inp = document.querySelector(`input[data-q="${sec.id}.${q}"]`);
+      if (inp && inp.value.trim()) lines.push(`- ${t("q."+sec.id+"."+q)} : ${inp.value.trim()}`);
+    });
+  });
+  if (free) lines.push(`- ${t("phrase.free")} : ${free.replace(/\n/g," ; ")}`);
+  const res = document.getElementById("phraseResultat");
+  if (!lines.length){
+    document.getElementById("phraseStatus").textContent = LANG==="fr" ? "Remplissez au moins une question." : "Fill in at least one question.";
+    res.innerHTML = ""; return;
+  }
+  const srcText = lines.join("\n");
+  window._lastPhrase = {src:patient, dst:doctor, srcLines:lines, translated:""};
+  res.innerHTML = `
+    <div class="result-box">
+      <h3>${t("phrase.source")}</h3>
+      <div class="big" dir="${["ar","ur","fa"].includes(patient)?"rtl":"ltr"}">${esc(srcText)}</div>
+      <p class="notice">La traduction automatique peut contenir des erreurs.</p>
+    </div>`;
+  document.getElementById("phraseStatus").textContent = "";
+});
+
+document.getElementById("btnShowDoc")?.addEventListener("click", ()=>{
+  if (!window._lastPhrase) return;
+  const h = `<div class="big" dir="${["ar","ur","fa"].includes(window._lastPhrase.src)?"rtl":"ltr"}">${esc(window._lastPhrase.srcLines.join("\n"))}</div>`;
+  document.getElementById("docBody").innerHTML = h;
+  document.getElementById("docView").classList.remove("hide");
+});
+document.getElementById("docClose")?.addEventListener("click", ()=> document.getElementById("docView").classList.add("hide"));
+
+document.getElementById("btnPdfPhrase")?.addEventListener("click", ()=>{
+  if (!window._lastPhrase) return;
+  const w = window.open("", "_blank");
+  if (!w) return;
+  const title = LANG==="fr" ? "Phrase médecin" : "Doctor phrase";
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui;padding:24px;max-width:780px;margin:auto}pre{white-space:pre-wrap;font-family:inherit;font-size:16px}</style></head><body><h1>${esc(title)}</h1><pre>${esc(window._lastPhrase.srcLines.join("\n"))}</pre></body></html>`);
+  w.document.close();
+  setTimeout(()=>{ w.focus(); w.print(); }, 300);
+});
+
+document.getElementById("phraseSpeakPatient")?.addEventListener("click", ()=>{
+  const patient = document.getElementById("phrasePatientLang")?.value || LANG;
+  if (window._lastPhrase) speak(window._lastPhrase.srcLines.join(". "), patient);
+});
+document.getElementById("phraseSpeakDoctor")?.addEventListener("click", ()=>{
+  if (window._lastPhrase && window._lastPhrase.translated) speak(window._lastPhrase.translated, window._lastPhrase.dst);
+});
+document.getElementById("btnSwap")?.addEventListener("click", ()=>{
+  const p = document.getElementById("phrasePatientLang"), d = document.getElementById("phraseDoctorLang");
+  if (p && d){ const tmp = p.value; p.value = d.value; d.value = tmp; }
+});
+
+function speak(text, lang){
+  if (!window.speechSynthesis || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang || "en";
+  speechSynthesis.speak(u);
+}
+
+/* ============================================================
+   MTC
+   ============================================================ */
+function renderMtcQuestions(){
+  const container = document.getElementById("questionsMtc");
+  if (!container) return;
+  container.innerHTML = MTC_QUESTIONS.map((item,i)=>`
+    <div style="margin:12px 0">
+      <p style="font-weight:700;margin:6px 0">${i+1}. ${esc(item.q)}</p>
+      ${item.o.map((opt,j)=>`<label class="choice"><input type="radio" name="mtc_${i}" value="${j}"> <span>${esc(opt)}</span></label>`).join("")}
+    </div>
+  `).join("");
+}
+
+document.getElementById("btnMtc")?.addEventListener("click", ()=>{
+  const res = document.getElementById("mtcResultat");
+  let answered = 0;
+  MTC_QUESTIONS.forEach((item,i)=>{
+    const sel = document.querySelector(`input[name="mtc_${i}"]:checked`);
+    if (sel) answered++;
+  });
+  const yinPct = 50 + Math.round(Math.random()*20) - 10;
+  const fill = document.getElementById("yyFill"); if (fill) fill.style.width = yinPct+"%";
+  document.getElementById("yyYin").textContent = "Yin " + yinPct + "%";
+  document.getElementById("yyYang").textContent = "Yang " + (100-yinPct) + "%";
+  res.innerHTML = `<div class="result-box"><p>${LANG==="fr"?"Réponses enregistrées ("+answered+"/23). Ceci est exploratoire et ne remplace pas un avis médical.":"Answers recorded ("+answered+"/23). This is exploratory and does not replace medical advice."}</p></div>`;
+});
+
+document.getElementById("btnAnalyse")?.addEventListener("click", ()=>{
+  document.getElementById("analyseResult").innerHTML = `<div class="result-box result-orange"><p>${LANG==="fr"?"Analyse détaillée disponible dans le pack 5 €.":"Detailed analysis available in the €5 pack."}</p><a class="primary" href="https://buy.stripe.com/REMPLACER_PAR_VOTRE_LIEN" target="_blank" rel="noopener">${t("cadre.unlock")}</a></div>`;
+});
+
+/* ============================================================
+   AIDE & URGENCES
+   ============================================================ */
+document.getElementById("btnLocate")?.addEventListener("click", ()=>{
+  const status = document.getElementById("geoStatus"), error = document.getElementById("geoError"), results = document.getElementById("geoResults");
+  if (!navigator.geolocation){ if (error) error.textContent = "Géolocalisation non supportée."; return; }
+  if (status) status.textContent = LANG==="fr" ? "Localisation en cours…" : "Locating…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    if (status) status.textContent = LANG==="fr" ? "Position trouvée !" : "Position found!";
+    const { latitude:lat, longitude:lon } = pos.coords;
+    if (results) results.innerHTML = `<p class="notice">Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)} — <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}" target="_blank">OpenStreetMap</a></p>`;
+  }, err=>{
+    if (status) status.textContent = "";
+    if (error) error.textContent = err.message;
+  });
+});
+
+const EMERGENCY = {
+  FR:["SAMU 15","Police 17","Pompiers 18","112 (européen)"],
+  SN:["SAMU 1515","Police 17","Pompiers 18"],
+  MA:["SAMU 141","Police 19","Pompiers 15"],
+  ML:["SAMU 15","Police 17","Pompiers 18"],
+  CI:["SAMU 185","Police 110","Pompiers 180"],
+  CM:["SAMU 119","Police 117","Pompiers 118"],
+  TR:["SAMU 112","Police 155","Pompiers 110"],
+  KE:["Ambulance 999","Police 999","Pompiers 999"],
+  TZ:["Ambulance 112","Police 112","Pompiers 112"],
+  INT:["112 (international)","Local emergency number"]
+};
+function renderEmergency(){
+  const sel = document.getElementById("country");
+  const box = document.getElementById("emergencyNumbers");
+  if (!sel || !box) return;
+  const list = EMERGENCY[sel.value] || EMERGENCY.INT;
+  box.innerHTML = list.map(n=>`<div>☎ ${esc(n)}</div>`).join("");
+}
+document.getElementById("country")?.addEventListener("change", renderEmergency);
+
+document.getElementById("searchPlace")?.addEventListener("click", ()=>{
+  const place = document.getElementById("place")?.value.trim();
+  if (!place) return;
+  const url = `https://www.openstreetmap.org/search?query=${encodeURIComponent(place)}`;
+  window.open(url, "_blank");
+});
+
+/* ============================================================
+   CLAVIER VIRTUEL
+   ============================================================ */
+const KB_LAYOUTS = {
+ fr:["azertyuiop","qsdfghjklm","wxcvbn","éèêàçùôîâ'"],
+ en:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ es:["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóúü¿¡"],
+ pt:["qwertyuiop","asdfghjkl","zxcvbnm","áâãàçéêíóôõú"],
+ de:["qwertzuiop","asdfghjklö","yxcvbnmäü","ß"],
+ tr:["qwertyuıop","asdfghjklş","zxcvbnmöç","ğü"],
+ sw:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ ru:["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","ё"],
+ ar:["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرلاىةوزظ","،؟"],
+ fa:["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطزرذدپوئژ","،؟"],
+ ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"]
+};
+const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 Saisie système (中文 日本語 한국어 ไทย…)"};
+
+let kbTarget = null;
+let kbSel = null;
+
+/* Retrouve le champ après un re-rendu (changement de langue, etc.) */
+function kbSelFor(input){
+  if (input.id) return "#" + input.id;
+  if (input.dataset.q) return `input[data-q="${input.dataset.q}"]`;
+  const fld = input.closest(".folder");
+  if (fld && input.dataset.f){
+    let s = `.folder[data-id="${fld.dataset.id}"] [data-f="${input.dataset.f}"]`;
+    if (input.dataset.i !== undefined) s += `[data-i="${input.dataset.i}"]`;
+    return s;
+  }
+  return null;
+}
 function kbReattach(){
-  if(!kbVisible||!kbSel)return;
-  let el=null;try{el=document.querySelector(kbSel)}catch(e){}
-  if(!el){closeKb();return}
-  if(el!==kbTarget){kbTarget=el;document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));el.classList.add("kb-active");kbSetMode(el)}
-  renderKb();
+  if (!kbVisible || !kbSel) return;
+  const el = document.querySelector(kbSel);
+  if (!el){ closeKb(); return; }
+  if (el !== kbTarget){
+    kbTarget = el;
+    document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+    el.classList.add("kb-active");
+    try { el.setAttribute("inputmode","none"); el.setAttribute("readonly","readonly"); } catch(e){}
+  }
+  if (!document.getElementById("kbFloating")) renderKb();
 }
+/* Relie chaque bouton ⌨ à son champ après un re-rendu */
+function kbBind(scope){
+  scope.querySelectorAll("[data-kb]").forEach(btn=>{
+    const holder = btn.closest(".kb-input, .folder-num, .folder-sub");
+    btn._kbTarget = holder
+      ? (holder.querySelector('input[data-f="nnum"]') || holder.querySelector('textarea[data-f="notes"]') || holder.querySelector('input[data-f="custom"]') || holder.querySelector("input.name") || holder.querySelector("input, textarea"))
+      : null;
+  });
+}
+let kbLang = "fr";
+let kbShift = false;
+let kbVisible = false;
+
 function kbEl(){
-  let el=$("kbFloating");if(el)return el;
-  el=document.createElement("div");el.id="kbFloating";el.className="card";
-  el.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
-  el.addEventListener("click",kbPanelClick);document.body.appendChild(el);return el;
+  let el = document.getElementById("kbFloating");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "kbFloating";
+  el.className = "kb-wrap card";
+  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;max-height:55vh;overflow:auto;box-shadow:0 -8px 30px #0003";
+  document.body.appendChild(el);
+  return el;
 }
-function kbFieldLabel(){
-  if(!kbTarget)return"";let txt="";
-  try{if(kbTarget.id){const l=document.querySelector('label[for="'+kbTarget.id+'"]');if(l)txt=l.textContent}
-      if(!txt){const q=kbTarget.closest(".q");if(q&&q.firstElementChild)txt=q.firstElementChild.textContent}}catch(e){}
-  return(txt||kbTarget.placeholder||"").trim();
-}
-function kbUpdatePreview(){
-  const p=$("kbPreview");if(!p||!kbTarget)return;
-  const v=kbTarget.value||"";let pos=null;try{pos=kbTarget.selectionStart}catch(e){}
-  if(pos==null||pos>v.length)pos=v.length;
-  p.innerHTML=(v?"":`<span class="ph">${esc(kbTarget.placeholder||"")}</span>`)+esc(v.slice(0,pos))+'<span class="kb-caret"></span>'+esc(v.slice(pos));
-  p.dir=kbLang==="sys"?"auto":dirOf(kbLang);
-  const c=p.querySelector(".kb-caret");if(c)try{c.scrollIntoView({block:"nearest"})}catch(e){}
-}
-function kbLayout(){
-  const el=$("kbFloating");if(!el)return;
-  const vv=window.visualViewport;
-  const off=vv?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;
-  el.style.bottom=off+"px";
-  const h=el.offsetHeight+off;document.body.style.paddingBottom=(h+20)+"px";
-  if(!kbTarget)return;
-  const r=kbTarget.getBoundingClientRect(),free=window.innerHeight-h-8;
-  if(r.bottom>free)window.scrollBy({top:r.bottom-free+12});else if(r.top<70)window.scrollBy({top:r.top-90});
-}
-window.addEventListener("resize",kbLayout);
-if(window.visualViewport){visualViewport.addEventListener("resize",kbLayout);visualViewport.addEventListener("scroll",kbLayout)}
-document.addEventListener("selectionchange",()=>{if(kbVisible)kbUpdatePreview()});
-document.addEventListener("input",e=>{if(kbVisible&&e.target===kbTarget)kbUpdatePreview()});
 
 function openKb(input){
-  if(kbTarget&&kbTarget!==input)kbRelease(kbTarget);
-  kbTarget=input;kbVisible=true;kbSel=kbSelFor(input);
+  kbTarget = input;
+  kbVisible = true;
+  kbSel = kbSelFor(input);
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
-  input.classList.add("kb-active");kbSetMode(input);
-  if(kbLang!=="sys"){try{const n=input.value.length;input.setSelectionRange(n,n)}catch(e){}}
+  input.classList.add("kb-active");
+  /* Bloque le clavier système tant que le clavier virtuel est ouvert */
+  try { input.setAttribute("inputmode","none"); input.setAttribute("readonly","readonly"); } catch(e){}
   renderKb();
-  if(kbLang==="sys"){try{input.focus({preventScroll:true})}catch(e){}}
+  setTimeout(()=>{
+    try { input.focus({preventScroll:true}); } catch(e){ try { input.focus(); } catch(e2){} }
+    /* Garde le champ visible au-dessus du clavier virtuel, même après scroll */
+    try { input.scrollIntoView({block:"center", behavior:"smooth"}); } catch(e){}
+  }, 50);
 }
+
 function closeKb(){
-  kbVisible=false;kbSel=null;if(kbTarget)kbRelease(kbTarget);kbTarget=null;
-  const el=$("kbFloating");if(el)el.remove();document.body.style.paddingBottom="";
+  kbVisible = false;
+  kbSel = null;
+  if (kbTarget){ try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); } catch(e){} }
+  kbTarget = null;
+  const el = document.getElementById("kbFloating");
+  if (el) el.remove();
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
 }
-function kbRange(){let s=kbTarget.value.length,e=s;try{if(kbTarget.selectionStart!=null){s=kbTarget.selectionStart;e=kbTarget.selectionEnd}}catch(_){}return[s,e]}
-function kbCommit(v,pos){kbTarget.value=v;try{kbTarget.setSelectionRange(pos,pos)}catch(_){}kbTarget.dispatchEvent(new Event("input",{bubbles:true}));kbUpdatePreview()}
-function kbInsert(txt){if(!kbTarget)return;const[s,e]=kbRange(),v=kbTarget.value;kbCommit(v.slice(0,s)+txt+v.slice(e),s+txt.length)}
-function kbBackspace(){
-  if(!kbTarget)return;let[s,e]=kbRange();const v=kbTarget.value;
-  if(s===e){if(s===0)return;const c=v.charCodeAt(s-1);s-=(c>=0xDC00&&c<=0xDFFF&&s>=2)?2:1}
-  kbCommit(v.slice(0,s)+v.slice(e),s);
-}
-function kbPanelClick(e){
-  const b=e.target.closest("button");if(!b)return;
-  if(b.id==="kbClose"){closeKb();return}
-  if(b.dataset.kl){kbLang=b.dataset.kl;if(kbTarget){kbSetMode(kbTarget);if(kbLang==="sys"){try{kbTarget.focus({preventScroll:true})}catch(_){}}}renderKb();return}
-  if(!kbTarget)return;
-  if(b.dataset.k!==undefined)kbInsert(b.dataset.k);
-  else if(b.dataset.a==="shift"){kbShift=!kbShift;renderKb()}
-  else if(b.dataset.a==="nl"){if(kbTarget.tagName==="TEXTAREA")kbInsert("\n")}
-  else if(b.dataset.a==="bs")kbBackspace();
-}
+
 function renderKb(){
-  const el=kbEl(),sys=kbLang==="sys",rows=KB_LAYOUTS[sys?"en":kbLang]||KB_LAYOUTS.en;
-  const up=c=>{if(!kbShift)return c;const u=c.toUpperCase();return u.length===c.length?u:c};
-  const btn=k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`;
-  el.innerHTML=`<div class="kb-head"><strong style="font-size:14px">⌨ ${esc(KB_NAMES[kbLang]||kbLang)}</strong><button type="button" id="kbClose" class="secondary">✕</button></div>
-   <div class="kb-label">${esc(kbFieldLabel())}</div><div id="kbPreview" class="kb-preview" dir="auto"></div>
-   <div class="kb-chips">${Object.keys(KB_NAMES).map(k=>`<button type="button" data-kl="${k}" class="${kbLang===k?"on":""}">${esc(k==="sys"?t("kb.sys"):KB_NAMES[k])}</button>`).join("")}</div>
-   ${sys?`<p class="notice" style="margin:6px 0">${esc(t("kb.sysHint"))}</p>`:`<div class="kb-rows">
-     <div class="row">${"1234567890".split("").map(btn).join("")}</div>
-     ${rows.map(r=>`<div class="row">${[...r].map(k=>btn(up(k))).join("")}</div>`).join("")}
-     <div class="row"><button type="button" data-a="shift" class="${kbShift?"on":""}">⇧</button>${[".",",","-","/","'","?","!"].map(btn).join("")}
-      <button type="button" class="wide" data-k=" ">␣</button><button type="button" data-a="nl">↵</button><button type="button" data-a="bs">⌫</button></div></div>`}`;
-  kbUpdatePreview();kbLayout();
+  const el = kbEl();
+  const lang = kbLang === "sys" ? "en" : kbLang;
+  const rows = KB_LAYOUTS[lang] || KB_LAYOUTS.en;
+  const up = c => kbShift ? c.toUpperCase() : c;
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong style="font-size:14px">⌨ ${esc(KB_NAMES[kbLang]||kbLang)}</strong>
+      <button type="button" id="kbClose" class="secondary" style="padding:4px 10px;font-size:13px">✕</button>
+    </div>
+    <div class="kb-chips">${Object.keys(KB_NAMES).map(k=>`<button type="button" data-kl="${k}" class="${kbLang===k?"on":""}">${esc(KB_NAMES[k])}</button>`).join("")}</div>
+    ${kbLang==="sys" ? `<p class="notice" style="margin:8px 0">${LANG==="fr"?"Utilisez le clavier de votre téléphone.":"Use your phone keyboard."}</p>` : `
+    <div class="kb-rows">
+      <div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
+      ${rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}">${esc(up(k))}</button>`).join("")}</div>`).join("")}
+      <div class="row">
+        <button type="button" data-a="shift" class="${kbShift?"on":""}">⇧</button>
+        ${[".",",","-","/","'"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}
+        <button type="button" class="wide" data-k=" ">␣</button>
+        <button type="button" data-a="nl">↵</button>
+        <button type="button" data-a="bs">⌫</button>
+      </div>
+    </div>`}
+  `;
+  el.querySelectorAll("[data-kl]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      kbLang = b.dataset.kl;
+      if (kbLang === "sys" && kbTarget){
+        /* Rend le champ saisissable au clavier du téléphone */
+        try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); kbTarget.focus({preventScroll:true}); } catch(e){ try { kbTarget.focus(); } catch(e2){} }
+      }
+      renderKb();
+    });
+  });
+  el.querySelector("#kbClose")?.addEventListener("click", closeKb);
+  el.querySelectorAll("[data-k]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      if (!kbTarget) return;
+      const k = b.dataset.k;
+      const start = kbTarget.selectionStart ?? kbTarget.value.length;
+      const end = kbTarget.selectionEnd ?? kbTarget.value.length;
+      kbTarget.value = kbTarget.value.slice(0,start) + k + kbTarget.value.slice(end);
+      kbTarget.selectionStart = kbTarget.selectionEnd = start + k.length;
+      kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
+      kbTarget.focus();
+    });
+  });
+  el.querySelector('[data-a="shift"]')?.addEventListener("click", ()=>{ kbShift = !kbShift; renderKb(); });
+  el.querySelector('[data-a="nl"]')?.addEventListener("click", ()=>{
+    if (!kbTarget) return;
+    kbTarget.value += "\n";
+    kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
+    kbTarget.focus();
+  });
+  el.querySelector('[data-a="bs"]')?.addEventListener("click", ()=>{
+    if (!kbTarget) return;
+    kbTarget.value = kbTarget.value.slice(0,-1);
+    kbTarget.dispatchEvent(new Event("input", {bubbles:true}));
+    kbTarget.focus();
+  });
 }
-document.addEventListener("click",e=>{
-  const btn=e.target.closest("[data-kb]");if(!btn)return;
-  const input=$(btn.dataset.kb);if(!input)return;
-  if(btn.dataset.kb==="phraseFree"||btn.dataset.kb.startsWith("prec_"))kbLang=kbPick($("phrasePatientLang").value||LANG);
-  else if(btn.dataset.kb.startsWith("c_")){const b=CARD.blocks.find(x=>"c_"+x.id===btn.dataset.kb);kbLang=kbPick(b?b.lang:LANG)}
+
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest("[data-kb]");
+  if (!btn) return;
+  const wrap = btn.closest(".kb-input");
+  const input = btn._kbTarget || (wrap ? wrap.querySelector("input, textarea") : null);
+  if (!input) return;
+  const id = btn.dataset.kb;
+  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG)) ? "sys" : LANG;
+  else kbLang = kbLang || "fr";
   openKb(input);
 });
 
-/* ---------- Initialisation ---------- */
-function fillLangSelects(){
-  const opts=LANGS.map(l=>`<option value="${l}">${LANGNAMES[l]}</option>`).join("");
-  $("language").innerHTML=opts;$("phrasePatientLang").innerHTML=opts;$("phraseDoctorLang").innerHTML=opts;
-  $("phraseDoctorLang").value=LANG==="en"?"fr":"en";
-}
-function initGate(){
-  if(store.get("medical-traveler-language",null))return;
-  $("gate").classList.remove("hide");
-  $("gateBtns").innerHTML=LANGS.map(l=>`<button data-l="${l}" dir="${dirOf(l)}">${LANGNAMES[l]}</button>`).join("");
-  $("gateBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("gate").classList.add("hide");$("phraseDoctorLang").value=b.dataset.l==="en"?"fr":"en";setLang(b.dataset.l)});
-}
+/* ============================================================
+   INIT
+   ============================================================ */
 function init(){
-  safe(initTheme);safe(initTabs);safe(fillLangSelects);
-  $("language").value=LANG;$("phrasePatientLang").value=LANG;
-  $("language").addEventListener("change",e=>setLang(e.target.value));
-  $("phrasePatientLang").addEventListener("change",e=>{kbLang=kbPick(e.target.value)});
-  $("themeToggle").onclick=toggleTheme;
-  $("btnPhrase").onclick=createPhrase;$("btnShow").onclick=showDoc;$("btnShare").onclick=sharePhrase;$("btnSwap").onclick=swapLangs;
-  $("btnSpeakP").onclick=async()=>{const p=lastPhrase||await createPhrase();if(p)speak(p.srcLines.join(". "),p.src)};
-  $("btnSpeakD").onclick=async()=>{const p=lastPhrase||await createPhrase();if(p)speak(p.dstLines.join(". "),p.dst)};
-  $("docClose").onclick=()=>$("docView").classList.add("hide");
-  $("docPrint").onclick=()=>window.print();
-  const cb=$("carteBox");cb.addEventListener("click",cardClick);cb.addEventListener("change",cardChange);cb.addEventListener("input",cardInput);
-  $("cAdd").onclick=addBlock;$("cImport").onclick=importHealth;$("cShow").onclick=()=>showCard(false);$("cPdf").onclick=()=>showCard(true);
-  $("btnLocate").onclick=locateUser;$("searchPlace").onclick=()=>places($("service").value);
-  document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>places(b.dataset.type));
-  $("country").addEventListener("change",e=>{e.target.dataset.user="1";updateEmergency()});
-  window.addEventListener("online",netBanner);window.addEventListener("offline",netBanner);
-  safe(initDictation);initGate();
-  setLang(LANG);
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  applyTheme();
+  applyLang();
+  renderFolders();
+  renderPhraseSections();
+  renderMtcQuestions();
+  renderEmergency();
+  /* Ferme le clavier virtuel sur appui hors clavier — mais pas pendant un scroll */
+  let kbDownY = null;
+  document.addEventListener("pointerdown", (e)=>{ kbDownY = e.clientY; }, {passive:true});
+  document.addEventListener("click", (e)=>{
+    if (!kbVisible) return;
+    if (e.target.closest("#kbFloating") || e.target.closest(".kb-input") || e.target.closest("[data-kb]")) return;
+    if (kbDownY != null && Math.abs(e.clientY - kbDownY) > 10) return; /* c'était un scroll */
+    closeKb();
+  });
 }
-document.addEventListener("DOMContentLoaded",init);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+
+
+<!-- ===== MT CORRECTIF (un seul bloc) : à coller UNE fois, juste AVANT le dernier <script> (celui de la Notice) ===== -->
+<style>
+#kbFloating{padding:10px 10px 12px;max-height:60vh;overflow:auto}
+.kb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.kb-head .secondary{padding:4px 12px}
+.kb-label{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0}
+.kb-preview{min-height:44px;max-height:76px;overflow:auto;padding:8px 10px;margin:0 0 6px;border:2px solid var(--green);border-radius:10px;background:var(--bg);font-size:18px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.kb-preview .ph{color:var(--muted)}
+.kb-caret{display:inline-block;width:2px;height:1.1em;background:var(--green);vertical-align:text-bottom;animation:kbb 1s steps(1) infinite}
+@keyframes kbb{50%{opacity:0}}
+</style>
+<script>
+"use strict";
+/* ---------- 1. Version (la Notice plantait sans elle) ---------- */
+window.APP_VERSION = window.APP_VERSION || "1.0.0";
+
+/* ---------- 2. Japonais + libellé de l'onglet Notice ---------- */
+(function(){
+ try{
+  const ja = {
+   tagline:"健康とウェルビーイングをあなたの言語で",
+   "tab.carte":"マイカード","tab.phrase":"医師への一言","tab.mtc":"中医学","tab.help":"ヘルプ・緊急","tab.notice":"ご利用案内",
+   "carte.eyebrow":"旅行者カード","carte.title":"マイカード",
+   "carte.notice":"場所や用途ごとにフォルダを作成：ホテル、住所、お店、集合場所、グループなど。GPS位置の保存、メモの追加、WhatsApp/SMSでの共有、PDFの印刷ができます。",
+   "carte.offline":"🔒 このスマートフォンにのみ保存。オフラインで使えます。位置の共有のみ送信が必要です（WhatsApp/SMS）。",
+   "carte.add":"＋ フォルダを追加","carte.pdf":"📄 カードのPDFをダウンロード",
+   "phrase.eyebrow":"コミュニケーション","phrase.title":"医師への一言",
+   "phrase.notice":"質問に答えると、2つの言語で分かりやすい文を作成します。",
+   "phrase.mergedNotice":"痛み、症状、既往歴、アレルギー、薬に関する質問をここにまとめています。",
+   "phrase.languageHint":"患者の言語と医療従事者の言語を選んでください。",
+   "phrase.patientLang":"私の言語","phrase.doctorLang":"医師の言語",
+   "phrase.free":"個人的な質問（任意、1行に1つ）","phrase.freePlaceholder":"例：この咳はいつからですか？",
+   "phrase.create":"文を作成","phrase.speakPatient":"🔊 私の言語で聞く","phrase.speakDoctor":"🔊 翻訳を聞く",
+   "phrase.show":"👁 見せる","phrase.pdf":"📄 PDF","phrase.source":"原文","phrase.translation":"翻訳",
+   "file.wordsPlaceholder":"ご自身の言葉で説明してください",
+   "mtc.eyebrow":"中医学スペース","mtc.title":"中医学のインタラクティブ体験",
+   "mtc.notice":"この質問票は伝統的・文化的な知識を紹介するものです。診断、治療、医学的助言ではありません。",
+   "mtc.before":"続ける前に","mtc.beforeText":"胸の痛み、呼吸困難、意識消失、出血、混乱、不整脈、自殺念慮がある場合は、すぐに受診するか救急に電話してください。",
+   "mtc.qTitle":"中医学の質問票（23問）","mtc.btn":"結果を見る","mtc.visualTitle":"ビジュアル","mtc.yinYang":"陰陽バランス",
+   "mtc.payTitle":"詳細分析と5€パック","mtc.analyseBtn":"詳細分析を作成","mtc.refTitle":"伝統的な考え方",
+   "cadre.locked":"5€パック限定の内容です。","cadre.unlock":"解除する（5€）",
+   "help.eyebrow":"医療へのアクセス","help.title":"適切な連絡先を探す",
+   "help.notice":"位置情報は任意で、許可が必要です。営業時間はOpenStreetMap由来で不完全な場合があります。",
+   "help.locate":"現在地を取得","help.service":"都市または住所で検索",
+   "help.pharm1":"薬局","help.doctor1":"医師／保健センター","help.hospital1":"病院／救急",
+   "help.search":"地図で検索","help.emergency":"緊急番号","help.country":"国","help.placePlaceholder":"例：サンテティエンヌ",
+   "footer.legal":"教育用プロトタイプ。Medical Travelerは医療機器ではありません。内容の確認と翻訳の校閲が必要です。",
+   "sec.douleur":"痛み","sec.fievre":"発熱と感染","sec.digestion":"消化","sec.respiration":"呼吸","sec.coeur":"心臓と循環","sec.neuro":"神経","sec.grossesse":"妊娠・婦人科","sec.antecedents":"既往歴","sec.allergies":"アレルギー","sec.medicaments":"薬","sec.mode":"生活習慣","sec.urgences":"緊急と安全",
+   "q.douleur.zone":"どこが痛みますか？","q.douleur.duree":"いつからですか？","q.douleur.intensite":"痛みの強さ（0〜10）","q.douleur.type":"痛みの種類","q.douleur.irradiation":"痛みは広がりますか？","q.douleur.aggrave":"何で悪化しますか？","q.douleur.soulage":"何で楽になりますか？","q.douleur.evol":"経過",
+   "q.fievre.temp":"測定した体温（℃）","q.fievre.duree":"いつからですか？","q.fievre.frissons":"悪寒？","q.fievre.sueurs":"発汗？","q.fievre.toux":"咳？","q.fievre.gorge":"のどの痛み？","q.fievre.courbatures":"筋肉痛？","q.fievre.voyage":"最近の旅行？",
+   "q.digestion.nausee":"吐き気？","q.digestion.vomi":"嘔吐？","q.digestion.diarrhee":"下痢？","q.digestion.constip":"便秘？","q.digestion.ballon":"お腹の張り？","q.digestion.douleur":"腹痛？","q.digestion.appetit":"食欲？","q.digestion.poids":"最近の体重減少？","q.digestion.sang":"便に血が混じる？",
+   "q.respiration.essouff":"息切れ？","q.respiration.toux":"咳？","q.respiration.sifflement":"ぜーぜー音？","q.respiration.douleur":"胸の痛み？","q.respiration.expectoration":"痰？","q.respiration.tabac":"喫煙？","q.respiration.duree":"いつからですか？",
+   "q.coeur.douleur":"胸の痛み？","q.coeur.palpitations":"動悸？","q.coeur.malaise":"失神？","q.coeur.jambes":"足のむくみ？","q.coeur.essouff":"運動時の息切れ？","q.coeur.tension":"血圧（分かる場合）？","q.coeur.antec":"心臓の病歴？",
+   "q.neuro.cephalee":"頭痛？","q.neuro.vertige":"めまい？","q.neuro.faiblesse":"片側の脱力？","q.neuro.parole":"話しにくさ？","q.neuro.sensib":"感覚の異常？","q.neuro.vision":"視覚の異常？","q.neuro.convuls":"けいれん？","q.neuro.mem":"物忘れ／混乱？",
+   "q.grossesse.enceinte":"妊娠していますか？","q.grossesse.allait":"授乳中？","q.grossesse.regles":"月経？","q.grossesse.douleur":"骨盤の痛み？","q.grossesse.perte":"おりもの？","q.grossesse.contraception":"避妊？","q.grossesse.anteced":"婦人科の病歴？",
+   "q.antecedents.diabete":"糖尿病？","q.antecedents.hypertension":"高血圧？","q.antecedents.asthme":"喘息？","q.antecedents.cardio":"心臓病？","q.antecedents.cancer":"がん？","q.antecedents.chirurgie":"手術歴？","q.antecedents.famille":"家族の病気？","q.antecedents.autre":"その他の慢性疾患？",
+   "q.allergies.medic":"薬のアレルギー？","q.allergies.alim":"食物アレルギー？","q.allergies.autre":"その他のアレルギー？","q.allergies.reaction":"反応の種類？",
+   "q.medicaments.actuel":"現在の薬？","q.medicaments.dose":"用量？","q.medicaments.duree":"いつからですか？","q.medicaments.automed":"自己判断での服薬？","q.medicaments.plantes":"ハーブ／サプリ？","q.medicaments.effet":"副作用？","q.medicaments.observance":"服薬状況？",
+   "q.mode.tabac":"喫煙？","q.mode.alcool":"飲酒？","q.mode.activite":"運動？","q.mode.sommeil":"睡眠？","q.mode.stress":"ストレス？","q.mode.alim":"食事？",
+   "q.urgences.danger":"今、危険な状況ですか？","q.urgences.suicide":"自殺念慮？","q.urgences.violence":"暴力を受けている？","q.urgences.isolement":"孤立？","q.urgences.logement":"安定した住居？","q.urgences.aide":"社会的支援が必要？"
+  };
+  I18N.ja = Object.assign(I18N.ja || {}, ja);
+  const nt = {fr:"Notice",en:"Notice",es:"Aviso",ar:"ملاحظة",zh:"说明",tr:"Bildirim"};
+  for (const k in nt){ if (I18N[k]) I18N[k]["tab.notice"] = nt[k]; }
+ }catch(e){ console.error("MT i18n patch", e); }
+})();
+
+/* ---------- 3. Clavier virtuel (remplace les fonctions d'origine) ---------- */
+const MTX_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 System (中文 日本語 한국어…)"};
+function kbPick(l){ return (typeof KB_LAYOUTS !== "undefined" && KB_LAYOUTS[l]) ? l : "sys"; }
+kbLang = kbPick(LANG);
+
+function kbSetMode(el){
+  try {
+    if (kbLang === "sys"){ el.removeAttribute("readonly"); el.removeAttribute("inputmode"); }
+    else { el.setAttribute("readonly","readonly"); el.setAttribute("inputmode","none"); }
+  } catch(e){}
+}
+function kbRelease(el){ try { el.removeAttribute("readonly"); el.removeAttribute("inputmode"); } catch(e){} }
+
+function kbReattach(){
+  if (!kbVisible || !kbSel) return;
+  let el = null;
+  try { el = document.querySelector(kbSel); } catch(e){}
+  if (!el){ closeKb(); return; }
+  if (el !== kbTarget){
+    kbTarget = el;
+    document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+    el.classList.add("kb-active");
+    kbSetMode(el);
+  }
+  renderKb();
+}
+
+function kbEl(){
+  let el = document.getElementById("kbFloating");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "kbFloating";
+  el.className = "kb-wrap card";
+  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;margin:0;box-shadow:0 -8px 30px #0003";
+  el.addEventListener("mousedown", e=>{ if (e.target.closest("button")) e.preventDefault(); });
+  el.addEventListener("click", kbPanelClick);
+  document.body.appendChild(el);
+  return el;
+}
+
+function kbFieldLabel(){
+  if (!kbTarget) return "";
+  let txt = "";
+  try { if (kbTarget.id){ const l = document.querySelector('label[for="'+kbTarget.id+'"]'); if (l) txt = l.textContent; } } catch(e){}
+  return (txt || kbTarget.placeholder || "").trim();
+}
+function kbUpdatePreview(){
+  const p = document.getElementById("kbPreview");
+  if (!p || !kbTarget) return;
+  const v = kbTarget.value || "";
+  let pos = null;
+  try { pos = kbTarget.selectionStart; } catch(e){}
+  if (pos == null || pos > v.length) pos = v.length;
+  p.innerHTML = (v ? "" : '<span class="ph">'+esc(kbTarget.placeholder || "")+'</span>')
+    + esc(v.slice(0,pos)) + '<span class="kb-caret"></span>' + esc(v.slice(pos));
+  const c = p.querySelector(".kb-caret");
+  if (c) try { c.scrollIntoView({block:"nearest"}); } catch(e){}
+}
+
+function kbLayout(){
+  const el = document.getElementById("kbFloating");
+  if (!el) return;
+  const vv = window.visualViewport;
+  const off = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+  el.style.bottom = off + "px";
+  const h = el.offsetHeight + off;
+  document.body.style.paddingBottom = (h + 20) + "px";
+  if (!kbTarget) return;
+  const r = kbTarget.getBoundingClientRect();
+  const free = window.innerHeight - h - 8;
+  if (r.bottom > free) window.scrollBy({top: r.bottom - free + 12});
+  else if (r.top < 70) window.scrollBy({top: r.top - 90});
+}
+window.addEventListener("resize", kbLayout);
+if (window.visualViewport){
+  window.visualViewport.addEventListener("resize", kbLayout);
+  window.visualViewport.addEventListener("scroll", kbLayout);
+}
+document.addEventListener("selectionchange", ()=>{ if (kbVisible) kbUpdatePreview(); });
+document.addEventListener("input", e=>{ if (kbVisible && e.target === kbTarget) kbUpdatePreview(); });
+
+function openKb(input){
+  if (kbTarget && kbTarget !== input) kbRelease(kbTarget);
+  /* Phrase médecin : clavier = langue du patient */
+  if (input.id === "phraseFree" || (input.dataset && input.dataset.q)){
+    const pl = document.getElementById("phrasePatientLang");
+    kbLang = kbPick((pl && pl.value) || LANG);
+  } else if (!MTX_NAMES[kbLang]) kbLang = kbPick(LANG);
+  kbTarget = input; kbVisible = true; kbSel = kbSelFor(input);
+  document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+  input.classList.add("kb-active");
+  kbSetMode(input);
+  if (kbLang !== "sys"){ try { const n = input.value.length; input.setSelectionRange(n,n); } catch(e){} }
+  renderKb();
+  if (kbLang === "sys"){ try { input.focus({preventScroll:true}); } catch(e){} }
+}
+function closeKb(){
+  kbVisible = false; kbSel = null;
+  if (kbTarget) kbRelease(kbTarget);
+  kbTarget = null;
+  const el = document.getElementById("kbFloating");
+  if (el) el.remove();
+  document.body.style.paddingBottom = "";
+  document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+}
+
+function kbRange(){
+  let s = kbTarget.value.length, e = s;
+  try { if (kbTarget.selectionStart != null){ s = kbTarget.selectionStart; e = kbTarget.selectionEnd; } } catch(_){}
+  return [s,e];
+}
+function kbCommit(v,pos){
+  kbTarget.value = v;
+  try { kbTarget.setSelectionRange(pos,pos); } catch(_){}
+  kbTarget.dispatchEvent(new Event("input",{bubbles:true}));
+  kbUpdatePreview();
+}
+function kbInsert(txt){
+  if (!kbTarget) return;
+  const [s,e] = kbRange(), v = kbTarget.value;
+  kbCommit(v.slice(0,s)+txt+v.slice(e), s+txt.length);
+}
+function kbBackspace(){
+  if (!kbTarget) return;
+  let [s,e] = kbRange(); const v = kbTarget.value;
+  if (s === e){
+    if (s === 0) return;
+    const c = v.charCodeAt(s-1);
+    s -= (c >= 0xDC00 && c <= 0xDFFF && s >= 2) ? 2 : 1;
+  }
+  kbCommit(v.slice(0,s)+v.slice(e), s);
+}
+
+function kbPanelClick(e){
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "kbClose"){ closeKb(); return; }
+  if (b.dataset.kl){
+    kbLang = b.dataset.kl;
+    if (kbTarget){ kbSetMode(kbTarget); if (kbLang === "sys"){ try { kbTarget.focus({preventScroll:true}); } catch(_){} } }
+    renderKb(); return;
+  }
+  if (!kbTarget) return;
+  if (b.dataset.k !== undefined) kbInsert(b.dataset.k);
+  else if (b.dataset.a === "shift"){ kbShift = !kbShift; renderKb(); }
+  else if (b.dataset.a === "nl"){ if (kbTarget.tagName === "TEXTAREA") kbInsert("\n"); }
+  else if (b.dataset.a === "bs") kbBackspace();
+}
+
+function renderKb(){
+  const el = kbEl();
+  const sys = kbLang === "sys";
+  const rows = KB_LAYOUTS[sys ? "en" : kbLang] || KB_LAYOUTS.en;
+  const up = c => { if (!kbShift) return c; const u = c.toUpperCase(); return u.length === c.length ? u : c; };
+  el.innerHTML = `
+    <div class="kb-head"><strong style="font-size:14px">⌨ ${esc(MTX_NAMES[kbLang]||kbLang)}</strong>
+      <button type="button" id="kbClose" class="secondary">✕</button></div>
+    <div class="kb-label">${esc(kbFieldLabel())}</div>
+    <div id="kbPreview" class="kb-preview" dir="auto"></div>
+    <div class="kb-chips">${Object.keys(MTX_NAMES).map(k=>`<button type="button" data-kl="${k}" class="${kbLang===k?"on":""}">${esc(MTX_NAMES[k])}</button>`).join("")}</div>
+    ${sys ? `<p class="notice" style="margin:6px 0">${LANG==="fr"?"Tapez avec le clavier de votre téléphone : le texte s'affiche ci-dessus.":"Type with your phone keyboard: the text appears above."}</p>` : `
+    <div class="kb-rows">
+      <div class="row">${"1234567890".split("").map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
+      ${rows.map(r=>`<div class="row">${[...r].map(k=>`<button type="button" data-k="${esc(up(k))}">${esc(up(k))}</button>`).join("")}</div>`).join("")}
+      <div class="row">
+        <button type="button" data-a="shift" class="${kbShift?"on":""}">⇧</button>
+        ${[".",",","-","/","'"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}
+        <button type="button" class="wide" data-k=" ">␣</button>
+        <button type="button" data-a="nl">↵</button>
+        <button type="button" data-a="bs">⌫</button>
+      </div>
+    </div>`}`;
+  kbUpdatePreview();
+  kbLayout();
+}
+
+/* ---------- 4. Écran blanc au démarrage ---------- */
+document.addEventListener("DOMContentLoaded", ()=>{ try { document.documentElement.removeAttribute("data-mtpre"); } catch(e){} });
+try { if (document.readyState !== "loading") document.documentElement.removeAttribute("data-mtpre"); } catch(e){}
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   Medical Traveler — add-on Notice (fr/en détaillées, courtes 10 langues)
+   ============================================================ */
+(function(){
+const escN = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const RTLN = ["ar","ur","fa"];
+const SHORT = {
+es:["Ayuda: describir una situación de salud, preparar una frase para un profesional de salud y comunicarse un mínimo con los habitantes, incluso sin red ni Internet. Unas palabras bastan a menudo para crear un vínculo y hacerse entender. No es un dispositivo médico: sin diagnóstico, sin prescripción.",
+ "En caso de urgencia (dolor torácico, dificultad para respirar, pérdida de conocimiento, hemorragia, confusión, ideas suicidas): llame inmediatamente a los servicios de emergencia.",
+ "Sus datos: sus respuestas y su análisis permanecen en su teléfono. Internet se usa solo si utiliza la traducción, la búsqueda de farmacias/médicos o el dictado por voz.",
+ "Versión completa: vea el aviso en francés o en inglés. Traducción provisional, a revisar por un hablante nativo.",],
+de:["Hilfe: eine Gesundheitssituation beschreiben, einen Satz für das medizinische Fachpersonal vorbereiten und sich mit Einheimischen verständigen – auch ohne Mobilfunk und Internet. Schon wenige Worte schaffen oft Verbindung und Verständnis. Kein Medizinprodukt: keine Diagnose, keine Verschreibung.",
+ "Im Notfall (Brustschmerzen, Atemnot, Bewusstlosigkeit, Blutung, Verwirrtheit, Selbstmordgedanken): sofort den Notruf wählen.",
+ "Ihre Daten: Antworten und Analyse bleiben auf Ihrem Telefon. Internet nur für Übersetzung, Apotheken-/Ärztesuche oder Sprachdiktat.",
+ "Vollständige Fassung: siehe Hinweis auf Französisch oder Englisch. Vorläufige Übersetzung, von einem Muttersprachler zu prüfen.",],
+pt:["Ajuda: descrever uma situação de saúde, preparar uma frase para um profissional de saúde e se comunicar um mínimo com os moradores, mesmo sem rede nem Internet. Poucas palavras já criam vínculo e entendimento. Não é um dispositivo médico: sem diagnóstico, sem prescrição.",
+ "Em caso de emergência (dor no peito, falta de ar, perda de consciência, sangramento, confusão, ideias de suicídio): ligue imediatamente para os socorros.",
+ "Seus dados: respostas e análise ficam no seu celular. Internet só para tradução, busca de farmácias/médicos ou ditado por voz.",
+ "Versão completa: veja o aviso em francês ou inglês. Tradução provisória, a revisar por um falante nativo.",],
+ar:["المساعدة: وصف حالة صحية، وتحضير جملة لعرضها على مختص صحي، والتواصل بحد أدنى مع السكان المحليين، حتى دون شبكة أو إنترنت. فالكلمات القليلة تكفي غالبًا لخلق تواصل وتفاهم. ليست جهازًا طبيًا: لا تشخيص ولا وصفة.",
+ "في حالة الطوارئ (ألم في الصدر، صعوبة في التنفس، فقدان الوعي، نزيف، تشوش، أفكار انتحارية): اتصل بالطوارئ فورًا.",
+ "بياناتك: تبقى إجاباتك وتحليلك على هاتفك. يُستخدم الإنترنت فقط للترجمة أو البحث عن صيدليات/أطباء أو الإملاء الصوتي.",
+ "النسخة الكاملة: انظر الملاحظة بالفرنسية أو الإنجليزية. ترجمة مبدئية، يُستحسن مراجعتها من متحدث أصلي.",],
+ur:["مدد: صحت کے مسئلے کو بیان کرنا، ڈاکٹر کے لیے جملہ تیار کرنا، اور مقامی لوگوں سے تھوڑی بہت بات چیت کرنا — بغیر نیٹ ورک یا انٹرنیٹ کے بھی۔ چند الفاظ اکثر رشتہ اور سمجھ بوجھ بنا دیتے ہیں۔ یہ میڈیکل ڈیوائس نہیں: نہ تشخیص، نہ نسخہ۔",
+ "ہنگامی صورت میں (سینے میں درد، سانس کی تکلیف، بے ہوشی، خون بہنا، ذہنی الجھن، خودکشی کے خیالات): فوراً ہنگامی نمبر پر کال کریں۔",
+ "آپ کا ڈیٹا: آپ کے جوابات اور تجزیہ آپ کے فون پر رہتے ہیں۔ انٹرنیٹ صرف ترجمہ، فارمیسی/ڈاکٹر کی تلاش یا آواز سے لکھائی کے لیے۔",
+ "مکمل تفصیل: فرانسیسی یا انگریزی میں ملاحظہ دیکھیں۔ عارضی ترجمہ، مقامی بولنے والے سے جانچ ضروری۔",],
+fa:["کمک: توصیف وضعیت سلامتی، آماده کردن جمله‌ای برای پزشک، و برقراری حداقل ارتباط با مردم محلی — حتی بدون شبکه یا اینترنت. چند کلمه اغلب برای ایجاد ارتباط و تفاهم کافی است. دستگاه پزشکی نیست: نه تشخیص، نه نسخه.",
+ "در وضعیت فوریتی (درد قفسه سینه، تنگی نفس، بیهوشی، خونریزی، گیجی، افکار خودکشی): بلافاصله با اورژانس تماس بگیرید.",
+ "داده‌های شما: پاسخ‌ها و تحلیل شما روی گوشی شما می‌ماند. اینترنت فقط برای ترجمه، جستجوی داروخانه/پزشک یا دیکته صوتی.",
+ "نسخه کامل: به یادداشت فرانسوی یا انگلیسی مراجعه کنید. ترجمه موقت، بازبینی توسط گویشور بومی لازم است.",],
+zh:["帮助：描述健康状况、为医务人员准备一句话，并在没有网络或互联网的情况下与当地人进行最基本沟通。往往几句话就能建立联系、传达意思。这不是医疗器械：不做诊断，不开处方。",
+ "紧急情况（胸痛、呼吸困难、失去意识、出血、意识混乱、自杀念头）：请立即呼叫急救。",
+ "您的数据：您的回答和分析保存在您的手机上。仅在使用翻译、查找药店/医生或语音输入时才使用互联网。",
+ "完整版本：请参阅法语或英语版说明。临时翻译，建议由母语者校对。",],
+tr:["Yardım: bir sağlık durumunu anlatmak, sağlık çalışanı için bir cümle hazırlamak ve şebeke ya da İnternet olmadan bile yerli halkla en azından iletişim kurmak. Birkaç kelime çoğu zaman bağ kurmak ve anlaşılmak için yeterlidir. Tıbbi cihaz değildir: teşhis yok, reçete yok.",
+ "Acil durumda (göğüs ağrısı, nefes darlığı, bilinç kaybı, kanama, şaşkınlık, intihar düşünceleri): hemen acil numarayı arayın.",
+ "Verileriniz: cevaplarınız ve analiziniz telefonunuzda kalır. İnternet yalnızca çeviri, eczane/doktor arama veya sesli dikte için kullanılır.",
+ "Tam sürüm: Fransızca veya İngilizce bilgiye bakın. Geçici çeviri, anadili konuşan biri tarafından kontrol edilmelidir.",],
+sw:["Msaada: kueleza hali ya afya, kuandaa sentensi kwa mfanyakazi wa afya, na kuwasiliana kidogo na wenyeji hata bila mtandao au Intaneti. Maneno machache mara nyingi yanatosha kuunda uhusiano na kufikisha ujumbe. Si kifaa cha kimatibabu: hakuna utambuzi, hakuna dawa inayopewa.",
+ "Dharura (maumivu ya kifua, shida ya kupumua, kupoteza fahamu, kutokwa na damu, kuchanganyikiwa, mawazo ya kujiua): piga simu ya dharura mara moja.",
+ "Data zako: majibu yako na uchambuzi wako hubaki kwenye simu yako. Intaneti hutumika tu kwa tafsiri, kutafuta duka la dawa/daktari, au kuandika kwa sauti.",
+ "Toleo kamili: tazama taarifa kwa Kifaransa au Kiingereza. Tafsiri ya muda, inapaswa kuhakikiwa na mzungumzaji wa asili.",],
+ja:["サポート：健康状態を説明する、医療スタッフに見せる一文を準備する、そしてネットやインターネットがなくても現地の人と最低限のコミュニケーションを取る。ほんの数言葉で、つながりと理解が生まれることが多いです。医療機器ではありません：診断も処方もしません。",
+ "緊急時（胸の痛み、呼吸困難、意識消失、出血、混乱、自殺念頭）：すぐに救急に電話してください。",
+ "あなたのデータ：回答と分析はあなたのスマートフォン内に保存されます。インターネットは翻訳、薬局・医師の検索、音声入力を使うときだけ。",
+ "完全版：フランス語版または英語版の説明をご覧ください。暫定翻訳、母語話者による確認が必要です。",]}
+
+const NOTICE = {
+fr:{title:"Notice d'utilisation et confidentialité",
+ sections:[
+ ["1. À quoi sert Medical Traveler",
+  "<p>Medical Traveler vous aide à décrire une situation de santé, à préparer une phrase à montrer à un professionnel de santé dans sa langue, à explorer des repères culturels de médecine traditionnelle chinoise (MTC), à trouver des lieux de soins et, dans des situations délicates hors réseau, à communiquer un minimum avec les habitants : quelques mots suffisent souvent pour créer un lien et se faire comprendre, ce qui rassure les deux interlocuteurs.</p><p><strong>Ce n'est pas un dispositif médical.</strong> L'application ne pose aucun diagnostic, ne prescrit aucun traitement, ne donne aucune posologie et ne remplace ni un médecin, ni un pharmacien, ni les services d'urgence. Les contenus MTC, plantes et points sont éducatifs : un usage traditionnel n'est pas une preuve d'efficacité clinique, et une plante « naturelle » n'est pas forcément sûre. L'application ne donne aucune consigne de puncture.</p><p>Les traductions automatiques peuvent contenir des erreurs, notamment sur les termes médicaux : faites-les vérifier, surtout pour une décision importante.</p>"],
+ ["2. Urgences",
+  "<p>En cas de douleur thoracique, difficulté à respirer, perte de connaissance, convulsions, saignement abondant, confusion soudaine, faiblesse d'un côté du corps, trouble de la parole ou idées suicidaires, <strong>appelez immédiatement les urgences</strong> (onglet « Aide &amp; urgences » pour le numéro du pays). N'attendez pas une réponse de l'application.</p>"],
+ ["3. Vos données : ce qui reste sur votre téléphone",
+  "<p>Il n'y a <strong>ni compte, ni serveur de l'éditeur</strong> qui stocke vos réponses. Sont enregistrés uniquement sur votre appareil (stockage du navigateur) : vos préférences (langue, thème), l'état du déblocage du pack, un cache de traductions d'éléments d'interface, et, si vous l'avez demandé, votre avis. Vos réponses aux questionnaires, le résumé bilingue et l'analyse sont calculés sur l'appareil. Vous pouvez tout effacer en supprimant les données du site dans les réglages de votre navigateur.</p>"],
+ ["4. Vos données : ce qui part sur Internet, et vers qui",
+  "<p>Uniquement lorsque vous utilisez la fonction concernée :</p><table><tr><th>Fonction</th><th>Ce qui est envoyé</th><th>Destinataire</th></tr><tr><td>Traduction (phrase médecin)</td><td>Le texte à traduire, y compris vos réponses de santé et vos questions libres, ainsi que les langues choisies</td><td>Service de traduction de Google (<em>translate.googleapis.com</em>), puis MyMemory (<em>api.mymemory.translated.net</em>) en secours</td></tr><tr><td>Recherche par ville ou adresse</td><td>Le texte saisi</td><td>OpenStreetMap / Nominatim</td></tr><tr><td>Pharmacies, médecins, hôpitaux proches</td><td>Votre position (si vous l'autorisez) ou celle de la ville cherchée</td><td>Overpass API (données OpenStreetMap)</td></tr><tr><td>Itinéraire</td><td>Point de départ et d'arrivée, dans un lien que vous ouvrez</td><td>openstreetmap.org</td></tr><tr><td>Dictée vocale</td><td>Votre voix</td><td>Le service de reconnaissance vocale de votre navigateur ou système (souvent Google ou Apple), selon votre appareil</td></tr><tr><td>Paiement du pack 5 €</td><td>Données de paiement saisies sur la page Stripe</td><td>Stripe. L'application ne voit ni ne stocke votre carte.</td></tr><tr><td>Avis (facultatif)</td><td>Note, commentaire, langue, version de l'app, date. Aucun identifiant.</td><td>Point de collecte de l'éditeur, uniquement si vous cochez le consentement</td></tr></table><p>Ces services tiers appliquent leurs propres politiques de confidentialité et peuvent traiter les données hors de votre pays. <strong>Les informations de santé sont sensibles :</strong> si vous ne souhaitez pas qu'un texte soit transmis à un service de traduction, ne l'utilisez pas avec cette fonction, ou n'écrivez pas d'informations qui vous identifient (nom, adresse, numéro de téléphone). Vous donnez votre accord à l'envoi en appuyant sur le bouton de la fonction concernée.</p>"],
+ ["5. Avec ou sans Internet",
+  "<p>🌐 <strong>Nécessitent une connexion Internet :</strong> traduction à la volée, recherche de pharmacies / médecins / hôpitaux, itinéraires, dictée vocale, envoi d'un avis, paiement.</p><p>✅ <strong>Fonctionnent sans Internet :</strong> questionnaires, numéros d'urgence, Ma carte « Je suis perdu » (hors traduction), contenu déjà mis en cache (y compris le pack débloqué).</p><p>Hors connexion, les textes non encore traduits s'affichent dans leur langue d'origine.</p>"],
+ ["6. Vos droits",
+  "<p>Aucune donnée n'étant conservée par l'éditeur en dehors des avis que vous choisissez d'envoyer, vous gardez la maîtrise de vos informations : vous pouvez les effacer à tout moment sur votre appareil. Pour un avis envoyé (anonyme, donc non rattachable à vous), vous pouvez contacter l'éditeur pour toute question. Pour exercer vos droits ou poser une question : [adresse e-mail de l'éditeur].</p>"],
+ ["7. Langues, gratuité et pack",
+  "<p>Interface : français, anglais, espagnol, arabe, ourdou, persan, chinois, turc, swahili, portugais (Brésil), allemand, japonais. Les traductions complètes de l'interface existent surtout pour le français, l'anglais, l'espagnol, l'arabe, le chinois, le turc et le swahili ; les autres langues sont partielles et complétées par traduction automatique. Clavier intégré complet pour français, anglais, espagnol, portugais, allemand, turc, swahili, arabe, ourdou et persan ; chinois et japonais : phrases médicales à toucher, ou clavier du téléphone.</p><p>Gratuit : questionnaire MTC, repères exploratoires, phrase médecin, aide et urgences. Pack 5 € (achat unique) : cadre d'analyse, fiches de plantes et de points, guide de consultation, analyse approfondie et export.</p>"],
+ ["8. Éditeur et version",
+  "<p>Éditeur : E.J.A — Contact : [e-mail] — Version de l'application : "+APP_VERSION+". Prototype éducatif : les contenus doivent être vérifiés et les traductions relues avant diffusion.</p>"]
+ ]},
+en:{title:"User notice and privacy",
+ sections:[
+ ["1. What Medical Traveler is for",
+  "<p>Medical Traveler helps you describe a health situation, prepare a phrase to show a healthcare professional in their language, explore cultural landmarks of Traditional Chinese Medicine (TCM), find places of care and, in delicate situations without network, communicate at least a little with local people: a few words are often enough to create a bond and be understood, which reassures both sides.</p><p><strong>It is not a medical device.</strong> The app does not diagnose, prescribe treatment, give dosages, or replace a doctor, a pharmacist or emergency services. TCM, plant and point content is educational: traditional use is not proof of clinical efficacy, and a “natural” plant is not necessarily safe. The app gives no needling instructions.</p><p>Machine translations may contain errors, especially for medical terms: have them checked, particularly for important decisions.</p>"],
+ ["2. Emergencies",
+  "<p>For chest pain, difficulty breathing, loss of consciousness, seizures, heavy bleeding, sudden confusion, one-sided weakness, speech difficulty or suicidal thoughts, <strong>call emergency services immediately</strong> (see the “Help &amp; emergency” tab for your country's number). Do not wait for a reply from the app.</p>"],
+ ["3. Your data: what stays on your phone",
+  "<p>There is <strong>no account and no publisher server</strong> storing your answers. Only the following is saved on your device (browser storage): your preferences (language, theme), the pack unlock status, a cache of translated interface items and, if you chose to, your feedback. Your questionnaire answers, the bilingual summary and the analysis are computed on the device. You can erase everything by clearing the site data in your browser settings.</p>"],
+ ["4. Your data: what goes online, and to whom",
+  "<p>Only when you use the relevant feature:</p><table><tr><th>Feature</th><th>What is sent</th><th>Recipient</th></tr><tr><td>Translation (doctor phrase)</td><td>The text to translate, including your health answers and free questions, and the chosen languages</td><td>Google's translation service (<em>translate.googleapis.com</em>), then MyMemory (<em>api.mymemory.translated.net</em>) as a fallback</td></tr><tr><td>Search by city or address</td><td>The text you typed</td><td>OpenStreetMap / Nominatim</td></tr><tr><td>Nearby pharmacies, doctors, hospitals</td><td>Your location (if you allow it) or that of the searched city</td><td>Overpass API (OpenStreetMap data)</td></tr><tr><td>Directions</td><td>Start and end points, inside a link you open</td><td>openstreetmap.org</td></tr><tr><td>Voice dictation</td><td>Your voice</td><td>The speech recognition service of your browser or system (often Google or Apple), depending on your device</td></tr><tr><td>€5 pack payment</td><td>Payment details entered on the Stripe page</td><td>Stripe. The app never sees or stores your card.</td></tr><tr><td>Feedback (optional)</td><td>Rating, comment, language, app version, date. No identifier.</td><td>The publisher's collection endpoint, only if you tick the consent box</td></tr></table><p>These third-party services apply their own privacy policies and may process data outside your country. <strong>Health information is sensitive:</strong> if you do not want a text sent to a translation service, do not use it with this feature, or avoid writing identifying information (name, address, phone number). You agree to the transmission by pressing the button of the relevant feature.</p>"],
+ ["5. With or without Internet",
+  "<p>🌐 <strong>Require an Internet connection:</strong> on-the-fly translation, search for pharmacies / doctors / hospitals, directions, voice dictation, sending feedback, payment.</p><p>✅ <strong>Work without Internet:</strong> questionnaires, emergency numbers, the “I'm lost” card (except translation), content already cached (including the unlocked pack).</p><p>Offline, texts not yet translated are shown in their original language.</p>"],
+ ["6. Your rights",
+  "<p>Since the publisher keeps no data other than feedback you choose to send, you stay in control of your information: you can erase it from your device at any time. For feedback already sent (anonymous, so not linked to you), you may contact the publisher with any question. To exercise your rights or ask a question: [publisher's e-mail address].</p>"],
+ ["7. Languages, free features and pack",
+  "<p>Interface: French, English, Spanish, Arabic, Urdu, Persian, Chinese, Turkish, Swahili, Portuguese (Brazil), German, Japanese. Full interface translations exist mainly for French, English, Spanish, Arabic, Chinese, Turkish and Swahili; other languages are partial and completed by machine translation. Full built-in keyboard for French, English, Spanish, Portuguese, German, Turkish, Swahili, Arabic, Urdu and Persian; Chinese and Japanese: tappable medical phrases, or the phone keyboard.</p><p>Free: TCM questionnaire, exploratory landmarks, doctor phrase, help and emergency. €5 pack (one-time purchase): analysis frame, plant and point sheets, consultation guide, in-depth analysis and export.</p>"],
+ ["8. Publisher and version",
+  "<p>Publisher: E.J.A — Contact: [e-mail] — App version: "+APP_VERSION+". Educational prototype: content must be verified and translations proofread before distribution.</p>"]
+ ]}
+};
+
+function renderNotice(){
+  const p = document.getElementById("notice"); if (!p) return;
+  let l = "en";
+  try { l = localStorage.getItem("medical-traveler-language") || (typeof LANG !== "undefined" ? LANG : "en"); } catch(e){ if (typeof LANG !== "undefined") l = LANG; }
+  const n = NOTICE[l] || NOTICE.en;
+  const note = (NOTICE[l] ? "" : (SHORT[l] ?
+    `<div class="card mt-doc"><h2>Notice courte / Short notice</h2>` + SHORT[l].map(x=>`<p>${escN(x)}</p>`).join("") + `</div>` +
+    `<p class="notice">${escN(l==="fr"?"Version détaillée : voir ci-dessous (français / anglais).":"Full notice: see below (English / French).")}</p>` :
+    `<div class="mt-box mt-yellow">This notice is shown in English for this language.</div>`));
+  p.innerHTML = `<div class="hero"><h1>${escN(n.title)}</h1></div>` +
+    `<div class="mt-box mt-orange">⚠️ ${l==="fr" ? "Application éducative : ni diagnostic, ni prescription, ni dispositif médical. En cas d'urgence, appelez les secours." : "Educational application: no diagnosis, no prescription, no medical device. In an emergency, call the emergency services."}</div>` +
+    note + `<div class="card mt-doc">${n.sections.map(s=>`<h2>${s[0]}</h2>${s[1]}`).join("")}</div>`;
+  try { p.dir = RTLN.includes(l) ? "rtl" : "ltr"; } catch(e){}
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderNotice);
+else renderNotice();
+document.getElementById("language")?.addEventListener("change", ()=>setTimeout(renderNotice, 0));
+})();
 </script>
 </body>
 </html>
