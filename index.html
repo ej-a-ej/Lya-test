@@ -503,6 +503,7 @@ function renderFolders(){
         <select data-f="nlabel" data-i="${i}" ${dis}>${lblOpts}</select>
         ${n.label==="other" ? `<input data-f="nlabel2" data-i="${i}" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez…":"Specify…")}" value="${cardEsc(n.label2||"")}" style="max-width:120px">` : ""}
         <input data-f="nnum" data-i="${i}" type="tel" ${dis} placeholder="+33 6 12 34 56 78" value="${cardEsc(n.num||"")}" style="flex:1;min-width:130px">
+        <button type="button" class="kb-btn" data-kb="num" ${dis} title="⌨">⌨</button>
         <button type="button" class="sms" data-a="sms" data-i="${i}" title="SMS">✉</button>
         <button type="button" class="wa" data-a="wa" data-i="${i}" title="WhatsApp">🟢</button>
         <button type="button" class="del" data-a="ndel" data-i="${i}" ${dis}>✕</button>
@@ -517,8 +518,11 @@ function renderFolders(){
           <button type="button" class="kb-btn" data-kb="name" ${dis} title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
         </div>
       </div>
-      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"></div>` : ""}
-      <div class="folder-notes" data-f="notes" contenteditable="${open?"true":"false"}" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
+      ${isOther ? `<div class="folder-sub kb-input"><input data-f="custom" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"><button type="button" class="kb-btn" data-kb="custom" ${dis} title="⌨">⌨</button></div>` : ""}
+      <div class="kb-input">
+        <textarea class="folder-notes" data-f="notes" rows="3" ${dis} placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</textarea>
+        <button type="button" class="kb-btn" data-kb="notes" ${dis} title="⌨">⌨</button>
+      </div>
       <div class="folder-nums">
         ${numHtml}
         <button type="button" class="secondary" data-a="nadd" ${dis}>＋ ${cardEsc(lang==="fr"?"Numéro (guide, hôtel, famille…)":"Number (guide, hotel, family…)")}</button>
@@ -528,14 +532,14 @@ function renderFolders(){
         <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Utiliser ma position actuelle":"Use my current location")}</button>
         <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
         <button type="button" class="pdf" data-a="pdf-one">📄 ${cardEsc(lang==="fr"?"PDF":"PDF")}</button>
-        <button type="button" class="mini" data-a="up" ${dis} title="${cardEsc(lang==="fr"?"Monter":"Move up")}">▲</button>
-        <button type="button" class="mini" data-a="down" ${dis} title="${cardEsc(lang==="fr"?"Descendre":"Move down")}">▼</button>
         <button type="button" class="mini ${f.pin?"on":""}" data-a="pin" title="${cardEsc(lang==="fr"?"Épingler en haut":"Pin to top")}">📌</button>
         <button type="button" class="mini ${f.locked&&open?"on":""}" data-a="lock" title="${cardEsc(lang==="fr"?"Verrouiller / déverrouiller (reverrouillage auto 30 s)":"Lock / unlock (auto re-lock 30 s)")}">${f.locked ? (open ? "🔓" : "🔒") : "🔒"}</button>
         <button type="button" class="del" data-a="del" ${dis}>✕</button>
       </div>
     </div>`;
   }).join("");
+  kbBind(box);
+  kbReattach();
 }
 
 /* --- Événements carte --- */
@@ -588,15 +592,6 @@ document.addEventListener("click", (e)=>{
   } else if (action === "pin"){
     folder.pin = !folder.pin;
     cardSave(); renderFolders();
-  } else if (action === "up" || action === "down"){
-    if (!isFolderUnlocked(folder)) return;
-    const idx = CARD.folders.indexOf(folder);
-    const j = action === "up" ? idx-1 : idx+1;
-    if (j >= 0 && j < CARD.folders.length){
-      CARD.folders[idx] = CARD.folders[j];
-      CARD.folders[j] = folder;
-      cardSave(); renderFolders();
-    }
   } else if (action === "lock"){
     if (!folder.locked){
       folder.locked = true;
@@ -636,7 +631,7 @@ document.addEventListener("input", (e)=>{
   const f = el.dataset.f;
   if (f === "name") folder.name = el.value;
   else if (f === "custom") folder.custom = el.value;
-  else if (f === "notes") folder.notes = el.innerText;
+  else if (f === "notes") folder.notes = el.value;
   else if (f === "nlabel"){ const i = +el.dataset.i; if (folder.numbers[i]){ folder.numbers[i].label = el.value; cardSave(); renderFolders(); } return; }
   else if (f === "nlabel2"){ const i = +el.dataset.i; if (folder.numbers[i]) folder.numbers[i].label2 = el.value; }
   else if (f === "nnum"){ const i = +el.dataset.i; if (folder.numbers[i]) folder.numbers[i].num = el.value; }
@@ -1170,6 +1165,8 @@ function renderPhraseSections(){
       }).join("")}
     </div>
   `).join("");
+  kbBind(container);
+  kbReattach();
 }
 
 document.getElementById("btnPhrase")?.addEventListener("click", ()=>{
@@ -1333,6 +1330,41 @@ const KB_LAYOUTS = {
 const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 Saisie système (中文 日本語 한국어 ไทย…)"};
 
 let kbTarget = null;
+let kbSel = null;
+
+/* Retrouve le champ après un re-rendu (changement de langue, etc.) */
+function kbSelFor(input){
+  if (input.id) return "#" + input.id;
+  if (input.dataset.q) return `input[data-q="${input.dataset.q}"]`;
+  const fld = input.closest(".folder");
+  if (fld && input.dataset.f){
+    let s = `.folder[data-id="${fld.dataset.id}"] [data-f="${input.dataset.f}"]`;
+    if (input.dataset.i !== undefined) s += `[data-i="${input.dataset.i}"]`;
+    return s;
+  }
+  return null;
+}
+function kbReattach(){
+  if (!kbVisible || !kbSel) return;
+  const el = document.querySelector(kbSel);
+  if (!el){ closeKb(); return; }
+  if (el !== kbTarget){
+    kbTarget = el;
+    document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
+    el.classList.add("kb-active");
+    try { el.setAttribute("inputmode","none"); el.setAttribute("readonly","readonly"); } catch(e){}
+  }
+  if (!document.getElementById("kbFloating")) renderKb();
+}
+/* Relie chaque bouton ⌨ à son champ après un re-rendu */
+function kbBind(scope){
+  scope.querySelectorAll("[data-kb]").forEach(btn=>{
+    const holder = btn.closest(".kb-input, .folder-num, .folder-sub");
+    btn._kbTarget = holder
+      ? (holder.querySelector('input[data-f="nnum"]') || holder.querySelector('textarea[data-f="notes"]') || holder.querySelector('input[data-f="custom"]') || holder.querySelector("input.name") || holder.querySelector("input, textarea"))
+      : null;
+  });
+}
 let kbLang = "fr";
 let kbShift = false;
 let kbVisible = false;
@@ -1351,6 +1383,7 @@ function kbEl(){
 function openKb(input){
   kbTarget = input;
   kbVisible = true;
+  kbSel = kbSelFor(input);
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
   input.classList.add("kb-active");
   /* Bloque le clavier système tant que le clavier virtuel est ouvert */
@@ -1365,6 +1398,7 @@ function openKb(input){
 
 function closeKb(){
   kbVisible = false;
+  kbSel = null;
   if (kbTarget){ try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); } catch(e){} }
   kbTarget = null;
   const el = document.getElementById("kbFloating");
@@ -1438,7 +1472,7 @@ document.addEventListener("click", (e)=>{
   const btn = e.target.closest("[data-kb]");
   if (!btn) return;
   const wrap = btn.closest(".kb-input");
-  const input = wrap ? wrap.querySelector("input, textarea") : null;
+  const input = btn._kbTarget || (wrap ? wrap.querySelector("input, textarea") : null);
   if (!input) return;
   const id = btn.dataset.kb;
   if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG)) ? "sys" : LANG;
