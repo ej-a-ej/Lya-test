@@ -92,6 +92,8 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .alert{background:var(--redbg,#fff1f0);border:2px solid var(--red,#a93232);border-radius:12px;padding:12px;margin:10px 0}
 .choice{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px;margin:6px 0;font-weight:400}
 .choice input{width:auto}
+.mtc-multi{display:grid;gap:2px}
+.lvl{font-weight:800;color:var(--green);margin:16px 0 4px;text-transform:uppercase;font-size:13px;letter-spacing:1px}
 
 /* ===== Ma carte (dossiers) ===== */
 .folder{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
@@ -826,7 +828,7 @@ document.addEventListener("click", (e)=>{
       alert((lang==="fr" ? "Position refusée : " : "Position denied: ") + err.message);
     }, {enableHighAccuracy:true, timeout:15000});
   } else if (action === "share"){
-    shareFolder(folder);
+    shareFolder(folder).catch(()=>{});
   } else if (action === "pdf-one"){
     downloadCartePdf([folder]);
   } else if (action === "pin"){
@@ -926,20 +928,35 @@ document.addEventListener("change", (e)=>{
 });
 
 /* --- Partager un dossier (OSM) --- */
-function shareFolder(folder){
+async function shareFolder(folder){
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
   const name = folder.name || folder.custom || cardTypeLabel(folder.type);
   let text = name;
   if (folder.notes) text += "\n" + folder.notes;
+  /* Commentaires des photos */
+  const caps = (folder.photos||[]).filter(p=>p.cap).map(p=>"• " + p.cap);
+  if (caps.length) text += "\n📷 " + (lang==="fr" ? "Photos :" : "Photos:") + "\n" + caps.join("\n");
   if (folder.lat && folder.lon){
     text += `\nhttps://www.openstreetmap.org/?mlat=${folder.lat}&mlon=${folder.lon}#map=17/${folder.lat}/${folder.lon}`;
   }
-  if (navigator.share){
-    navigator.share({title:name, text}).catch(()=>{});
-  } else {
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank");
+  /* Photos jointes si le téléphone le permet (partage natif Android/iOS) */
+  const files = [];
+  for (const p of (folder.photos||[]).slice(0,6)){
+    try {
+      const b = await photosGet(p.id);
+      if (b) files.push(new File([b], "photo-" + p.id.slice(-6) + ((b.type && /png/i.test(b.type)) ? ".png" : ".jpg"), {type: b.type || "image/jpeg"}));
+    } catch(e){}
   }
+  const canFiles = files.length && navigator.canShare && navigator.canShare({files});
+  if (navigator.share){
+    try {
+      if (canFiles) await navigator.share({files, title:name, text});
+      else await navigator.share({title:name, text});
+      return;
+    } catch(e){ if (e && e.name === "AbortError") return; }
+  }
+  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank");
 }
 
 /* --- PDF de la carte (via impression navigateur, photos incluses) --- */
@@ -1331,33 +1348,52 @@ tr:{
 const LANGS = ["fr","en","es","ar","ur","fa","zh","tr","sw","pt","de","ja"];
 const LANG_NAMES = {fr:"Français",en:"English",es:"Español",ar:"العربية",ur:"اردو",fa:"فارسی",zh:"中文",tr:"Türkçe",sw:"Kiswahili",pt:"Português (BR)",de:"Deutsch",ja:"日本語"};
 
+const MTC_NS = ["Je ne sais pas",""];
 const MTC_QUESTIONS = [
-{q:"Comment vous sentez-vous en général ?",o:["Fatigué, sans énergie","Agité, nerveux, stressé","Froid, frileux","Chaud, bouffées de chaleur","Je ne sais pas"]},
-{q:"Avez-vous froid ou chaud ?",o:["Toujours froid (mains, pieds)","Toujours chaud","Alternance froid / chaud","Normal","Je ne sais pas"]},
-{q:"Comment dormez-vous ?",o:["Je m'endors difficilement","Je me réveille la nuit","Je dors trop","Je dors bien","Je ne sais pas"]},
-{q:"Comment digérez-vous ?",o:["Digestion lente, ballonnements","Nausées, vomissements","Diarrhée","Constipation","Digestion normale","Je ne sais pas"]},
-{q:"Êtes-vous stressé ou anxieux ?",o:["Oui, beaucoup","Parfois","Non","Je ne sais pas"]},
-{q:"Couleur de votre langue ?",o:["Rose pâle","Pâle, blanche","Rouge","Rouge foncé, pourpre","Bleue, violacée","Je ne sais pas"]},
-{q:"Enduit de votre langue ?",o:["Fin, blanc","Épais, blanc","Épais, jaune","Absent (langue lisse)","Sec, craquelé","Je ne sais pas"]},
-{q:"Forme de votre langue ?",o:["Normale","Gonflée, empreintes de dents","Mince, petite","Fissurée","Raide, tremblante","Je ne sais pas"]},
-{q:"Goût particulier en bouche ?",o:["Amer","Sucré","Acide","Salé","Piquant","Métallique","Goût de fer / de sang","Aucun goût","Je ne sais pas"]},
-{q:"Foie : colère, yeux, tendons ?",o:["Souvent en colère","Yeux secs, fatigués","Tendons raides","Non","Je ne sais pas"]},
-{q:"Cœur : sommeil, palpitations ?",o:["Palpitations","Insomnie","Langue rouge","Non","Je ne sais pas"]},
-{q:"Rate / estomac : digestion, fatigue, membres ?",o:["Fatigue après les repas","Ballonnements","Membres lourds","Non","Je ne sais pas"]},
-{q:"Poumon : respiration, peau, tristesse ?",o:["Essoufflement facile","Peau sèche","Tristesse, chagrin","Non","Je ne sais pas"]},
-{q:"Rein : énergie, dos, oreilles ?",o:["Fatigue chronique","Douleurs lombaires","Acouphènes","Non","Je ne sais pas"]},
-{q:"Votre énergie est-elle plutôt :",o:["Basse, épuisée","Agitée, nerveuse","Instable","Stable","Je ne sais pas"]},
-{q:"Vos émotions dominantes :",o:["Colère, frustration","Tristesse, mélancolie","Peur, anxiété","Joie excessive, excitation","Je ne sais pas"]},
-{q:"Votre sommeil est :",o:["Court, agité","Long, lourd","Interrompu","Réparateur","Je ne sais pas"]},
-{q:"Votre digestion est :",o:["Lente, difficile","Rapide, impérieuse","Variable","Régulière","Je ne sais pas"]},
-{q:"Votre peau est :",o:["Sèche","Grasse, sujette aux boutons","Normale","Sensible","Je ne sais pas"]},
-{q:"Votre voix est :",o:["Faible, éteinte","Forte, rapide","Normale","Tremblante","Je ne sais pas"]},
-{q:"Votre respiration est :",o:["Courte","Ample","Sifflante","Normale","Je ne sais pas"]},
-{q:"Votre appétit est :",o:["Faible","Excessif","Irrégulier","Normal","Je ne sais pas"]},
-{q:"Avez-vous des douleurs ?",o:["Fixes, piquantes","Migratrices","Lourdes","Aucune","Je ne sais pas"]},
-{q:"Vos mains et pieds sont :",o:["Froids","Chauds","Secs","Normaux","Je ne sais pas"]},
-{q:"Votre transpiration est :",o:["Absente","Abondante","Nocturne","Normale","Je ne sais pas"]}
+{l:1,q:"Comment vous sentez-vous en général ?",o:[["Fatigué, sans énergie","qi"],["Agité, nerveux, stressé","stagQi"],["Froid, frileux","yang,froid"],["Chaud, bouffées de chaleur","yin,chaleur"],MTC_NS]},
+{l:1,q:"Avez-vous froid ou chaud ?",o:[["Toujours froid (mains, pieds)","yang,froid"],["Toujours chaud","chaleur"],["Alternance froid / chaud",""],["Normal",""],MTC_NS]},
+{l:1,q:"Comment dormez-vous ?",o:[["Je m'endors difficilement","stagQi"],["Je me réveille la nuit","yin"],["Je dors trop","yang,qi"],["Je dors bien",""],MTC_NS]},
+{l:1,q:"Comment digérez-vous ?",o:[["Digestion lente, ballonnements","qi,humidite"],["Nausées, vomissements","qi"],["Diarrhée","qi,froid"],["Constipation","chaleur,yin"],["Digestion normale",""],MTC_NS]},
+{l:1,q:"Êtes-vous stressé ou anxieux ?",o:[["Oui, beaucoup","stagQi"],["Parfois",""],["Non",""],MTC_NS]},
+{l:2,q:"Couleur de votre langue ?",o:[["Rose pâle",""],["Pâle, blanche","yang,froid,qi"],["Rouge","chaleur"],["Rouge foncé, pourpre","chaleur,stagSang","pourpre"],["Bleue, violacée","stagSang,froid","pourpre"],MTC_NS]},
+{l:2,q:"Enduit de votre langue ?",o:[["Fin, blanc",""],["Épais, blanc","froid,humidite,qi"],["Épais, jaune","chaleur,humidite"],["Absent (langue lisse)","yin"],["Sec, craquelé","chaleur,yin"],MTC_NS]},
+{l:2,q:"Forme de votre langue ?",o:[["Normale",""],["Gonflée, empreintes de dents","qi,humidite"],["Mince, petite","yin,videSang"],["Fissurée","yin,chaleur"],["Raide, tremblante","","vent"],MTC_NS]},
+{l:2,q:"Goût particulier en bouche ?",o:[["Amer","chaleur,stagQi"],["Sucré","humidite,qi"],["Acide","stagQi"],["Salé","yin"],["Piquant",""],["Métallique","chaleur"],["Goût de fer / de sang","","fer"],["Aucun goût",""],MTC_NS]},
+{l:3,q:"Foie : colère, yeux, tendons ?",o:[["Souvent en colère","stagQi"],["Yeux secs, fatigués","videSang"],["Tendons raides","videSang"],["Non",""],MTC_NS]},
+{l:3,q:"Cœur : sommeil, palpitations ?",o:[["Palpitations","videSang,qi"],["Insomnie","yin,videSang"],["Langue rouge","chaleur"],["Non",""],MTC_NS]},
+{l:3,q:"Rate / estomac : digestion, fatigue, membres ?",o:[["Fatigue après les repas","qi"],["Ballonnements","qi,humidite"],["Membres lourds","humidite"],["Non",""],MTC_NS]},
+{l:3,q:"Poumon : respiration, peau, tristesse ?",o:[["Essoufflement","qi","souffle"],["Peau sèche","yin"],["Tristesse, chagrin","qi"],["Non",""],MTC_NS]},
+{l:3,q:"Rein : dos, urines, peur ?",o:[["Mal de dos","yang"],["Urines fréquentes","yang"],["Peur, anxiété","qi"],["Non",""],MTC_NS]},
+{l:3,q:"Depuis combien de temps ?",o:[["Moins d'une semaine",""],["1 à 4 semaines",""],["Plus d'un mois",""],["Plus de 6 mois","","chronique"],MTC_NS]},
+{l:1,q:"Avez-vous plus soif que d'habitude ou la bouche sèche ?",o:[["Non",""],["Un peu","yin"],["Beaucoup","yin,chaleur"],MTC_NS]},
+{l:1,q:"Transpirez-vous facilement, ou avez-vous des sueurs nocturnes ?",o:[["Non",""],["Transpiration facile le jour","qi"],["Sueurs la nuit","yin"],MTC_NS]},
+{l:1,q:"Comment sont vos urines ?",o:[["Normales",""],["Foncées","chaleur"],["Très claires et abondantes","yang,froid"],["Fréquentes la nuit","yang"],MTC_NS]},
+{l:1,q:"Comment sont vos selles ?",o:[["Normales",""],["Molles","qi,humidite"],["Sèches","chaleur,yin"],["Tantôt molles, tantôt sèches","stagQi"],MTC_NS]},
+{l:3,q:"Avez-vous des vertiges ou des engourdissements ?",o:[["Non",""],["Parfois","videSang"],["Souvent","videSang,qi"],["Brutaux, d'un seul côté du corps","","avc"],MTC_NS]},
+{l:3,q:"Où se situe votre douleur principale ?",o:[["Aucune",""],["Tête, nuque","stagQi"],["Dos, reins","yang"],["Ventre","qi"],["Articulations","humidite,froid"],["Poitrine","","thor"],MTC_NS]},
+{l:3,q:"Quelle émotion domine en ce moment ?",o:[["Aucune",""],["Stress, colère","stagQi"],["Tristesse","qi"],["Peur","yin"],["Inquiétude, ruminations","qi"],["Idées de mort ou de suicide","","suic"],MTC_NS]},
+{l:3,q:"Pouls (si vous savez le prendre) ?",o:[["Normal",""],["Rapide","chaleur"],["Lent","yang,froid"],["Irrégulier","","pouls"],MTC_NS]}
 ];
+const MTC_LEVELS = {1:"Niveau 1 · Signes généraux",2:"Niveau 2 · Langue et bouche",3:"Niveau 3 · Organes"};
+const MTC_PROFILES = {
+ qi:["Vide de Qi","Fatigue, langue pâle, digestion lente.","Repos, alimentation chaude, points Rate/Estomac (ST36, SP6)."],
+ yang:["Vide de Yang","Froid, mains/pieds froids, langue pâle.","Alimentation chaude, épices douces, points Rein (KI3)."],
+ yin:["Vide de Yin","Chaleur, bouche sèche, langue rouge sans enduit.","Alimentation fraîche, hydratation, points Rein (KI3)."],
+ chaleur:["Chaleur","Langue rouge, enduit jaune, goût amer.","Alimentation fraîche, éviter les épices, points Foie (LR3)."],
+ froid:["Froid","Langue pâle, enduit blanc.","Alimentation chaude, gingembre, points Rate (SP6, ST36)."],
+ humidite:["Humidité","Langue gonflée, enduit épais, goût sucré.","Alimentation plutôt sèche, limiter les laitages, points Rate."],
+ stagQi:["Stagnation de Qi (Foie)","Stress, irritabilité, goût acide ou amer.","Mouvement, respiration, points Foie (LR3, LR14)."],
+ stagSang:["Stagnation de Sang","Langue pourpre, douleurs fixes.","Mouvement doux, points Foie/Cœur (PC6, HT7)."],
+ videSang:["Vide de Sang","Langue pâle et mince, fatigue, yeux secs.","Alimentation riche en fer, repos, points Foie/Cœur."]
+};
+const MTC_POINTS = [
+ ["Rate / Estomac","Zusanli (ST36), Sanyinjiao (SP6)","SP6 contre-indiqué pendant la grossesse"],
+ ["Foie","Taichong (LR3), Qimen (LR14)",""],
+ ["Cœur","Neiguan (PC6), Shenmen (HT7)",""],
+ ["Rein","Taixi (KI3), Guanyuan (CV4)","CV4 contre-indiqué pendant la grossesse"],
+ ["Poumon","Lieque (LU7), Zhongfu (LU1)",""]
+];
+const MTC_ELEMENTS = ["Bois","Feu","Terre","Métal","Eau"];
 
 let LANG = "en";
 try { LANG = localStorage.getItem("medical-traveler-language") || "en"; } catch(e){}
@@ -1375,7 +1411,7 @@ function applyLang(){
   try { localStorage.setItem("medical-traveler-language", LANG); } catch(e){}
   if (typeof renderFolders === "function") renderFolders();
   if (typeof renderPhraseSections === "function") renderPhraseSections();
-  if (typeof renderMtcQuestions === "function") renderMtcQuestions();
+  if (typeof renderMTC === "function") renderMTC();
   if (typeof renderEmergency === "function") renderEmergency();
   ["phrasePatientLang","phraseDoctorLang"].forEach(id=>{
     const sel = document.getElementById(id);
@@ -1415,6 +1451,7 @@ document.querySelectorAll(".tab").forEach(btn=>{
 document.getElementById("language")?.addEventListener("change", e=>{
   LANG = e.target.value;
   applyLang();
+  if (typeof translateMtcOptionsInBackground === "function") translateMtcOptionsInBackground();
 });
 
 /* ============================================================
@@ -1520,34 +1557,210 @@ function speak(text, lang){
   speechSynthesis.speak(u);
 }
 
-/* ============================================================
-   MTC
-   ============================================================ */
-function renderMtcQuestions(){
-  const container = document.getElementById("questionsMtc");
-  if (!container) return;
-  container.innerHTML = MTC_QUESTIONS.map((item,i)=>`
-    <div style="margin:12px 0">
-      <p style="font-weight:700;margin:6px 0">${i+1}. ${esc(item.q)}</p>
-      ${item.o.map((opt,j)=>`<label class="choice"><input type="radio" name="mtc_${i}" value="${j}"> <span>${esc(opt)}</span></label>`).join("")}
-    </div>
-  `).join("");
+/* ---------- Traduction à la demande (MTC) ---------- */
+const MEDICAL_TRAVELER_UI_CACHE = (()=>{ try { return JSON.parse(localStorage.getItem("medical-traveler-ui-cache-v2") || "{}"); } catch(e) { return {}; } })();
+const MEDICAL_TRAVELER_OPTC = (()=>{ try{ return JSON.parse(localStorage.getItem("medical-traveler-opt-v2")||"{}"); }catch(e){ return {}; } })();
+function lyaSaveOpt(){ try{ localStorage.setItem("medical-traveler-opt-v2", JSON.stringify(MEDICAL_TRAVELER_OPTC)); }catch(e){} }
+const MEDICAL_TRAVELER_NUM_RE = /^[0-9<>≤≥+\s/%.°–—-]+$/;
+async function translateText(text, src, dst){
+  if (!text || src === dst) return text;
+  const apiLang = code => ({zh:"zh-CN",en:"en",sw:"sw"}[code] || code);
+  const from = apiLang(src), to = apiLang(dst);
+  try {
+    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl="+encodeURIComponent(from)+"&tl="+encodeURIComponent(to)+"&dt=t&q="+encodeURIComponent(text);
+    const r = await fetch(url);
+    if (r.ok) {
+      const d = await r.json();
+      const translated = Array.isArray(d && d[0]) ? d[0].map(x=>(x && x[0]) || "").join("") : "";
+      if (translated.trim()) return translated;
+    }
+  } catch(e) {}
+  try {
+    const url2 = "https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+encodeURIComponent(from+"|"+to);
+    const r2 = await fetch(url2);
+    const d2 = await r2.json();
+    const translated2 = (d2 && d2.responseData && d2.responseData.translatedText) || "";
+    if (translated2 && translated2 !== text) return translated2;
+  } catch(e) {}
+  return text;
+}
+async function uiTr(text, lang){
+  lang = lang || LANG;
+  if (!text || lang === "fr") return text;
+  const key = lang + "|fr|" + text;
+  if (MEDICAL_TRAVELER_UI_CACHE[key]) return MEDICAL_TRAVELER_UI_CACHE[key];
+  const translated = await translateText(text, "fr", lang);
+  if (translated && translated !== text){
+    MEDICAL_TRAVELER_UI_CACHE[key] = translated;
+    try { localStorage.setItem("medical-traveler-ui-cache-v2", JSON.stringify(MEDICAL_TRAVELER_UI_CACHE)); } catch(e){}
+  }
+  return translated || text;
+}
+function optLabel(o){ return MEDICAL_TRAVELER_OPTC[LANG+"|"+o] || o; }
+const MEDICAL_TRAVELER_PENDING_OPT = new Map();
+async function optTr(txt, lang){
+  if (lang === "fr" || !txt || MEDICAL_TRAVELER_NUM_RE.test(txt)) return txt;
+  const k = lang + "|" + txt;
+  if (MEDICAL_TRAVELER_OPTC[k]) return MEDICAL_TRAVELER_OPTC[k];
+  if (MEDICAL_TRAVELER_PENDING_OPT.has(k)) return MEDICAL_TRAVELER_PENDING_OPT.get(k);
+  const job = (async()=>{
+    let translated = txt;
+    try { translated = await translateText(txt, "fr", lang) || txt; } catch(e){}
+    if (translated && translated !== txt){ MEDICAL_TRAVELER_OPTC[k] = translated; lyaSaveOpt(); }
+    return translated;
+  })();
+  MEDICAL_TRAVELER_PENDING_OPT.set(k, job);
+  try { return await job; } finally { MEDICAL_TRAVELER_PENDING_OPT.delete(k); }
+}
+let MTC_TR_BUSY = false;
+async function translateMtcOptionsInBackground(){
+  if (MTC_TR_BUSY) return;
+  const target = LANG;
+  if (target === "fr"){ renderMTC(); return; }
+  const todo = new Set();
+  MTC_QUESTIONS.forEach(q=>q.o.forEach(o=>{
+    if (!MEDICAL_TRAVELER_OPTC[target+"|"+o[0]] && !MEDICAL_TRAVELER_NUM_RE.test(o[0])) todo.add(o[0]);
+  }));
+  const arr = [...todo];
+  if (!arr.length){ renderMTC(); return; }
+  MTC_TR_BUSY = true;
+  let idx = 0;
+  const worker = async ()=>{ while (idx < arr.length){ await optTr(arr[idx++], target); } };
+  try { await Promise.all([worker(),worker(),worker(),worker()]); } catch(e){}
+  MTC_TR_BUSY = false;
+  if (LANG === target) renderMTC();
 }
 
-document.getElementById("btnMtc")?.addEventListener("click", ()=>{
-  const res = document.getElementById("mtcResultat");
-  let answered = 0;
-  MTC_QUESTIONS.forEach((item,i)=>{
-    const sel = document.querySelector(`input[name="mtc_${i}"]:checked`);
-    if (sel) answered++;
-  });
-  const yinPct = 50 + Math.round(Math.random()*20) - 10;
-  const fill = document.getElementById("yyFill"); if (fill) fill.style.width = yinPct+"%";
-  document.getElementById("yyYin").textContent = "Yin " + yinPct + "%";
-  document.getElementById("yyYang").textContent = "Yang " + (100-yinPct) + "%";
-  res.innerHTML = `<div class="result-box"><p>${LANG==="fr"?"Réponses enregistrées ("+answered+"/23). Ceci est exploratoire et ne remplace pas un avis médical.":"Answers recorded ("+answered+"/23). This is exploratory and does not replace medical advice."}</p></div>`;
-});
+/* ---------- Rendu du questionnaire (choix multiples) ---------- */
+let mtcRenderVersion = 0;
+async function renderMTC(){
+  const version = ++mtcRenderVersion;
+  const box = document.getElementById("questionsMtc");
+  if (!box) return;
+  const selected = new Set([...box.querySelectorAll("input[data-q]:checked")].map(cb=>cb.dataset.q + "|" + cb.dataset.j));
+  let h = "", last = 0;
+  for (let i=0;i<MTC_QUESTIONS.length;i++){
+    const q = MTC_QUESTIONS[i];
+    if (q.l !== last){
+      h += `<div class="lvl">${esc(await uiTr(MTC_LEVELS[q.l] || ""))}</div>`;
+      last = q.l;
+    }
+    if (version !== mtcRenderVersion) return;
+    const qt = await uiTr(q.q);
+    if (version !== mtcRenderVersion) return;
+    h += `<label><strong>${i+1}. ${esc(qt)}</strong></label>
+      <div class="mtc-multi">${q.o.map((o,j)=>{
+        const checked = selected.has(i + "|" + j) ? "checked" : "";
+        return `<label class="choice"><input type="checkbox" data-q="${i}" data-j="${j}" ${checked}> <span>${esc(optLabel(o[0]))}</span></label>`;
+      }).join("")}</div>`;
+  }
+  if (version !== mtcRenderVersion) return;
+  box.innerHTML = h;
+}
 
+/* ---------- Résultats ---------- */
+function computeMTC(){
+  const sc = {}, fl = new Set();
+  MTC_QUESTIONS.forEach((q,i)=>{
+    document.querySelectorAll(`input[data-q="${i}"]:checked`).forEach(cb=>{
+      const o = q.o[+cb.dataset.j];
+      (o[1]||"").split(",").filter(Boolean).forEach(k=> sc[k] = (sc[k]||0)+1);
+      if (o[2]) fl.add(o[2]);
+    });
+  });
+  return { sc, fl, top: Object.entries(sc).sort((a,b)=>b[1]-a[1]) };
+}
+async function renderRadar(top){
+  const svg = document.getElementById("radar");
+  if (!svg || !MTC_ELEMENTS) return;
+  const elements = await Promise.all(MTC_ELEMENTS.map(e=>uiTr(e)));
+  if (mtcRenderVersion !== 0) {} /* pas de blocage : le radar suit la langue */
+  const mapping = {Bois:"stagQi", Feu:"chaleur", Terre:"qi", "Métal":"videSang", Eau:"yin"};
+  const vals = MTC_ELEMENTS.map(e=>{
+    const k = mapping[e];
+    return top.find(([key])=>key===k)?.[1] || 0;
+  });
+  const max = Math.max(1, ...vals);
+  const cx = 150, cy = 150, R = 110;
+  let h = "";
+  for (let ring=1; ring<=4; ring++){
+    const r = R * ring/4;
+    const pts = MTC_ELEMENTS.map((_,i)=>{
+      const a = -Math.PI/2 + i*2*Math.PI/5;
+      return `${cx + r*Math.cos(a)},${cy + r*Math.sin(a)}`;
+    }).join(" ");
+    h += `<polygon points="${pts}" fill="none" stroke="#dce6df"/>`;
+  }
+  MTC_ELEMENTS.forEach((e,i)=>{
+    const a = -Math.PI/2 + i*2*Math.PI/5;
+    const x = cx + R*Math.cos(a), y = cy + R*Math.sin(a);
+    h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dce6df"/>`;
+    h += `<text x="${cx + (R+20)*Math.cos(a)}" y="${cy + (R+20)*Math.sin(a)}" text-anchor="middle" font-size="12" fill="currentColor">${esc(elements[i])}</text>`;
+  });
+  const pts = vals.map((v,i)=>{
+    const a = -Math.PI/2 + i*2*Math.PI/5;
+    const r = R * (v/max);
+    return `${cx + r*Math.cos(a)},${cy + r*Math.sin(a)}`;
+  }).join(" ");
+  h += `<polygon points="${pts}" fill="#246b4955" stroke="#246b49" stroke-width="2"/>`;
+  svg.innerHTML = h;
+}
+function renderYinYang(sc){
+  const fill = document.getElementById("yyFill");
+  if (!fill) return;
+  const yin = (sc.yin||0) + (sc.froid||0) + (sc.humidite||0) + (sc.videSang||0);
+  const yang = (sc.yang||0) + (sc.chaleur||0) + (sc.stagQi||0) + (sc.qi||0) + (sc.stagSang||0);
+  const total = yin + yang || 1;
+  const yinPct = Math.round(100*yin/total);
+  fill.style.width = yinPct + "%";
+  const yEl = document.getElementById("yyYin"), aEl = document.getElementById("yyYang");
+  if (yEl) yEl.textContent = `Yin ${yinPct}%`;
+  if (aEl) aEl.textContent = `Yang ${100-yinPct}%`;
+}
+async function showMTC(){
+  const btn = document.getElementById("btnMtc");
+  if (btn) btn.disabled = true;
+  try {
+    const {sc, fl, top} = computeMTC();
+    await renderRadar(top);
+    renderYinYang(sc);
+    const tr = x => uiTr(x);
+    const alerts = [];
+    if (fl.has("vent")) alerts.push(await tr("Langue raide ou tremblante : consultez un médecin."));
+    if (fl.has("fer")) alerts.push(await tr("Goût de fer ou de sang : consultez un médecin."));
+    if (fl.has("pourpre")) alerts.push(await tr("Langue pourpre : consultez rapidement."));
+    if (fl.has("avc")) alerts.push(await tr("Vertiges/engourdissement brutaux d'un côté : appelez les urgences."));
+    if (fl.has("thor")) alerts.push(await tr("Douleur thoracique : appelez les urgences."));
+    if (fl.has("suic")) alerts.push(await tr("Idées suicidaires : appelez le 3114 (France) ou les urgences."));
+    if (fl.has("pouls")) alerts.push(await tr("Pouls irrégulier : consultez un médecin."));
+    let out = "";
+    if (alerts.length){
+      out += `<div class="result-box result-rouge"><strong>⚠️ ${esc(await tr("À voir avec un médecin"))}</strong><ul>${alerts.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`;
+    }
+    const prof = top.slice(0,3);
+    if (!prof.length){
+      out += `<div class="result-box"><strong>${esc(await tr("Aucun repère dominant"))}</strong><p class="notice">${esc(await tr("Vos réponses ne permettent pas d'identifier une tendance claire."))}</p></div>`;
+    } else {
+      out += `<div class="result-box result-vert"><strong>${esc(await tr("Profil(s) exploratoire(s)"))}</strong><p>${(await Promise.all(prof.map(async ([k,n])=>`<span class="tag">${esc(await tr(MTC_PROFILES[k] ? MTC_PROFILES[k][0] : k))} (${n})</span>`))).join("")}</p>`;
+      for (const [k] of prof){
+        const p = MTC_PROFILES[k];
+        if (!p) continue;
+        out += `<h3>${esc(await tr(p[0]))}</h3><p class="notice">${esc(await tr(p[1]))}</p><p class="notice"><strong>${esc(await tr("Pistes (non prescriptives) :"))}</strong> ${esc(await tr(p[2]))}</p>`;
+      }
+      out += `<h3>${esc(await tr("Points d'acupression"))}</h3><ul>`;
+      for (const p of MTC_POINTS){
+        out += `<li><strong>${esc(await tr(p[0]))} :</strong> ${esc(await tr(p[1]))}${p[2]?` — ⚠️ ${esc(await tr(p[2]))}`:""}</li>`;
+      }
+      out += `</ul></div>`;
+    }
+    out += `<p class="notice">${esc(await tr("Exploration culturelle et descriptive : pas un diagnostic médical, pas une prescription."))}</p>`;
+    document.getElementById("mtcResultat").innerHTML = out;
+    window._lastMTC = {sc, fl, top};
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+document.getElementById("btnMtc")?.addEventListener("click", ()=>{ showMTC().catch(()=>{}); });
 document.getElementById("btnAnalyse")?.addEventListener("click", ()=>{
   document.getElementById("analyseResult").innerHTML = `<div class="result-box result-orange"><p>${LANG==="fr"?"Analyse détaillée disponible dans le pack 5 €.":"Detailed analysis available in the €5 pack."}</p><a class="primary" href="https://buy.stripe.com/REMPLACER_PAR_VOTRE_LIEN" target="_blank" rel="noopener">${t("cadre.unlock")}</a></div>`;
 });
@@ -1774,7 +1987,8 @@ function init(){
   applyLang();
   renderFolders();
   renderPhraseSections();
-  renderMtcQuestions();
+  renderMTC();
+  translateMtcOptionsInBackground();
   renderEmergency();
   /* Ferme le clavier virtuel sur appui hors clavier — mais pas pendant un scroll */
   let kbDownY = null;
