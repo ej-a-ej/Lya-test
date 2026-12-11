@@ -109,6 +109,21 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .folder-actions .del{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;border-radius:10px;padding:9px 10px;font-weight:700;max-width:56px;flex:0 0 auto;min-width:56px}
 .folder-sub{display:flex;gap:6px;margin-top:6px}
 .folder-sub input{flex:1}
+.folder.pinned{border-color:var(--green)}
+.folder-nums{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.folder-num{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.folder-num select{width:auto;max-width:110px;padding:8px}
+.folder-num button{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card);font-weight:700}
+.folder-num button.sms{color:#17251e}
+.folder-num button.wa{color:#128C7E}
+.folder-actions .mini{max-width:44px;flex:0 0 auto;min-width:44px;background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-weight:700}
+.folder-actions .mini.on{background:var(--green);color:#fff;border-color:var(--green)}
+.folder.simple .t{font-size:12px;text-transform:uppercase;color:var(--green);font-weight:800;letter-spacing:1px}
+.folder.simple .n{font-size:26px;font-weight:800;margin:2px 0 8px}
+.simple-btns{display:grid;gap:8px;margin-top:10px}
+.simple-btns button.big{border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:800;width:100%;text-align:center}
+.simple-btns button.sms{background:#216846;color:#fff}
+.simple-btns button.wa{background:#128C7E;color:#fff}
 .folder-empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 
 /* Clavier virtuel */
@@ -124,6 +139,17 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
 .kb-active{border-color:var(--green)!important;box-shadow:0 0 0 2px var(--soft)}
 .kb-input{position:relative;display:flex;gap:4px;align-items:stretch}
 .kb-input input,.kb-input textarea{flex:1}
+.kb-active{border-color:var(--green)!important;box-shadow:0 0 0 3px var(--soft)!important;background:var(--card)!important}
+.kb-wrap .kb-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.kb-wrap .kb-chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;white-space:nowrap;font-size:13px}
+.kb-wrap .kb-chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.mt-doc{line-height:1.6}
+.mt-doc h2{margin-top:18px}
+.mt-box{border-radius:12px;padding:12px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
+.mt-box.mt-yellow{border-left:5px solid #f9a825;background:#fff8e1}
+.mt-box.mt-orange{border-left:5px solid #c77b1f;background:#fff3e0}
+[data-theme="dark"] .mt-box.mt-yellow{background:#2c2410}
+[data-theme="dark"] .mt-box.mt-orange{background:#2c1f10}
 </style>
 </head>
 <body>
@@ -158,6 +184,7 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
   <button class="tab" data-tab="comm" data-i18n="tab.phrase">Phrase médecin</button>
   <button class="tab" data-tab="mtc" data-i18n="tab.mtc">MTC</button>
   <button class="tab" data-tab="aide" data-i18n="tab.help">Aide & urgences</button>
+  <button class="tab" data-tab="notice" data-i18n="tab.notice">Notice</button>
 </nav>
 <main>
 
@@ -172,6 +199,7 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
   <div class="card">
     <div id="folders"></div>
     <button type="button" class="secondary full" id="addFolder" data-i18n="carte.add">＋ Ajouter un dossier</button>
+    <button type="button" class="secondary full" id="simpleMode">👶 Mode simple</button>
     <button type="button" class="primary full" id="pdfCarte" data-i18n="carte.pdf">📄 Télécharger le PDF de ma carte</button>
     <div id="carteMsg" class="notice"></div>
   </div>
@@ -301,6 +329,9 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
   </div>
 </section>
 
+<!-- ============ NOTICE ============ -->
+<section id="notice" class="panel"></section>
+
 </main>
 <p class="footer" data-i18n="footer.legal">Prototype éducatif. Medical Traveler n'est pas un dispositif médical. Les contenus doivent être vérifiés et les traductions relues avant toute diffusion.</p>
 </div>
@@ -350,6 +381,55 @@ if (!CARD.folders.length) {
   cardSave();
 }
 
+/* --- Migration : numéros multiples, épinglage, verrouillage --- */
+CARD.folders.forEach(f=>{
+  if (!Array.isArray(f.numbers)) f.numbers = [];
+  if (typeof f.pin !== "boolean") f.pin = false;
+  if (typeof f.locked !== "boolean") f.locked = false;
+});
+cardSave();
+
+const NUMBER_LABELS = { guide:{fr:"Guide",en:"Guide"}, hotel:{fr:"Hôtel",en:"Hotel"}, family:{fr:"Famille",en:"Family"}, other:{fr:"Autre",en:"Other"} };
+const MT_UNLOCK = {}; /* fenêtres de déverrouillage temporaires (non persistées) */
+const LOCK_MS = 30000;
+const isFolderUnlocked = (f) => !f.locked || (MT_UNLOCK[f.id] || 0) > Date.now();
+const refreshUnlock = (f) => { if (f.locked && MT_UNLOCK[f.id]) MT_UNLOCK[f.id] = Date.now() + LOCK_MS; };
+const numLabel = (n, lang) => {
+  const l = NUMBER_LABELS[n.label] || NUMBER_LABELS.other;
+  return (n.label === "other" && n.label2) ? n.label2 : (l[lang] || l.en);
+};
+/* Reverrouillage automatique après 30 s sans utilisation */
+setInterval(()=>{
+  let changed = false;
+  CARD.folders.forEach(f=>{ if (f.locked && MT_UNLOCK[f.id] && MT_UNLOCK[f.id] <= Date.now()){ delete MT_UNLOCK[f.id]; changed = true; } });
+  if (changed) renderFolders();
+}, 5000);
+
+/* --- Envoi de la position au guide (SMS ou WhatsApp prérempli) --- */
+function sendPos(folder, n, mode){
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
+  const num = String(n.num || "").replace(/[^+0-9]/g,"");
+  if (!num){ alert(lang==="fr" ? "Enregistrez d'abord un numéro dans ce dossier." : "Save a number in this folder first."); return; }
+  const build = (lat,lon)=>{
+    let msg = folder.name || folder.custom || cardTypeLabel(folder.type);
+    if (folder.notes) msg += "\n" + folder.notes;
+    if (lat && lon) msg += "\nhttps://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=17/" + lat + "/" + lon;
+    return msg;
+  };
+  const go = (lat,lon)=>{
+    const msg = build(lat,lon);
+    if (mode === "sms"){ try { location.href = "sms:" + num + "?body=" + encodeURIComponent(msg); } catch(e){} }
+    else { window.open("https://wa.me/" + num.replace(/^\+/,"") + "?text=" + encodeURIComponent(msg), "_blank"); }
+  };
+  if (navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      p=>go(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)),
+      ()=>go(folder.lat, folder.lon),
+      {enableHighAccuracy:true, timeout:12000}
+    );
+  } else go(folder.lat, folder.lon);
+}
+
 function cardEsc(v){
   return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
@@ -359,11 +439,47 @@ function renderFolders(){
   if (!box) return;
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
   const isRtl = ["ar","ur","fa"].includes(lang);
+  const anyPin = CARD.folders.some(f=>f.pin);
+  const simple = CARD.simple === true || (CARD.simple === undefined && anyPin);
+  const sBtn = document.getElementById("simpleMode");
+  if (sBtn) sBtn.textContent = simple
+    ? "👶 " + (lang==="fr" ? "Mode simple : activé (désactiver)" : "Simple mode: on (turn off)")
+    : "👶 " + (lang==="fr" ? "Mode simple" : "Simple mode");
   if (!CARD.folders.length){
     box.innerHTML = `<div class="folder-empty">${cardEsc(isRtl ? "لا توجد ملفات بعد. أضف ملفًا للبدء." : (lang==="fr" ? "Aucun dossier pour l'instant. Ajoutez-en un pour commencer." : "No folder yet. Add one to start."))}</div>`;
     return;
   }
-  box.innerHTML = CARD.folders.map(f=>{
+
+  /* ---- Mode simple : uniquement les dossiers épinglés, gros boutons ---- */
+  if (simple){
+    const pinned = CARD.folders.filter(f=>f.pin);
+    if (!pinned.length){
+      box.innerHTML = `<div class="folder-empty">${cardEsc(lang==="fr" ? "Mode simple : épinglez (📌) au moins un dossier, ou désactivez le mode simple." : "Simple mode: pin (📌) at least one folder, or turn simple mode off.")}</div>`;
+      return;
+    }
+    box.innerHTML = pinned.map(f=>{
+      const typeLbl = cardTypeLabel(f.type) + (f.type==="other" && f.custom ? " — " + f.custom : "");
+      const name = f.name || typeLbl;
+      const nums = f.numbers.map((n,i)=>{
+        const lbl = cardEsc(numLabel(n, lang));
+        return `<div class="simple-btns">
+          <button type="button" class="big sms" data-a="sms" data-i="${i}">✉ SMS — ${lbl}</button>
+          <button type="button" class="big wa" data-a="wa" data-i="${i}">🟢 WhatsApp — ${lbl}</button>
+        </div>`;
+      }).join("");
+      return `<div class="folder simple" data-id="${f.id}">
+        <div class="t">${cardEsc(typeLbl)}</div>
+        <div class="n">${cardEsc(name)}</div>
+        ${f.notes ? `<div class="folder-notes">${cardEsc(f.notes)}</div>` : ""}
+        ${nums || `<p class="notice">${cardEsc(lang==="fr" ? "Aucun numéro enregistré dans ce dossier." : "No number saved in this folder.")}</p>`}
+      </div>`;
+    }).join("");
+    return;
+  }
+
+  /* ---- Vue complète : épinglés en premier ---- */
+  const sorted = [...CARD.folders].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  box.innerHTML = sorted.map(f=>{
     const typeOpts = Object.keys(CARD_TYPES).map(k=>{
       const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
       return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
@@ -372,23 +488,44 @@ function renderFolders(){
     const customVal = f.custom || "";
     const hasPos = f.lat && f.lon;
     const posTxt = hasPos ? `📍 ${cardEsc(f.lat)}, ${cardEsc(f.lon)}` : "";
+    const open = isFolderUnlocked(f);
+    const dis = open ? "" : "disabled";
+    const numHtml = f.numbers.map((n,i)=>{
+      const lblOpts = Object.keys(NUMBER_LABELS).map(k=>`<option value="${k}" ${n.label===k?"selected":""}>${cardEsc(NUMBER_LABELS[k][lang] || NUMBER_LABELS[k].en)}</option>`).join("");
+      return `<div class="folder-num">
+        <select data-f="nlabel" data-i="${i}" ${dis}>${lblOpts}</select>
+        ${n.label==="other" ? `<input data-f="nlabel2" data-i="${i}" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez…":"Specify…")}" value="${cardEsc(n.label2||"")}" style="max-width:120px">` : ""}
+        <input data-f="nnum" data-i="${i}" type="tel" ${dis} placeholder="+33 6 12 34 56 78" value="${cardEsc(n.num||"")}" style="flex:1;min-width:130px">
+        <button type="button" class="sms" data-a="sms" data-i="${i}" title="SMS">✉</button>
+        <button type="button" class="wa" data-a="wa" data-i="${i}" title="WhatsApp">🟢</button>
+        <button type="button" class="del" data-a="ndel" data-i="${i}" ${dis}>✕</button>
+      </div>`;
+    }).join("");
     return `
-    <div class="folder" data-id="${f.id}">
+    <div class="folder ${f.pin?"pinned":""}" data-id="${f.id}">
       <div class="folder-top">
-        <select data-f="type">${typeOpts}</select>
+        <select data-f="type" ${dis}>${typeOpts}</select>
         <div class="kb-input" style="flex:1">
-          <input class="name" data-f="name" type="text" placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}">
-          <button type="button" class="kb-btn" data-kb="name" title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
+          <input class="name" data-f="name" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Nom du dossier":"Folder name")}" value="${cardEsc(f.name||"")}">
+          <button type="button" class="kb-btn" data-kb="name" ${dis} title="${cardEsc(lang==="fr"?"Clavier virtuel":"Virtual keyboard")}">⌨</button>
         </div>
       </div>
-      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"></div>` : ""}
-      <div class="folder-notes" data-f="notes" contenteditable="true" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
+      ${isOther ? `<div class="folder-sub"><input data-f="custom" type="text" ${dis} placeholder="${cardEsc(lang==="fr"?"Précisez (ex. Boutique, Groupe…)":"Specify (e.g. Shop, Group…)")}" value="${cardEsc(customVal)}"></div>` : ""}
+      <div class="folder-notes" data-f="notes" contenteditable="${open?"true":"false"}" data-placeholder="${cardEsc(lang==="fr"?"Notes, détails…":"Notes, details…")}">${cardEsc(f.notes||"")}</div>
+      <div class="folder-nums">
+        ${numHtml}
+        <button type="button" class="secondary" data-a="nadd" ${dis}>＋ ${cardEsc(lang==="fr"?"Numéro (guide, hôtel, famille…)":"Number (guide, hotel, family…)")}</button>
+      </div>
       ${hasPos ? `<div class="folder-pos">${posTxt}</div>` : ""}
       <div class="folder-actions">
         <button type="button" class="gps" data-a="gps">📍 ${cardEsc(lang==="fr"?"Utiliser ma position actuelle":"Use my current location")}</button>
         <button type="button" class="share" data-a="share">📤 ${cardEsc(lang==="fr"?"Partager":"Share")}</button>
         <button type="button" class="pdf" data-a="pdf-one">📄 ${cardEsc(lang==="fr"?"PDF":"PDF")}</button>
-        <button type="button" class="del" data-a="del">✕</button>
+        <button type="button" class="mini" data-a="up" ${dis} title="${cardEsc(lang==="fr"?"Monter":"Move up")}">▲</button>
+        <button type="button" class="mini" data-a="down" ${dis} title="${cardEsc(lang==="fr"?"Descendre":"Move down")}">▼</button>
+        <button type="button" class="mini ${f.pin?"on":""}" data-a="pin" title="${cardEsc(lang==="fr"?"Épingler en haut":"Pin to top")}">📌</button>
+        <button type="button" class="mini ${f.locked&&open?"on":""}" data-a="lock" title="${cardEsc(lang==="fr"?"Verrouiller / déverrouiller (reverrouillage auto 30 s)":"Lock / unlock (auto re-lock 30 s)")}">${f.locked ? (open ? "🔓" : "🔒") : "🔒"}</button>
+        <button type="button" class="del" data-a="del" ${dis}>✕</button>
       </div>
     </div>`;
   }).join("");
@@ -396,11 +533,16 @@ function renderFolders(){
 
 /* --- Événements carte --- */
 document.addEventListener("click", (e)=>{
-  const btn = e.target.closest("#addFolder, #pdfCarte, .folder-actions button");
+  const btn = e.target.closest("#addFolder, #simpleMode, #pdfCarte, .folder-actions button, .folder-nums button, .simple-btns button");
   if (!btn) return;
   if (btn.id === "addFolder"){
-    const nb = {id:cardUid(), type:"hotel", name:"", custom:"", notes:"", lat:"", lon:""};
+    const nb = {id:cardUid(), type:"hotel", name:"", custom:"", notes:"", lat:"", lon:"", numbers:[{label:"guide", label2:"", num:""}], pin:false, locked:false};
     CARD.folders.push(nb);
+    cardSave(); renderFolders();
+    return;
+  }
+  if (btn.id === "simpleMode"){
+    CARD.simple = !(CARD.simple === true);
     cardSave(); renderFolders();
     return;
   }
@@ -413,13 +555,16 @@ document.addEventListener("click", (e)=>{
   const id = folderEl.dataset.id;
   const folder = CARD.folders.find(f=>f.id===id);
   if (!folder) return;
+  refreshUnlock(folder);
   const action = btn.dataset.a;
+  const lang = (typeof LANG !== "undefined") ? LANG : "en";
   if (action === "del"){
+    if (!isFolderUnlocked(folder)) return;
     CARD.folders = CARD.folders.filter(f=>f.id!==id);
     cardSave(); renderFolders();
   } else if (action === "gps"){
     if (!navigator.geolocation){
-      alert((typeof LANG!=="undefined" && LANG==="fr") ? "GPS non supporté." : "GPS not supported.");
+      alert(lang==="fr" ? "GPS non supporté." : "GPS not supported.");
       return;
     }
     navigator.geolocation.getCurrentPosition(pos=>{
@@ -427,12 +572,50 @@ document.addEventListener("click", (e)=>{
       folder.lon = pos.coords.longitude.toFixed(6);
       cardSave(); renderFolders();
     }, err=>{
-      alert((typeof LANG!=="undefined" && LANG==="fr") ? "Position refusée : " + err.message : "Position denied: " + err.message);
+      alert((lang==="fr" ? "Position refusée : " : "Position denied: ") + err.message);
     }, {enableHighAccuracy:true, timeout:15000});
   } else if (action === "share"){
     shareFolder(folder);
   } else if (action === "pdf-one"){
     downloadCartePdf([folder]);
+  } else if (action === "pin"){
+    folder.pin = !folder.pin;
+    cardSave(); renderFolders();
+  } else if (action === "up" || action === "down"){
+    if (!isFolderUnlocked(folder)) return;
+    const idx = CARD.folders.indexOf(folder);
+    const j = action === "up" ? idx-1 : idx+1;
+    if (j >= 0 && j < CARD.folders.length){
+      CARD.folders[idx] = CARD.folders[j];
+      CARD.folders[j] = folder;
+      cardSave(); renderFolders();
+    }
+  } else if (action === "lock"){
+    if (!folder.locked){
+      folder.locked = true;
+      delete MT_UNLOCK[folder.id];
+      cardSave(); renderFolders();
+    } else if (isFolderUnlocked(folder)){
+      delete MT_UNLOCK[folder.id];
+      cardSave(); renderFolders();
+    } else {
+      const ok = confirm(lang==="fr"
+        ? "Déverrouiller ce dossier ?\nIl se reverrouillera automatiquement après 30 secondes sans utilisation."
+        : "Unlock this folder?\nIt will re-lock automatically after 30 seconds without use.");
+      if (ok){ MT_UNLOCK[folder.id] = Date.now() + LOCK_MS; renderFolders(); }
+    }
+  } else if (action === "nadd"){
+    if (!isFolderUnlocked(folder)) return;
+    folder.numbers.push({label:"guide", label2:"", num:""});
+    cardSave(); renderFolders();
+  } else if (action === "ndel"){
+    if (!isFolderUnlocked(folder)) return;
+    const i = +btn.dataset.i;
+    if (folder.numbers[i]){ folder.numbers.splice(i,1); cardSave(); renderFolders(); }
+  } else if (action === "sms" || action === "wa"){
+    const i = +btn.dataset.i;
+    const n = folder.numbers[i];
+    if (n) sendPos(folder, n, action === "sms" ? "sms" : "wa");
   }
 });
 
@@ -447,6 +630,10 @@ document.addEventListener("input", (e)=>{
   if (f === "name") folder.name = el.value;
   else if (f === "custom") folder.custom = el.value;
   else if (f === "notes") folder.notes = el.innerText;
+  else if (f === "nlabel"){ const i = +el.dataset.i; if (folder.numbers[i]){ folder.numbers[i].label = el.value; cardSave(); renderFolders(); } return; }
+  else if (f === "nlabel2"){ const i = +el.dataset.i; if (folder.numbers[i]) folder.numbers[i].label2 = el.value; }
+  else if (f === "nnum"){ const i = +el.dataset.i; if (folder.numbers[i]) folder.numbers[i].num = el.value; }
+  refreshUnlock(folder);
   cardSave();
 });
 
@@ -461,6 +648,7 @@ document.addEventListener("change", (e)=>{
     folder.type = el.value;
     cardSave(); renderFolders();
   }
+  refreshUnlock(folder);
 });
 
 /* --- Partager un dossier (OSM) --- */
@@ -1133,11 +1321,9 @@ const KB_LAYOUTS = {
  ru:["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","ё"],
  ar:["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرلاىةوزظ","،؟"],
  fa:["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطزرذدپوئژ","،؟"],
- ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"],
- zh:["qwertyuiop","asdfghjkl","zxcvbnm"],
- ja:["qwertyuiop","asdfghjkl","zxcvbnm"]
+ ur:["ضصثقفغعہخحجچ","شسیبلاتنمکگ","ظطزرڈدپوئژ","ٹڑںھے","،؟"]
 };
-const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",zh:"中文",ja:"日本語",sys:"📱 Saisie système"};
+const KB_NAMES = {fr:"Français",en:"English",es:"Español",pt:"Português",de:"Deutsch",tr:"Türkçe",sw:"Kiswahili",ru:"Русский",ar:"العربية",fa:"فارسی",ur:"اردو",sys:"📱 Saisie système (中文 日本語 한국어 ไทย…)"};
 
 let kbTarget = null;
 let kbLang = "fr";
@@ -1259,18 +1445,115 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else init();
 </script>
 
+<script>
+"use strict";
+/* ============================================================
+   Medical Traveler — add-on Notice (fr/en détaillées, courtes 10 langues)
+   ============================================================ */
+(function(){
+const escN = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const RTLN = ["ar","ur","fa"];
+const SHORT = {
+es:["Ayuda: describir una situación de salud, preparar una frase para un profesional de salud y comunicarse un mínimo con los habitantes, incluso sin red ni Internet. Unas palabras bastan a menudo para crear un vínculo y hacerse entender. No es un dispositivo médico: sin diagnóstico, sin prescripción.",
+ "En caso de urgencia (dolor torácico, dificultad para respirar, pérdida de conocimiento, hemorragia, confusión, ideas suicidas): llame inmediatamente a los servicios de emergencia.",
+ "Sus datos: sus respuestas y su análisis permanecen en su teléfono. Internet se usa solo si utiliza la traducción, la búsqueda de farmacias/médicos o el dictado por voz.",
+ "Versión completa: vea el aviso en francés o en inglés. Traducción provisional, a revisar por un hablante nativo.",],
+de:["Hilfe: eine Gesundheitssituation beschreiben, einen Satz für das medizinische Fachpersonal vorbereiten und sich mit Einheimischen verständigen – auch ohne Mobilfunk und Internet. Schon wenige Worte schaffen oft Verbindung und Verständnis. Kein Medizinprodukt: keine Diagnose, keine Verschreibung.",
+ "Im Notfall (Brustschmerzen, Atemnot, Bewusstlosigkeit, Blutung, Verwirrtheit, Selbstmordgedanken): sofort den Notruf wählen.",
+ "Ihre Daten: Antworten und Analyse bleiben auf Ihrem Telefon. Internet nur für Übersetzung, Apotheken-/Ärztesuche oder Sprachdiktat.",
+ "Vollständige Fassung: siehe Hinweis auf Französisch oder Englisch. Vorläufige Übersetzung, von einem Muttersprachler zu prüfen.",],
+pt:["Ajuda: descrever uma situação de saúde, preparar uma frase para um profissional de saúde e se comunicar um mínimo com os moradores, mesmo sem rede nem Internet. Poucas palavras já criam vínculo e entendimento. Não é um dispositivo médico: sem diagnóstico, sem prescrição.",
+ "Em caso de emergência (dor no peito, falta de ar, perda de consciência, sangramento, confusão, ideias de suicídio): ligue imediatamente para os socorros.",
+ "Seus dados: respostas e análise ficam no seu celular. Internet só para tradução, busca de farmácias/médicos ou ditado por voz.",
+ "Versão completa: veja o aviso em francês ou inglês. Tradução provisória, a revisar por um falante nativo.",],
+ar:["المساعدة: وصف حالة صحية، وتحضير جملة لعرضها على مختص صحي، والتواصل بحد أدنى مع السكان المحليين، حتى دون شبكة أو إنترنت. فالكلمات القليلة تكفي غالبًا لخلق تواصل وتفاهم. ليست جهازًا طبيًا: لا تشخيص ولا وصفة.",
+ "في حالة الطوارئ (ألم في الصدر، صعوبة في التنفس، فقدان الوعي، نزيف، تشوش، أفكار انتحارية): اتصل بالطوارئ فورًا.",
+ "بياناتك: تبقى إجاباتك وتحليلك على هاتفك. يُستخدم الإنترنت فقط للترجمة أو البحث عن صيدليات/أطباء أو الإملاء الصوتي.",
+ "النسخة الكاملة: انظر الملاحظة بالفرنسية أو الإنجليزية. ترجمة مبدئية، يُستحسن مراجعتها من متحدث أصلي.",],
+ur:["مدد: صحت کے مسئلے کو بیان کرنا، ڈاکٹر کے لیے جملہ تیار کرنا، اور مقامی لوگوں سے تھوڑی بہت بات چیت کرنا — بغیر نیٹ ورک یا انٹرنیٹ کے بھی۔ چند الفاظ اکثر رشتہ اور سمجھ بوجھ بنا دیتے ہیں۔ یہ میڈیکل ڈیوائس نہیں: نہ تشخیص، نہ نسخہ۔",
+ "ہنگامی صورت میں (سینے میں درد، سانس کی تکلیف، بے ہوشی، خون بہنا، ذہنی الجھن، خودکشی کے خیالات): فوراً ہنگامی نمبر پر کال کریں۔",
+ "آپ کا ڈیٹا: آپ کے جوابات اور تجزیہ آپ کے فون پر رہتے ہیں۔ انٹرنیٹ صرف ترجمہ، فارمیسی/ڈاکٹر کی تلاش یا آواز سے لکھائی کے لیے۔",
+ "مکمل تفصیل: فرانسیسی یا انگریزی میں ملاحظہ دیکھیں۔ عارضی ترجمہ، مقامی بولنے والے سے جانچ ضروری۔",],
+fa:["کمک: توصیف وضعیت سلامتی، آماده کردن جمله‌ای برای پزشک، و برقراری حداقل ارتباط با مردم محلی — حتی بدون شبکه یا اینترنت. چند کلمه اغلب برای ایجاد ارتباط و تفاهم کافی است. دستگاه پزشکی نیست: نه تشخیص، نه نسخه.",
+ "در وضعیت فوریتی (درد قفسه سینه، تنگی نفس، بیهوشی، خونریزی، گیجی، افکار خودکشی): بلافاصله با اورژانس تماس بگیرید.",
+ "داده‌های شما: پاسخ‌ها و تحلیل شما روی گوشی شما می‌ماند. اینترنت فقط برای ترجمه، جستجوی داروخانه/پزشک یا دیکته صوتی.",
+ "نسخه کامل: به یادداشت فرانسوی یا انگلیسی مراجعه کنید. ترجمه موقت، بازبینی توسط گویشور بومی لازم است.",],
+zh:["帮助：描述健康状况、为医务人员准备一句话，并在没有网络或互联网的情况下与当地人进行最基本沟通。往往几句话就能建立联系、传达意思。这不是医疗器械：不做诊断，不开处方。",
+ "紧急情况（胸痛、呼吸困难、失去意识、出血、意识混乱、自杀念头）：请立即呼叫急救。",
+ "您的数据：您的回答和分析保存在您的手机上。仅在使用翻译、查找药店/医生或语音输入时才使用互联网。",
+ "完整版本：请参阅法语或英语版说明。临时翻译，建议由母语者校对。",],
+tr:["Yardım: bir sağlık durumunu anlatmak, sağlık çalışanı için bir cümle hazırlamak ve şebeke ya da İnternet olmadan bile yerli halkla en azından iletişim kurmak. Birkaç kelime çoğu zaman bağ kurmak ve anlaşılmak için yeterlidir. Tıbbi cihaz değildir: teşhis yok, reçete yok.",
+ "Acil durumda (göğüs ağrısı, nefes darlığı, bilinç kaybı, kanama, şaşkınlık, intihar düşünceleri): hemen acil numarayı arayın.",
+ "Verileriniz: cevaplarınız ve analiziniz telefonunuzda kalır. İnternet yalnızca çeviri, eczane/doktor arama veya sesli dikte için kullanılır.",
+ "Tam sürüm: Fransızca veya İngilizce bilgiye bakın. Geçici çeviri, anadili konuşan biri tarafından kontrol edilmelidir.",],
+sw:["Msaada: kueleza hali ya afya, kuandaa sentensi kwa mfanyakazi wa afya, na kuwasiliana kidogo na wenyeji hata bila mtandao au Intaneti. Maneno machache mara nyingi yanatosha kuunda uhusiano na kufikisha ujumbe. Si kifaa cha kimatibabu: hakuna utambuzi, hakuna dawa inayopewa.",
+ "Dharura (maumivu ya kifua, shida ya kupumua, kupoteza fahamu, kutokwa na damu, kuchanganyikiwa, mawazo ya kujiua): piga simu ya dharura mara moja.",
+ "Data zako: majibu yako na uchambuzi wako hubaki kwenye simu yako. Intaneti hutumika tu kwa tafsiri, kutafuta duka la dawa/daktari, au kuandika kwa sauti.",
+ "Toleo kamili: tazama taarifa kwa Kifaransa au Kiingereza. Tafsiri ya muda, inapaswa kuhakikiwa na mzungumzaji wa asili.",],
+ja:["サポート：健康状態を説明する、医療スタッフに見せる一文を準備する、そしてネットやインターネットがなくても現地の人と最低限のコミュニケーションを取る。ほんの数言葉で、つながりと理解が生まれることが多いです。医療機器ではありません：診断も処方もしません。",
+ "緊急時（胸の痛み、呼吸困難、意識消失、出血、混乱、自殺念頭）：すぐに救急に電話してください。",
+ "あなたのデータ：回答と分析はあなたのスマートフォン内に保存されます。インターネットは翻訳、薬局・医師の検索、音声入力を使うときだけ。",
+ "完全版：フランス語版または英語版の説明をご覧ください。暫定翻訳、母語話者による確認が必要です。",]}
+
+const NOTICE = {
+fr:{title:"Notice d'utilisation et confidentialité",
+ sections:[
+ ["1. À quoi sert Medical Traveler",
+  "<p>Medical Traveler vous aide à décrire une situation de santé, à préparer une phrase à montrer à un professionnel de santé dans sa langue, à explorer des repères culturels de médecine traditionnelle chinoise (MTC), à trouver des lieux de soins et, dans des situations délicates hors réseau, à communiquer un minimum avec les habitants : quelques mots suffisent souvent pour créer un lien et se faire comprendre, ce qui rassure les deux interlocuteurs.</p><p><strong>Ce n'est pas un dispositif médical.</strong> L'application ne pose aucun diagnostic, ne prescrit aucun traitement, ne donne aucune posologie et ne remplace ni un médecin, ni un pharmacien, ni les services d'urgence. Les contenus MTC, plantes et points sont éducatifs : un usage traditionnel n'est pas une preuve d'efficacité clinique, et une plante « naturelle » n'est pas forcément sûre. L'application ne donne aucune consigne de puncture.</p><p>Les traductions automatiques peuvent contenir des erreurs, notamment sur les termes médicaux : faites-les vérifier, surtout pour une décision importante.</p>"],
+ ["2. Urgences",
+  "<p>En cas de douleur thoracique, difficulté à respirer, perte de connaissance, convulsions, saignement abondant, confusion soudaine, faiblesse d'un côté du corps, trouble de la parole ou idées suicidaires, <strong>appelez immédiatement les urgences</strong> (onglet « Aide &amp; urgences » pour le numéro du pays). N'attendez pas une réponse de l'application.</p>"],
+ ["3. Vos données : ce qui reste sur votre téléphone",
+  "<p>Il n'y a <strong>ni compte, ni serveur de l'éditeur</strong> qui stocke vos réponses. Sont enregistrés uniquement sur votre appareil (stockage du navigateur) : vos préférences (langue, thème), l'état du déblocage du pack, un cache de traductions d'éléments d'interface, et, si vous l'avez demandé, votre avis. Vos réponses aux questionnaires, le résumé bilingue et l'analyse sont calculés sur l'appareil. Vous pouvez tout effacer en supprimant les données du site dans les réglages de votre navigateur.</p>"],
+ ["4. Vos données : ce qui part sur Internet, et vers qui",
+  "<p>Uniquement lorsque vous utilisez la fonction concernée :</p><table><tr><th>Fonction</th><th>Ce qui est envoyé</th><th>Destinataire</th></tr><tr><td>Traduction (phrase médecin)</td><td>Le texte à traduire, y compris vos réponses de santé et vos questions libres, ainsi que les langues choisies</td><td>Service de traduction de Google (<em>translate.googleapis.com</em>), puis MyMemory (<em>api.mymemory.translated.net</em>) en secours</td></tr><tr><td>Recherche par ville ou adresse</td><td>Le texte saisi</td><td>OpenStreetMap / Nominatim</td></tr><tr><td>Pharmacies, médecins, hôpitaux proches</td><td>Votre position (si vous l'autorisez) ou celle de la ville cherchée</td><td>Overpass API (données OpenStreetMap)</td></tr><tr><td>Itinéraire</td><td>Point de départ et d'arrivée, dans un lien que vous ouvrez</td><td>openstreetmap.org</td></tr><tr><td>Dictée vocale</td><td>Votre voix</td><td>Le service de reconnaissance vocale de votre navigateur ou système (souvent Google ou Apple), selon votre appareil</td></tr><tr><td>Paiement du pack 5 €</td><td>Données de paiement saisies sur la page Stripe</td><td>Stripe. L'application ne voit ni ne stocke votre carte.</td></tr><tr><td>Avis (facultatif)</td><td>Note, commentaire, langue, version de l'app, date. Aucun identifiant.</td><td>Point de collecte de l'éditeur, uniquement si vous cochez le consentement</td></tr></table><p>Ces services tiers appliquent leurs propres politiques de confidentialité et peuvent traiter les données hors de votre pays. <strong>Les informations de santé sont sensibles :</strong> si vous ne souhaitez pas qu'un texte soit transmis à un service de traduction, ne l'utilisez pas avec cette fonction, ou n'écrivez pas d'informations qui vous identifient (nom, adresse, numéro de téléphone). Vous donnez votre accord à l'envoi en appuyant sur le bouton de la fonction concernée.</p>"],
+ ["5. Avec ou sans Internet",
+  "<p>🌐 <strong>Nécessitent une connexion Internet :</strong> traduction à la volée, recherche de pharmacies / médecins / hôpitaux, itinéraires, dictée vocale, envoi d'un avis, paiement.</p><p>✅ <strong>Fonctionnent sans Internet :</strong> questionnaires, numéros d'urgence, Ma carte « Je suis perdu » (hors traduction), contenu déjà mis en cache (y compris le pack débloqué).</p><p>Hors connexion, les textes non encore traduits s'affichent dans leur langue d'origine.</p>"],
+ ["6. Vos droits",
+  "<p>Aucune donnée n'étant conservée par l'éditeur en dehors des avis que vous choisissez d'envoyer, vous gardez la maîtrise de vos informations : vous pouvez les effacer à tout moment sur votre appareil. Pour un avis envoyé (anonyme, donc non rattachable à vous), vous pouvez contacter l'éditeur pour toute question. Pour exercer vos droits ou poser une question : [adresse e-mail de l'éditeur].</p>"],
+ ["7. Langues, gratuité et pack",
+  "<p>Interface : français, anglais, espagnol, arabe, ourdou, persan, chinois, turc, swahili, portugais (Brésil), allemand, japonais. Les traductions complètes de l'interface existent surtout pour le français, l'anglais, l'espagnol, l'arabe, le chinois, le turc et le swahili ; les autres langues sont partielles et complétées par traduction automatique. Clavier intégré complet pour français, anglais, espagnol, portugais, allemand, turc, swahili, arabe, ourdou et persan ; chinois et japonais : phrases médicales à toucher, ou clavier du téléphone.</p><p>Gratuit : questionnaire MTC, repères exploratoires, phrase médecin, aide et urgences. Pack 5 € (achat unique) : cadre d'analyse, fiches de plantes et de points, guide de consultation, analyse approfondie et export.</p>"],
+ ["8. Éditeur et version",
+  "<p>Éditeur : E.J.A — Contact : [e-mail] — Version de l'application : "+APP_VERSION+". Prototype éducatif : les contenus doivent être vérifiés et les traductions relues avant diffusion.</p>"]
+ ]},
+en:{title:"User notice and privacy",
+ sections:[
+ ["1. What Medical Traveler is for",
+  "<p>Medical Traveler helps you describe a health situation, prepare a phrase to show a healthcare professional in their language, explore cultural landmarks of Traditional Chinese Medicine (TCM), find places of care and, in delicate situations without network, communicate at least a little with local people: a few words are often enough to create a bond and be understood, which reassures both sides.</p><p><strong>It is not a medical device.</strong> The app does not diagnose, prescribe treatment, give dosages, or replace a doctor, a pharmacist or emergency services. TCM, plant and point content is educational: traditional use is not proof of clinical efficacy, and a “natural” plant is not necessarily safe. The app gives no needling instructions.</p><p>Machine translations may contain errors, especially for medical terms: have them checked, particularly for important decisions.</p>"],
+ ["2. Emergencies",
+  "<p>For chest pain, difficulty breathing, loss of consciousness, seizures, heavy bleeding, sudden confusion, one-sided weakness, speech difficulty or suicidal thoughts, <strong>call emergency services immediately</strong> (see the “Help &amp; emergency” tab for your country's number). Do not wait for a reply from the app.</p>"],
+ ["3. Your data: what stays on your phone",
+  "<p>There is <strong>no account and no publisher server</strong> storing your answers. Only the following is saved on your device (browser storage): your preferences (language, theme), the pack unlock status, a cache of translated interface items and, if you chose to, your feedback. Your questionnaire answers, the bilingual summary and the analysis are computed on the device. You can erase everything by clearing the site data in your browser settings.</p>"],
+ ["4. Your data: what goes online, and to whom",
+  "<p>Only when you use the relevant feature:</p><table><tr><th>Feature</th><th>What is sent</th><th>Recipient</th></tr><tr><td>Translation (doctor phrase)</td><td>The text to translate, including your health answers and free questions, and the chosen languages</td><td>Google's translation service (<em>translate.googleapis.com</em>), then MyMemory (<em>api.mymemory.translated.net</em>) as a fallback</td></tr><tr><td>Search by city or address</td><td>The text you typed</td><td>OpenStreetMap / Nominatim</td></tr><tr><td>Nearby pharmacies, doctors, hospitals</td><td>Your location (if you allow it) or that of the searched city</td><td>Overpass API (OpenStreetMap data)</td></tr><tr><td>Directions</td><td>Start and end points, inside a link you open</td><td>openstreetmap.org</td></tr><tr><td>Voice dictation</td><td>Your voice</td><td>The speech recognition service of your browser or system (often Google or Apple), depending on your device</td></tr><tr><td>€5 pack payment</td><td>Payment details entered on the Stripe page</td><td>Stripe. The app never sees or stores your card.</td></tr><tr><td>Feedback (optional)</td><td>Rating, comment, language, app version, date. No identifier.</td><td>The publisher's collection endpoint, only if you tick the consent box</td></tr></table><p>These third-party services apply their own privacy policies and may process data outside your country. <strong>Health information is sensitive:</strong> if you do not want a text sent to a translation service, do not use it with this feature, or avoid writing identifying information (name, address, phone number). You agree to the transmission by pressing the button of the relevant feature.</p>"],
+ ["5. With or without Internet",
+  "<p>🌐 <strong>Require an Internet connection:</strong> on-the-fly translation, search for pharmacies / doctors / hospitals, directions, voice dictation, sending feedback, payment.</p><p>✅ <strong>Work without Internet:</strong> questionnaires, emergency numbers, the “I'm lost” card (except translation), content already cached (including the unlocked pack).</p><p>Offline, texts not yet translated are shown in their original language.</p>"],
+ ["6. Your rights",
+  "<p>Since the publisher keeps no data other than feedback you choose to send, you stay in control of your information: you can erase it from your device at any time. For feedback already sent (anonymous, so not linked to you), you may contact the publisher with any question. To exercise your rights or ask a question: [publisher's e-mail address].</p>"],
+ ["7. Languages, free features and pack",
+  "<p>Interface: French, English, Spanish, Arabic, Urdu, Persian, Chinese, Turkish, Swahili, Portuguese (Brazil), German, Japanese. Full interface translations exist mainly for French, English, Spanish, Arabic, Chinese, Turkish and Swahili; other languages are partial and completed by machine translation. Full built-in keyboard for French, English, Spanish, Portuguese, German, Turkish, Swahili, Arabic, Urdu and Persian; Chinese and Japanese: tappable medical phrases, or the phone keyboard.</p><p>Free: TCM questionnaire, exploratory landmarks, doctor phrase, help and emergency. €5 pack (one-time purchase): analysis frame, plant and point sheets, consultation guide, in-depth analysis and export.</p>"],
+ ["8. Publisher and version",
+  "<p>Publisher: E.J.A — Contact: [e-mail] — App version: "+APP_VERSION+". Educational prototype: content must be verified and translations proofread before distribution.</p>"]
+ ]}
+};
+
+function renderNotice(){
+  const p = document.getElementById("notice"); if (!p) return;
+  let l = "en";
+  try { l = localStorage.getItem("medical-traveler-language") || (typeof LANG !== "undefined" ? LANG : "en"); } catch(e){ if (typeof LANG !== "undefined") l = LANG; }
+  const n = NOTICE[l] || NOTICE.en;
+  const note = (NOTICE[l] ? "" : (SHORT[l] ?
+    `<div class="card mt-doc"><h2>Notice courte / Short notice</h2>` + SHORT[l].map(x=>`<p>${escN(x)}</p>`).join("") + `</div>` +
+    `<p class="notice">${escN(l==="fr"?"Version détaillée : voir ci-dessous (français / anglais).":"Full notice: see below (English / French).")}</p>` :
+    `<div class="mt-box mt-yellow">This notice is shown in English for this language.</div>`));
+  p.innerHTML = `<div class="hero"><h1>${escN(n.title)}</h1></div>` +
+    `<div class="mt-box mt-orange">⚠️ ${l==="fr" ? "Application éducative : ni diagnostic, ni prescription, ni dispositif médical. En cas d'urgence, appelez les secours." : "Educational application: no diagnosis, no prescription, no medical device. In an emergency, call the emergency services."}</div>` +
+    note + `<div class="card mt-doc">${n.sections.map(s=>`<h2>${s[0]}</h2>${s[1]}`).join("")}</div>`;
+  try { p.dir = RTLN.includes(l) ? "rtl" : "ltr"; } catch(e){}
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderNotice);
+else renderNotice();
+document.getElementById("language")?.addEventListener("change", ()=>setTimeout(renderNotice, 0));
+})();
+</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-     
