@@ -231,7 +231,10 @@ button.danger{background:#fff1f0;color:var(--red);border:1px solid #f0c9c6;borde
     <h2 data-i18n="phrase.title">Phrase for the doctor</h2>
     <div id="phraseSections"></div>
     <label for="phraseFree" data-i18n="phrase.free">Question personnelle (facultatif, une par ligne)</label>
-    <textarea id="phraseFree" rows="3" data-i18n-placeholder="phrase.freePlaceholder" placeholder="E.g. How long have you had this cough?"></textarea>
+    <div class="kb-input">
+      <textarea id="phraseFree" rows="3" data-i18n-placeholder="phrase.freePlaceholder" placeholder="E.g. How long have you had this cough?"></textarea>
+      <button type="button" class="kb-btn" data-kb="phraseFree" title="⌨">⌨</button>
+    </div>
     <div class="grid">
       <button id="btnPhrase" class="primary" data-i18n="phrase.create">Créer ma phrase</button>
       <button id="phraseSpeakPatient" class="secondary" data-i18n="phrase.speakPatient">🔊 Écouter ma langue</button>
@@ -440,7 +443,8 @@ function renderFolders(){
   const lang = (typeof LANG !== "undefined") ? LANG : "en";
   const isRtl = ["ar","ur","fa"].includes(lang);
   const anyPin = CARD.folders.some(f=>f.pin);
-  const simple = CARD.simple === true || (CARD.simple === undefined && anyPin);
+  /* Le mode simple ne s'active QUE par le bouton 👶 (sinon on ne peut plus éditer) */
+  const simple = CARD.simple === true;
   const sBtn = document.getElementById("simpleMode");
   if (sBtn) sBtn.textContent = simple
     ? "👶 " + (lang==="fr" ? "Mode simple : activé (désactiver)" : "Simple mode: on (turn off)")
@@ -479,7 +483,10 @@ function renderFolders(){
 
   /* ---- Vue complète : épinglés en premier ---- */
   const sorted = [...CARD.folders].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  box.innerHTML = sorted.map(f=>{
+  const hint = (anyPin && CARD.simple === undefined)
+    ? `<div class="mt-box mt-yellow">👶 ${cardEsc(lang==="fr" ? "Un dossier est épinglé : le « Mode simple » (bouton ci-dessous) n'affichera que les dossiers épinglés, en gros, pour la personne qui utilise l'app." : "A folder is pinned: “Simple mode” (button below) will show only pinned folders, large, for the person using the app.")}</div>`
+    : "";
+  box.innerHTML = hint + sorted.map(f=>{
     const typeOpts = Object.keys(CARD_TYPES).map(k=>{
       const lbl = CARD_TYPES[k][lang] || CARD_TYPES[k].en;
       return `<option value="${k}" ${f.type===k?"selected":""}>${cardEsc(lbl)}</option>`;
@@ -1346,12 +1353,19 @@ function openKb(input){
   kbVisible = true;
   document.querySelectorAll(".kb-active").forEach(x=>x.classList.remove("kb-active"));
   input.classList.add("kb-active");
+  /* Bloque le clavier système tant que le clavier virtuel est ouvert */
+  try { input.setAttribute("inputmode","none"); input.setAttribute("readonly","readonly"); } catch(e){}
   renderKb();
-  setTimeout(()=>{ input.focus(); }, 50);
+  setTimeout(()=>{
+    try { input.focus({preventScroll:true}); } catch(e){ try { input.focus(); } catch(e2){} }
+    /* Garde le champ visible au-dessus du clavier virtuel, même après scroll */
+    try { input.scrollIntoView({block:"center", behavior:"smooth"}); } catch(e){}
+  }, 50);
 }
 
 function closeKb(){
   kbVisible = false;
+  if (kbTarget){ try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); } catch(e){} }
   kbTarget = null;
   const el = document.getElementById("kbFloating");
   if (el) el.remove();
@@ -1383,7 +1397,14 @@ function renderKb(){
     </div>`}
   `;
   el.querySelectorAll("[data-kl]").forEach(b=>{
-    b.addEventListener("click", ()=>{ kbLang = b.dataset.kl; renderKb(); });
+    b.addEventListener("click", ()=>{
+      kbLang = b.dataset.kl;
+      if (kbLang === "sys" && kbTarget){
+        /* Rend le champ saisissable au clavier du téléphone */
+        try { kbTarget.removeAttribute("readonly"); kbTarget.removeAttribute("inputmode"); kbTarget.focus({preventScroll:true}); } catch(e){ try { kbTarget.focus(); } catch(e2){} }
+      }
+      renderKb();
+    });
   });
   el.querySelector("#kbClose")?.addEventListener("click", closeKb);
   el.querySelectorAll("[data-k]").forEach(b=>{
@@ -1420,7 +1441,7 @@ document.addEventListener("click", (e)=>{
   const input = wrap ? wrap.querySelector("input, textarea") : null;
   if (!input) return;
   const id = btn.dataset.kb;
-  if (id.startsWith("phrase_")) kbLang = LANG;
+  if (id === "phraseFree" || id.startsWith("phrase_")) kbLang = (["zh","ja"].includes(LANG)) ? "sys" : LANG;
   else kbLang = kbLang || "fr";
   openKb(input);
 });
@@ -1435,9 +1456,13 @@ function init(){
   renderPhraseSections();
   renderMtcQuestions();
   renderEmergency();
+  /* Ferme le clavier virtuel sur appui hors clavier — mais pas pendant un scroll */
+  let kbDownY = null;
+  document.addEventListener("pointerdown", (e)=>{ kbDownY = e.clientY; }, {passive:true});
   document.addEventListener("click", (e)=>{
     if (!kbVisible) return;
     if (e.target.closest("#kbFloating") || e.target.closest(".kb-input") || e.target.closest("[data-kb]")) return;
+    if (kbDownY != null && Math.abs(e.clientY - kbDownY) > 10) return; /* c'était un scroll */
     closeKb();
   });
 }
